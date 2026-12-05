@@ -39,6 +39,11 @@ export function formularzWCms(kolekcja: string, plik?: string): string | undefin
   if (!plik || !(KOLEKCJE.has(kolekcja) || Object.hasOwn(PLIKI, kolekcja))) return undefined;
   const repo = repozytoriumPliku(plik);
   if (!repo) return undefined;
-  const r = `https://app.pagescms.org/${tresci.organizacja.toLowerCase()}/${repo.toLowerCase()}/main`;
-  return Object.hasOwn(PLIKI, kolekcja) ? `${r}/file/${PLIKI[kolekcja]}` : `${r}/collection/${kolekcja}/edit/${encodeURIComponent(plik)}`;
+  // Pages CMS 3.0 (zlecenie 72): /github/<Organizacja>/<Repozytorium>/main, wielkość liter jak w tresci.json. Wpis kolekcji:
+  // …/collection/<nazwa>/entry/<ścieżka pliku> ze zwykłymi „/” (trasa collection.$name_.entry.$ w hunvreus/pagescms 3.0.1;
+  // tak linkuje sama lista wpisów, a stare …/edit/… tylko tam przekierowuje). Bez zalogowania CMS przenosi na
+  // /sign-in?redirect=<ten adres> i po zalogowaniu wraca do formularza.
+  const r = `https://app.pagescms.org/github/${tresci.organizacja}/${repo}/main`;
+  const sciezka = plik.replaceAll('\\', '/').split('/').map(encodeURIComponent).join('/');
+  return Object.hasOwn(PLIKI, kolekcja) ? `${r}/file/${PLIKI[kolekcja]}` : `${r}/collection/${kolekcja}/entry/${sciezka}`;
 }

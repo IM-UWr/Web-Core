@@ -1,0 +1,124 @@
+name: Kontrola CMS
+
+# Zlecenie 72: Pages CMS (app.pagescms.org) zmienia się bez uprzedzenia (1.12.2026 wersja 3.0: nowe adresy i ostrzejsze
+# sprawdzanie .pages.yml), więc raz w tygodniu sprawdzamy, czy redaktorzy dalej mogą edytować:
+#  A. .pages.yml z main każdego repozytorium z tresci.json — oficjalny walidator Pages CMS (validateConfigurationSource)
+#     w dwóch wersjach: najnowsze wydanie i gałąź main projektu hunvreus/pagescms (wersja online bywa przed wydaniem).
+#     Pakietu z komendą walidacji nie ma, więc: klon źródła, pnpm install --frozen-lockfile --ignore-scripts i nasz test
+#     skrypty/kontrola-cms/walidacja-pages-yml.test.mjs uruchomiony ich vitestem (opis w tym pliku).
+#     Błędy (error) = alarm; ostrzeżenia (warning) tylko w podsumowaniu.
+#  B. Linki do CMS bez logowania (Playwright, Chromium; skrypty/kontrola-cms/linki.mjs): każdy link z mapy CMS
+#     i po jednym przykładzie formularzWCms() z Podglądu (wpis kolekcji, formularz jednego pliku, referat).
+#     Dobry link kończy się na /sign-in?redirect=…; „Page not found”, „Could not start the app” albo brak odpowiedzi = alarm.
+#  C. Najnowsze wydanie Pages CMS wobec dok/pagescms-wersja.txt: przy różnicy zgłoszenie „Nowa wersja Pages CMS X.Y.Z —
+#     przejrzyj zmiany” (etykieta cms-wersja), które zamyka się samo, gdy plik ma już tę wersję. Bot nie commituje.
+# Alarm (skrypty/kontrola-cms/alarm.py): przebieg kończy się błędem (mail z GitHuba do osoby, która ostatnio zmieniła
+# harmonogram tego pliku) i otwiera albo uzupełnia komentarzem jedno zgłoszenie „Alarm: Pages CMS” (etykieta cms-alarm)
+# z listą problemów i podpowiedziami. Gdy wszystko wróci do normy, zgłoszenie zamyka się samo z komentarzem.
+# Test alarmu (Actions → Kontrola CMS → Run workflow): pole „pages_yml” dodaje do A plik .pages.yml spod podanego adresu
+# (np. Web-Nauka sprzed poprawki: https://raw.githubusercontent.com/IM-UWr/Web-Nauka/c7c9f11031a1/.pages.yml),
+# a pole „link” dodaje do B jeden link (np. adres repozytorium w starym formacie, bez /github/ po nazwie serwisu).
+# GitHub wyłącza harmonogram po 60 dniach bez aktywności; włącza go przekaźnik (podglad-przekaznik.yml).
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      pages_yml:
+        description: 'Test alarmu: adres dodatkowego pliku .pages.yml do sprawdzenia (np. surowy plik z GitHuba)'
+        required: false
+        default: ''
+      link:
+        description: 'Test alarmu: dodatkowy link do Pages CMS do otwarcia bez logowania'
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  kontrola:
+    name: Pages CMS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: kontrola-cms
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DODATKOWY_PAGES_YML: ${{ inputs.pages_yml }}
+      DODATKOWY_LINK: ${{ inputs.link }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Zależności (Playwright, esbuild)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --only-shell chromium
+
+      - name: Najnowsze wydanie Pages CMS
+        run: |
+          echo "WYNIKI=$RUNNER_TEMP/wyniki" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/wyniki"
+          if ! tag=$(gh release view --repo hunvreus/pagescms --json tagName --jq .tagName); then
+            tag=$(gh api repos/hunvreus/pagescms/tags --paginate --jq '.[].name' | grep -E '^v?[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1 || true)
+          fi
+          echo "Najnowsze wydanie: ${tag:-nieznane}"
+          {
+            echo "TAG=$tag"
+            echo "TAG_URL=$([ -n "$tag" ] && echo "https://github.com/hunvreus/pagescms/releases/tag/$tag")"
+            echo "WERSJE=$tag main"
+          } >> "$GITHUB_ENV"
+
+      - name: 'A. Pliki .pages.yml z main'
+        run: |
+          P="$RUNNER_TEMP/pages"; mkdir -p "$P"
+          org=$(python3 -c "import json; print(json.load(open('tresci.json'))['organizacja'])")
+          for r in $(python3 -c "import json; print(*json.load(open('tresci.json'))['repozytoria'])"); do
+            mkdir -p "$P/$r"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$org/$r/main/.pages.yml" -o "$P/$r/.pages.yml" \
+              || { echo "::warning title=Kontrola CMS::$r: nie udało się pobrać .pages.yml z main"; rm -rf "${P:?}/$r"; }
+          done
+          if [ -n "$DODATKOWY_PAGES_YML" ]; then
+            mkdir -p "$P/Test-dodatkowy-pages-yml"
+            curl -fsSL --retry 3 "$DODATKOWY_PAGES_YML" -o "$P/Test-dodatkowy-pages-yml/.pages.yml" \
+              || echo "::warning title=Kontrola CMS::Nie udało się pobrać dodatkowego pliku: $DODATKOWY_PAGES_YML"
+          fi
+          ls "$P"
+
+      - name: 'A. Walidator Pages CMS (najnowsze wydanie i main)'
+        run: |
+          for wersja in $WERSJE; do
+            echo "::group::Pages CMS $wersja"
+            k="$RUNNER_TEMP/pagescms-$wersja"
+            if git clone -q --depth 1 --branch "$wersja" https://github.com/hunvreus/pagescms.git "$k" \
+              && (cd "$k" \
+                && pm=$(node -p "(require('./package.json').packageManager || 'pnpm@10').split('+')[0]") \
+                && npx -y "$pm" install --frozen-lockfile --ignore-scripts \
+                && cp "$GITHUB_WORKSPACE/skrypty/kontrola-cms/walidacja-pages-yml.test.mjs" . \
+                && PAGES_YML_DIR="$RUNNER_TEMP/pages" PAGES_YML_WYNIK="$WYNIKI/a-$wersja.json" npx vitest run walidacja-pages-yml.test.mjs); then
+              echo "Pages CMS $wersja ($(git -C "$k" rev-parse --short HEAD)): walidacja wykonana"
+            else
+              echo "::warning title=Kontrola CMS::Walidator Pages CMS $wersja się nie uruchomił (log wyżej)"
+              rm -f "$WYNIKI/a-$wersja.json"
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: 'B. Linki do CMS bez logowania'
+        run: |
+          npx esbuild src/lib/podglad.ts --bundle --platform=node --format=esm --outfile="$RUNNER_TEMP/podglad.mjs" --log-level=warning
+          PODGLAD_MJS="$RUNNER_TEMP/podglad.mjs" node skrypty/kontrola-cms/linki.mjs "$WYNIKI/b.json" "$DODATKOWY_LINK" \
+            || echo "::warning title=Kontrola CMS::Sprawdzenie linków się nie uruchomiło (log wyżej)"
+
+      # Także po nieudanym kroku wyżej: brak wyniku A albo B to też problem do zgłoszenia.
+      - name: 'Wynik, zgłoszenia „Alarm: Pages CMS” i „Nowa wersja Pages CMS”'
+        if: ${{ !cancelled() }}
+        run: python3 skrypty/kontrola-cms/alarm.py "$WYNIKI"

@@ -70,7 +70,7 @@ for (const ekran of ['komputer', 'telefon']) {
         const bar = await p.$eval('.sb-blad-pasek', (e) => ({ rola: e.getAttribute('role'), tekst: e.innerText, cms: [...e.querySelectorAll('a.sb-blad-cms')].map((a) => a.href) }));
         sprawdz(bar.rola === 'alert' && /^Strona się nie zbudowała, pokazujemy wersję z \d\d\.\d\d, \d\d:\d\d/.test(bar.tekst), 'blad: czerwony pasek role="alert" z datą wersji');
         sprawdz(/Wpis „2026-11-16-” \(aktualnosci\), pole zalaczniki › pozycja 1 › plik: brak wymaganego pola/.test(bar.tekst), 'blad: komunikat po polsku z nazwą wpisu i polem');
-        sprawdz(bar.cms[0] === 'https://app.pagescms.org/im-uwr/web-aktualnosci/main/collection/aktualnosci/edit/src%2Fcontent%2Faktualnosci%2F2026-11-16-.md', 'blad: „Popraw w CMS” do formularza wpisu');
+        sprawdz(bar.cms[0] === 'https://app.pagescms.org/github/IM-UWr/Web-Aktualnosci/main/collection/aktualnosci/entry/src/content/aktualnosci/2026-11-16-.md', 'blad: „Popraw w CMS” do formularza wpisu');
       }
       await zrzut(p, `${ekran}-${m}-${stan}`);
       if (stan === 'blad') {
@@ -167,17 +167,17 @@ console.log('3. Strona tylko na Podglądzie (B4)');
 {
   const p = await strona('komputer');
   const przypadki = [
-    [SZKIC, 'https://app.pagescms.org/im-uwr/web-instytut/main/collection/strony/edit/src%2Fcontent%2Fstrony%2Finstytut%2Fkontakt.md', false],
-    [POSREDNIO, 'https://app.pagescms.org/im-uwr/web-instytut/main/collection/strony/edit/src%2Fcontent%2Fstrony%2Finstytut%2Finfrastruktura-informatyczna.md', true],
-    ['/studia/isim/', 'https://app.pagescms.org/im-uwr/web-studia/main/collection/kierunki/edit/src%2Fcontent%2Fkierunki%2Fisim.md', false],
-    ['/studia/matematyka/matematyka-stosowana/', 'https://app.pagescms.org/im-uwr/web-studia/main/collection/specjalnosci/edit/src%2Fcontent%2Fspecjalnosci%2Fmatematyka-stosowana.md', false],
-    ['/en/instytut/kontakt/', 'https://app.pagescms.org/im-uwr/web-instytut/main/collection/strony/edit/src%2Fcontent%2Fstrony%2Finstytut%2Fkontakt.md', false],
-    ['/instytut/zaklady/geometria/', 'https://app.pagescms.org/im-uwr/web-instytut/main/collection/zaklady/edit/src%2Fcontent%2Fzaklady%2Fgeometria.md', false],
-    ['/instytut/warto-wiedziec/wyklad-terencea-tao/', 'https://app.pagescms.org/im-uwr/web-instytut/main/collection/ww_historie/edit/src%2Fcontent%2Fwarto_wiedziec%2Fhistorie%2Fwyklad-terencea-tao.md', false],
+    [SZKIC, 'https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/strony/entry/src/content/strony/instytut/kontakt.md', false],
+    [POSREDNIO, 'https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/strony/entry/src/content/strony/instytut/infrastruktura-informatyczna.md', true],
+    ['/studia/isim/', 'https://app.pagescms.org/github/IM-UWr/Web-Studia/main/collection/kierunki/entry/src/content/kierunki/isim.md', false],
+    ['/studia/matematyka/matematyka-stosowana/', 'https://app.pagescms.org/github/IM-UWr/Web-Studia/main/collection/specjalnosci/entry/src/content/specjalnosci/matematyka-stosowana.md', false],
+    ['/en/instytut/kontakt/', 'https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/strony/entry/src/content/strony/instytut/kontakt.md', false],
+    ['/instytut/zaklady/geometria/', 'https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/zaklady/entry/src/content/zaklady/geometria.md', false],
+    ['/instytut/warto-wiedziec/wyklad-terencea-tao/', 'https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/ww_historie/entry/src/content/warto_wiedziec/historie/wyklad-terencea-tao.md', false],
     // zlecenie 48: aktualność (kolekcja) i opis seminarium (formularz jednego pliku w repozytorium seminarium)
-    ['/aktualnosci/2026-11-18-wyklad-popularnonaukowy-z-cyklu-misiu/', 'https://app.pagescms.org/im-uwr/web-aktualnosci/main/collection/aktualnosci/edit/src%2Fcontent%2Faktualnosci%2F2026-11-18-wyklad-popularnonaukowy-z-cyklu-misiu.md', false],
-    ['/seminaria/prawdopodobienstwo/', 'https://app.pagescms.org/im-uwr/web-sem-prawdopodobienstwo/main/file/seminarium', false],
-    ['/en/seminaria/prawdopodobienstwo/', 'https://app.pagescms.org/im-uwr/web-sem-prawdopodobienstwo/main/file/seminarium', false],
+    ['/aktualnosci/2026-11-18-wyklad-popularnonaukowy-z-cyklu-misiu/', 'https://app.pagescms.org/github/IM-UWr/Web-Aktualnosci/main/collection/aktualnosci/entry/src/content/aktualnosci/2026-11-18-wyklad-popularnonaukowy-z-cyklu-misiu.md', false],
+    ['/seminaria/prawdopodobienstwo/', 'https://app.pagescms.org/github/IM-UWr/Web-Sem-Prawdopodobienstwo/main/file/seminarium', false],
+    ['/en/seminaria/prawdopodobienstwo/', 'https://app.pagescms.org/github/IM-UWr/Web-Sem-Prawdopodobienstwo/main/file/seminarium', false],
   ];
   for (const [adres, cms, posr] of przypadki) {
     await idz(p, adres, 'ok');
@@ -192,16 +192,17 @@ console.log('3. Strona tylko na Podglądzie (B4)');
   for (const [adres, wzor] of [['/nauka/', /^Szkic: tekstu tej strony nie będzie na stronie publicznej \(strona zostanie, bez tekstu\)/], ['/en/nauka/', /^Draft: the text of this page won’t be on the public site/]]) {
     await idz(p, adres, 'ok');
     const w = await p.$eval('.sb-szkic', (e) => ({ tekst: e.innerText, href: e.querySelector('a')?.href })).catch(() => ({}));
-    sprawdz(w.href === 'https://app.pagescms.org/im-uwr/web-nauka/main/file/strona-dzialu' && wzor.test(w.tekst || ''), `${adres}: wiersz szkicu strony działu z linkiem do formularza pliku`);
+    sprawdz(w.href === 'https://app.pagescms.org/github/IM-UWr/Web-Nauka/main/file/strona-dzialu' && wzor.test(w.tekst || ''), `${adres}: wiersz szkicu strony działu z linkiem do formularza pliku`);
   }
   // zlecenie 48: referat-szkic na stronie opublikowanego seminarium — wiersz o referacie z linkiem do formularza „Referaty”, bez paska na górze
   for (const [adres, wzor] of [['/seminaria/statystyka/', /^Szkic: referatu „Referat testowy \(zlecenie 48\)” nie będzie na stronie publicznej\./], ['/en/seminaria/statystyka/', /^Draft: the talk “Referat testowy \(zlecenie 48\)” won't be on the public site\./]]) {
     await idz(p, adres, 'ok');
     const w = await p.$$eval('.sb-szkic', (l) => l.map((e) => ({ tekst: e.innerText, href: e.querySelector('a')?.href })));
-    sprawdz(w.length === 1 && w[0].href === 'https://app.pagescms.org/im-uwr/web-sem-statystyka/main/collection/referaty/edit/src%2Fcontent%2Freferaty%2Fstatystyka%2Ftest-2026-11-25-referat-testowy.md' && wzor.test(w[0].tekst),
+    sprawdz(w.length === 1 && w[0].href === 'https://app.pagescms.org/github/IM-UWr/Web-Sem-Statystyka/main/collection/referaty/entry/src/content/referaty/statystyka/test-2026-11-25-referat-testowy.md' && wzor.test(w[0].tekst),
       `${adres}: wiersz referatu-szkicu z linkiem do formularza „Referaty”`);
     sprawdz(!(await p.isVisible('.notice-warn')), `${adres}: bez żółtego paska (strona seminarium jest opublikowana)`);
-    sprawdz(await p.$$eval('#test-2026-11-25-referat-testowy h3 .szkic-etykieta', (l) => l.length) === 1, `${adres}: etykieta przy tytule referatu`);
+    // tytuł referatu: h3 w nadchodzących, h4 w minionych (zlecenie 72: referat z 25.11 jest już miniony)
+    sprawdz(await p.$$eval('#test-2026-11-25-referat-testowy :is(h3, h4) .szkic-etykieta', (l) => l.length) === 1, `${adres}: etykieta przy tytule referatu`);
     if (adres === '/seminaria/statystyka/') await zrzut(p, 'komputer-referat-szkic');
   }
   for (const adres of [OPUBLIKOWANA, '/']) {

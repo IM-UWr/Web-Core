@@ -15,7 +15,7 @@ name: Przekaźnik do Web-Podglad
 # Harmonogramy (zlecenie 43, etap 2). GitHub wyłącza workflowy z harmonogramem (on: schedule) w repozytorium publicznym
 # po 60 dniach bez aktywności (stan „disabled_inactivity”), a wyłączony workflow nie uruchamia się od żadnego zdarzenia.
 # Tego przekaźnika (uruchamianego zdarzeniami) GitHub nie wyłącza, więc przy każdym przebiegu, przed sygnałem, sprawdza
-# plan-zajec.yml, serwer.yml i straznik-serwera.yml (to repozytorium, GITHUB_TOKEN z actions: write) oraz podglad.yml
+# plan-zajec.yml, serwer.yml, straznik-serwera.yml i kontrola-cms.yml (to repozytorium, GITHUB_TOKEN z actions: write) oraz podglad.yml
 # (Web-Podglad, klucz aplikacji):
 #  - wyłączony przez GitHub włącza z powrotem (PUT …/enable) i zostawia ostrzeżenie w logu;
 #  - na włączonym też wywołuje „enable” (bez skutków; GitHub nie dokumentuje, czy to zeruje licznik 60 dni);
@@ -110,6 +110,8 @@ jobs:
             'strona na serwerze i lustro nie przebudowują się ani po zapisach w CMS, ani o północy i w południe (listy z datami się nie zmieniają)'
           wlacz "$GITHUB_REPOSITORY" straznik-serwera.yml "$TOKEN_TU" \
             'strażnik nie sprawdza codziennie strony na serwerze — awaria serwera albo skryptu aktualizacji przejdzie bez maila'
+          wlacz "$GITHUB_REPOSITORY" kontrola-cms.yml "$TOKEN_TU" \
+            'nikt nie sprawdza co tydzień Pages CMS — zmiana adresów albo konfiguracji w CMS wyjdzie dopiero, gdy redaktorzy nie będą mogli edytować'
           wlacz IM-UWr/Web-Podglad podglad.yml "$TOKEN_PODGLAD" \
             'Podgląd nie przebudowuje się ani co godzinę, ani po zapisach w CMS (sygnał z przekaźnika nic nie uruchamia)'
 

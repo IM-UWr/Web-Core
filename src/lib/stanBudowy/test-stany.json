@@ -47,8 +47,8 @@
       { "id": 1002, "status": "completed", "conclusion": "success", "start": -5400, "koniec": -5322 }
     ],
     "bledy": [
-      { "tytul": "Błąd treści", "tresc": "Web-Aktualnosci › aktualnosci › src/content/aktualnosci/2026-11-16-.md › zalaczniki.0.plik: Required › https://app.pagescms.org/im-uwr/web-aktualnosci/main/collection/aktualnosci/edit/src%2Fcontent%2Faktualnosci%2F2026-11-16-.md" },
-      { "tytul": "Błąd treści", "tresc": "Web-Studia › kierunki › src/content/kierunki/isim.md › nazwa: Expected string, received number › https://app.pagescms.org/im-uwr/web-studia/main/collection/kierunki/edit/src%2Fcontent%2Fkierunki%2Fisim.md" }
+      { "tytul": "Błąd treści", "tresc": "Web-Aktualnosci › aktualnosci › src/content/aktualnosci/2026-11-16-.md › zalaczniki.0.plik: Required › https://app.pagescms.org/github/IM-UWr/Web-Aktualnosci/main/collection/aktualnosci/entry/src/content/aktualnosci/2026-11-16-.md" },
+      { "tytul": "Błąd treści", "tresc": "Web-Studia › kierunki › src/content/kierunki/isim.md › nazwa: Expected string, received number › https://app.pagescms.org/github/IM-UWr/Web-Studia/main/collection/kierunki/entry/src/content/kierunki/isim.md" }
     ]
   },
   "limit": {

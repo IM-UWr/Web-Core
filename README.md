@@ -44,8 +44,13 @@ Instrukcje w PDF (link otwiera od razu plik; adresy się nie zmieniają, przy ka
 
 Źródła: `dok/dla-redaktorow/mapa-cms.html` i `dok/sciagawka-edytora.md`; PDF-y w `public/dla-redaktorow/` robi `node skrypty/pdf-dla-redaktorow.mjs`.
 
-1. Wejdź na https://app.pagescms.org i zaloguj się kontem GitHub (albo przez link z zaproszenia e-mailowego).
+1. Wejdź na https://app.pagescms.org (najlepiej z zakładek). **Redaktor:** „Continue with email” i adres, na który przyszło
+   zaproszenie (konto GitHub niepotrzebne). **Administrator:** „Continue with GitHub”. Gdy link do CMS nie działa, wejdź tą drogą.
 2. Wybierz repozytorium swojej części strony, np. `IM-UWr/Web-Aktualnosci`, `IM-UWr/Web-Sem-Topologia`, `IM-UWr/Web-Ustawienia`.
+   Od Pages CMS 3.0 (grudzień 2026) adres repozytorium w CMS ma postać
+   `https://app.pagescms.org/github/IM-UWr/<Repozytorium>/main`, np. https://app.pagescms.org/github/IM-UWr/Web-Aktualnosci/main
+   (stare adresy bez `/github/` dają „Page not found”). „Could not start the app” to zwykle stare pliki CMS
+   w pamięci przeglądarki: Ctrl+F5 albo okno prywatne.
 3. Edytuj treści w sekcjach po lewej.
 4. Po zapisaniu strona przebuduje się sama w ok. 2–3 minuty. **Nie ma wersji roboczych:** zapisany wpis od razu trafia na stronę,
    a repozytoria są publiczne (także historia zmian) — nie wgrywaj niczego, co nie może być jawne.
@@ -80,6 +85,23 @@ Wskazówki:
 - **Obrony doktorskie** — pliki dodawaj w formularzu obrony. Automat przenosi je do `Media → obrony → ImieNazwisko`
   (np. `obrony/MalwinaMrowinska/`), a po usunięciu obrony usuwa ten folder (Web-Aktualnosci,
   `.github/workflows/obrony-pliki.yml`).
+
+### Kontrola CMS (alarm, co tydzień)
+
+Pages CMS zmienia się bez uprzedzenia (wersja 3.0 z grudnia 2026 zmieniła adresy i odrzuca `.pages.yml` z nieznanym
+kluczem), więc workflow „Kontrola CMS” (`.github/workflows/kontrola-cms.yml`, poniedziałek 05:23 UTC i ręcznie)
+sprawdza, czy redaktorzy dalej mogą edytować:
+
+- **A.** `.pages.yml` z `main` każdego repozytorium treści: oficjalny walidator Pages CMS z najnowszego wydania i z `main`
+  projektu (`skrypty/kontrola-cms/walidacja-pages-yml.test.mjs`, uruchamiany ich vitestem w klonie źródła);
+- **B.** linki do CMS bez logowania (Playwright): każdy link z mapy CMS i przykłady linków „Popraw w CMS” z Podglądu
+  (`formularzWCms()` w `src/lib/podglad.ts`). Dobry link kończy się na stronie logowania `/sign-in?redirect=…`;
+- **C.** najnowsze wydanie Pages CMS wobec `dok/pagescms-wersja.txt`: przy różnicy zgłoszenie „Nowa wersja Pages CMS X.Y.Z —
+  przejrzyj zmiany” (etykieta `cms-wersja`). Po przeglądzie zmian wpisz nową wersję w ten plik; zgłoszenie zamknie się samo.
+
+Błąd w A albo B: czerwony przebieg (mail z GitHuba) i zgłoszenie „Alarm: Pages CMS” (etykieta `cms-alarm`) z listą
+problemów i podpowiedzią, co zrobić. Gdy wszystko wróci do normy, zgłoszenie zamyka się samo. Test: Actions →
+Kontrola CMS → Run workflow, pole `pages_yml` (adres pliku do dodatkowego sprawdzenia) i `link` (dodatkowy link).
 
 ## Struktura repozytorium
 
@@ -183,16 +205,16 @@ w `.pages.yml`, dodaj plik treści i dopisz nazwę repozytorium w `tresci.json` 
 ## Harmonogramy GitHub (podtrzymanie)
 
 GitHub wyłącza workflowy z harmonogramem w repozytorium publicznym po 60 dniach bez aktywności, a wyłączony workflow nie
-uruchamia się od żadnego zdarzenia. Harmonogramy mają: `plan-zajec.yml`, `serwer.yml` i `straznik-serwera.yml` (Web-Core)
-oraz `podglad.yml` (Web-Podglad). Zabezpieczenia (zlecenie 43, uzupełnione w zleceniu 70):
+uruchamia się od żadnego zdarzenia. Harmonogramy mają: `plan-zajec.yml`, `serwer.yml`, `straznik-serwera.yml` i `kontrola-cms.yml`
+(Web-Core) oraz `podglad.yml` (Web-Podglad). Zabezpieczenia (zlecenie 43, uzupełnione w zleceniach 70 i 72):
 
 1. **Przekaźnik** (`podglad-przekaznik.yml`, uruchamiany zapisem w CMS i pushem na main — takich GitHub nie wyłącza)
-   przy każdym przebiegu sprawdza wszystkie cztery i włącza z powrotem wyłączony przez GitHub (ostrzeżenie w logu przekaźnika).
+   przy każdym przebiegu sprawdza wszystkie pięć i włącza z powrotem wyłączony przez GitHub (ostrzeżenie w logu przekaźnika).
    Wyłączonego ręcznie nie włącza. Ten krok nigdy nie zatrzymuje przekaźnika.
 2. **Ostatni zapas, co tydzień w poniedziałek:** zadanie „podtrzymanie” w `plan-zajec.yml` (04:13 UTC) i
    `podtrzymanie.yml` w Web-Podglad (04:43 UTC). Każde wywołuje „enable” dla swoich harmonogramów i sprawdza
    harmonogramy drugiego repozytorium; stan inny niż „active” daje czerwony przebieg z opisem, co zrobić.
-   (`serwer.yml` i `straznik-serwera.yml` podtrzymuje tylko przekaźnik.)
+   (`serwer.yml`, `straznik-serwera.yml` i `kontrola-cms.yml` podtrzymuje tylko przekaźnik.)
 
 **Jednorazowe ustawienie (właściciel organizacji):** żeby przekaźnik mógł włączać `podglad.yml` w Web-Podglad,
 aplikacja „IM-UWr strona powiadomienia” potrzebuje uprawnienia Actions: Read and write. Do tego czasu przekaźnik

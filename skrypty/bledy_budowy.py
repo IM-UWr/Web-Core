@@ -73,8 +73,9 @@ def zrodlo(plik, tresci, org):
         if not najlepszy:
             return repo, None, None
         nazwa, typ, _ = najlepszy
-        baza = f'https://app.pagescms.org/{org.lower()}/{repo.lower()}/main'
-        adres = f'{baza}/file/{nazwa}' if typ == 'file' else f'{baza}/collection/{nazwa}/edit/{quote(plik, safe="")}'
+        # Pages CMS 3.0 (zlecenie 72): /github/<Organizacja>/<Repozytorium>/main, wpis …/collection/<nazwa>/entry/<ścieżka> (jak src/lib/podglad.ts)
+        baza = f'https://app.pagescms.org/github/{org}/{repo}/main'
+        adres = f'{baza}/file/{nazwa}' if typ == 'file' else f'{baza}/collection/{nazwa}/entry/{quote(plik, safe="/")}'
         return repo, nazwa, adres
     return None, None, None
 
