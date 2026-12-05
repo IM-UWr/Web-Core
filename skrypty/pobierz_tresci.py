@@ -147,6 +147,13 @@ for repo, kat, wersja in wyniki:
     print(f'  {repo} ({wersja}): {n} plików')
 
 json.dump(sorted(zrodlo), open(MANIFEST, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+# zlecenie 70, E1: adres e-mail jako cel linku dostaje mailto: (adresy_plikow.py) — osobno od krótkich adresów plików
+maile = [k for k in krotkie if k[3].startswith('mailto:')]
+krotkie = [k for k in krotkie if not k[3].startswith('mailto:')]
+if maile:
+    print(f'\nAdresy e-mail w linkach uzupełnione o mailto: {len(maile)}.')
+    for repo, plik, adres, _, _ in maile:
+        print(f'  mailto  {repo}: {plik}: „{adres}”')
 if krotkie:
     print(f'\nKrótkie adresy plików zamienione na /pliki/…: {len(krotkie)}.')
     brak = [k for k in krotkie if not k[4]]

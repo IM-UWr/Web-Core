@@ -16,7 +16,7 @@ name: Plan zajęć z USOS
 #     i podtrzymanie.yml w Web-Podglad: stan inny niż „active” kończy przebieg błędem z opisem, co zrobić.
 #     Web-Podglad (podtrzymanie.yml) sprawdza tak samo ten plik. Powiadomienie o nieudanym przebiegu z harmonogramu
 #     GitHub wysyła osobie, która ostatnio zmieniła w tym pliku linie „cron”.
-# deploy.yml jest wyłączony celowo i nie jest podtrzymywany.
+# serwer.yml i straznik-serwera.yml (zlecenie 70) włącza z powrotem przekaźnik (punkt 1); cotygodniowy zapas ich nie obejmuje.
 on:
   schedule:
     # 3 razy dziennie (czas UTC; w Polsce +1/+2 h), przed porannym i popołudniowym budowaniem strony

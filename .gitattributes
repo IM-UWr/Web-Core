@@ -1,0 +1,2 @@
+# Skrypty powłoki zawsze z końcami linii LF, także w kopii na Windowsie (serwer/aktualizuj-strone.sh idzie do adminów jako plik).
+*.sh text eol=lf

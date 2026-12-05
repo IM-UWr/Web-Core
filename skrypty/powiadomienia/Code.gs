@@ -20,9 +20,14 @@
  */
 
 // ------------------------------------------------------------------ USTAWIENIA
+// Adres strony bez ukośnika na końcu — ten sam co zmienna ADRES_STRONY w Web-Core (Settings → Secrets and variables →
+// Actions → Variables). Przy przejściu na właściwy adres zmień tylko tę linię (dok/start-strony.md). Póki strona na
+// serwerze nie działa, można tu wpisać lustro 'https://im-uwr.github.io/Web-Core' (ta sama strona publiczna).
+var ADRES_STRONY = 'https://dev.math.uni.wroc.pl';
+
 var KONFIG = {
-  // Plik z danymi seminariów generowany przez stronę (zmienić po przeniesieniu strony na domenę UWr):
-  KANAL: 'https://im-uwr.github.io/Web-Core/seminaria/powiadomienia.json',
+  // Plik z danymi seminariów generowany przez stronę (z niego też adres strony w linkach potwierdzenia i wypisania):
+  KANAL: ADRES_STRONY + '/seminaria/powiadomienia.json',
   // Nazwa nadawcy widoczna w skrzynce:
   NADAWCA: 'Mathematical Institute, University of Wrocław',
   // Adres do odpowiedzi (np. sekretariat albo opiekun seminariów); puste = adres konta uruchamiającego skrypt:

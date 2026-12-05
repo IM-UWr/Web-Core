@@ -1,0 +1,175 @@
+name: Strona na serwer
+
+# Zlecenie 70: strona publiczna (tylko wpisy opublikowane, TYLKO_OPUBLIKOWANE=1) w dwóch kopiach, budowanych równolegle
+# i niezależnie (nieudana jedna nie wstrzymuje drugiej):
+#  1. „serwer”: baza /, adres ze zmiennej repozytorium ADRES_STRONY (dziś https://dev.math.uni.wroc.pl). Gotowa strona
+#     trafia na gałąź „serwer” tego repozytorium (jeden commit bez historii, force-push, wszystkie pliki z PDF-ami),
+#     a serwer UWr sam ją pobiera co 10 minut (serwer/aktualizuj-strone.sh). Do serwera nic nie wypychamy.
+#     Obok strony: wersja.txt i pliki.sha256 (skrypty/wersja_strony.py). Gdy strona się nie zmieniła (skrot-tresci
+#     w wersja.txt, bez znaczników czasu budowy), gałąź zostaje bez nowego commita i serwer niczego nie pobiera.
+#  2. „lustro”: ta sama strona pod https://im-uwr.github.io/Web-Core (GitHub Pages tego repozytorium, źródło „GitHub
+#     Actions”), kopia zapasowa i podgląd wersji publicznej. Zawsze noindex, canonical na ADRES_STRONY, bez sitemap.xml
+#     (src/lib/indeksowanie.ts).
+# Zmienne repozytorium (Settings → Secrets and variables → Actions → Variables):
+#  - ADRES_STRONY: adres strony na serwerze, bez ukośnika na końcu (wymagana; bez niej przebieg kończy się błędem);
+#  - INDEKSOWANIE: „tak” = strona na serwerze widoczna dla wyszukiwarek (po przejściu na właściwy adres, dok/start-strony.md);
+#    inna wartość albo brak = noindex na każdej stronie i „Disallow: /” w robots.txt. Lustra nie dotyczy.
+# Kolejka jak w Podglądzie: nowy sygnał przerywa budowę w toku (seria zapisów w CMS daje jedną budowę, z ostatnim
+# zapisem). Publikacja nigdy nie jest przerywana; kolejne czekają na siebie.
+# Harmonogram (tuż po północy i w południe czasu polskiego): listy z datami („Najbliższe wydarzenia”, „w tym tygodniu”)
+# zmieniają się z upływem czasu. GitHub wyłącza harmonogramy po 60 dniach bez aktywności w repozytorium; włącza je
+# z powrotem przekaźnik (podglad-przekaznik.yml, krok „Harmonogramy”).
+# Zastępuje „Budowanie i publikacja strony” (deploy.yml, wyłączony od 7.11.2026, usunięty w zleceniu 70; historia w gicie).
+on:
+  push:
+    branches: [main]
+    # Jak w przekaźniku: bez pushy zmieniających tylko pliki *.md poza src/ (kolejność wzorców ma znaczenie).
+    paths:
+      - '**'
+      - '!**/*.md'
+      - 'src/**/*.md'
+      - '!dok/**'
+      - '!serwer/**'
+      - '!.github/**'
+      - '.github/workflows/serwer.yml'
+      - '.github/actions/budowa-strony/**'
+  repository_dispatch:
+    types: [tresc-zmieniona, przebuduj, seminaria]
+  workflow_dispatch:
+  schedule:
+    - cron: '5 23 * * *'
+    - cron: '5 11 * * *'
+
+permissions: {}
+
+jobs:
+  budowa-serwer:
+    name: Budowa — serwer
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    concurrency:
+      group: serwer-budowa-serwer
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/budowa-strony
+        with:
+          cel: serwer
+          adres-strony: ${{ vars.ADRES_STRONY }}
+          indeksowanie: ${{ vars.INDEKSOWANIE }}
+
+      - name: wersja.txt i pliki.sha256
+        run: python3 skrypty/wersja_strony.py dist "$RUNNER_TEMP/tresci" "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+
+      # .htaccess (z budowy) jest plikiem ukrytym — bez include-hidden-files upload-artifact by go pominął.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strona-serwer
+          path: dist
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 2
+
+  publikacja-serwer:
+    name: Publikacja — gałąź serwer
+    needs: budowa-serwer
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: serwer-publikacja
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: strona-serwer
+          path: strona
+
+      - name: Czy strona się zmieniła
+        id: zmiana
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nowy=$(sed -n 's/^skrot-tresci: //p' strona/wersja.txt)
+          stara=$(gh api "repos/${GITHUB_REPOSITORY}/contents/wersja.txt?ref=serwer" -H 'Accept: application/vnd.github.raw' 2>/dev/null || true)
+          stary=$(printf '%s\n' "$stara" | sed -n 's/^skrot-tresci: //p')
+          if [ -n "$nowy" ] && [ "$nowy" = "$stary" ]; then
+            echo "::notice title=Strona bez zmian::Pliki strony są takie same jak na gałęzi serwer (poza znacznikami czasu budowy w .ics i powiadomienia.json) — bez nowego commita, serwer niczego nie pobierze. Na serwerze zostaje wersja $(printf '%s\n' "$stara" | sed -n 's/^wersja: //p')."
+            echo "zmiana=nie" >> "$GITHUB_OUTPUT"
+          else
+            echo "zmiana=tak" >> "$GITHUB_OUTPUT"
+          fi
+
+      # GitHub odrzuca pliki powyżej 100 MB; próg 95 MB z zapasem.
+      - name: Kontrola rozmiaru plików
+        if: steps.zmiana.outputs.zmiana == 'tak'
+        run: |
+          duze=$(cd strona && find . -type f -size +95M -printf '%P (%s B)\n')
+          if [ -n "$duze" ]; then
+            echo "::error title=Za duży plik::GitHub nie przyjmie plików powyżej 100 MB. Zmniejsz albo usuń w CMS: $(printf '%s' "$duze" | tr '\n' ';')"
+            exit 1
+          fi
+
+      - name: Publikacja na gałąź serwer
+        if: steps.zmiana.outputs.zmiana == 'tak'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd strona
+          wersja=$(sed -n 's/^wersja: //p' wersja.txt)
+          czas=$(sed -n 's/^zbudowano: //p' wersja.txt)
+          kod=$(sed -n 's/^web-core: //p' wersja.txt | cut -c1-8)
+          git init -q
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "Strona ${wersja} — ${czas} (web-core ${kod})"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/serwer
+          echo "::notice title=Gałąź serwer::Strona ${wersja} (web-core ${kod}): $(sed -n 's/^pliki: //p' wersja.txt) plików, $(du -sh . --exclude=.git | cut -f1) — serwer pobierze ją przy najbliższym przebiegu skryptu (co 10 minut)."
+
+  budowa-lustro:
+    name: Budowa — lustro
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    concurrency:
+      group: serwer-budowa-lustro
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/budowa-strony
+        with:
+          cel: lustro
+          adres-strony: ${{ vars.ADRES_STRONY }}
+
+      # Ta sama wersja co na gałęzi serwer z tego przebiegu; strażnik można sprawdzić na lustrze (straznik-serwera.yml).
+      - name: wersja.txt i pliki.sha256
+        run: python3 skrypty/wersja_strony.py dist "$RUNNER_TEMP/tresci" "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  publikacja-lustro:
+    name: Publikacja — lustro (GitHub Pages)
+    needs: budowa-lustro
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publikacja
+        id: deployment
+        uses: actions/deploy-pages@v4

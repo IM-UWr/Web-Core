@@ -75,6 +75,39 @@ class Przepisz(unittest.TestCase):
         self.assertEqual(A.przepisz(json, 'Web-Studia')[0], '{"opis": "Zobacz [plik](/pliki/studia/regulamin.pdf)."}')
 
 
+class TekstLinkuWKilkuLiniach(unittest.TestCase):
+    """Zlecenie 70, E2: tekst linku złamany w polu YAML (opis EN seminarium Równań różniczkowych, dawniej 404)."""
+
+    def test_yaml_zlamany(self):
+        yaml = ('opis_en: >-\n  This account draws on the article by Tadeusz Nadzieja,\n'
+                '  [*“Pół wieku seminarium – kilka osobistych\n  wspomnień”* (“Half a Century”)](nadzieja-seminarium.pdf), published\n')
+        nowy, zmiany = A.przepisz(yaml, ROWNANIA)
+        self.assertEqual(nowy, yaml.replace('(nadzieja', '(/pliki/seminaria/rownania-rozniczkowe/nadzieja'))
+        self.assertEqual(zmiany, [('nadzieja-seminarium.pdf', '/pliki/seminaria/rownania-rozniczkowe/nadzieja-seminarium.pdf', True)])
+
+    def test_pusta_linia_konczy_tekst_linku(self):
+        tekst = 'Nawias [bez końca\n\nnowy akapit](nadzieja-seminarium.pdf)\n'
+        self.assertEqual(A.przepisz(tekst, ROWNANIA), (tekst, []))
+
+
+class AdresEmail(unittest.TestCase):
+    """Zlecenie 70, E1: sam adres e-mail jako cel linku dostaje mailto: (dawniej /pliki/…/adres@domena.pl, 404)."""
+
+    def test_pelny(self):
+        self.assertEqual(A.pelny('fwm@math.uni.wroc.pl', 'Web-Nauka'), 'mailto:fwm@math.uni.wroc.pl')
+        self.assertEqual(A.pelny('jan.kowalski+sem@uwr.edu.pl', ROWNANIA), 'mailto:jan.kowalski+sem@uwr.edu.pl')
+        # już z mailto:, ze schematem albo plik ze znakiem @ w nazwie folderu — bez zmian
+        self.assertIsNone(A.pelny('mailto:fwm@math.uni.wroc.pl', 'Web-Nauka'))
+        self.assertIsNone(A.pelny('https://math.uni.wroc.pl/fwm@x.pl', 'Web-Nauka'))
+        self.assertEqual(A.pelny('publikacje/a@b/lista.pdf', 'Web-Nauka'), '/pliki/nauka/publikacje/a@b/lista.pdf')
+
+    def test_przepisz(self):
+        tekst = 'Wsparcie [Fundacji Matematyków Wrocławskich](fwm@math.uni.wroc.pl) i `[kod](x@y.pl)`.'
+        nowy, zmiany = A.przepisz(tekst, 'Web-Popularyzacja')
+        self.assertEqual(nowy, 'Wsparcie [Fundacji Matematyków Wrocławskich](mailto:fwm@math.uni.wroc.pl) i `[kod](x@y.pl)`.')
+        self.assertEqual(zmiany, [('fwm@math.uni.wroc.pl', 'mailto:fwm@math.uni.wroc.pl', True)])
+
+
 class FolderyMedia(unittest.TestCase):
     def test_lista_i_stary_zapis(self):
         with tempfile.TemporaryDirectory() as kat:

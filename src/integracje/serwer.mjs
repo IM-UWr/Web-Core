@@ -1,0 +1,76 @@
+// Zlecenie 70: pliki zależne od celu budowy, dopisywane po budowie (astro:build:done).
+//  - Strona na serwer UWr (bez PODGLAD i bez LUSTRO, także budowa lokalna): .htaccess dla Apache (A5) w katalogu głównym
+//    i _astro/.htaccess (długa pamięć podręczna plików ze skrótem treści w nazwie). Ścieżka strony 404 bierze się z bazy
+//    (BASE_PATH), nie jest wpisana na sztywno. Wszystko w <IfModule>, żeby brak modułu nie wywracał serwera; dyrektywy
+//    wymagają „AllowOverride FileInfo Options=Indexes” (serwer/INSTRUKCJA-dla-administratorow.md, tam też nginx).
+//    Plik nie leży w public/, bo wtedy trafiałby też do Podglądu, który ma zostać bez zmian.
+//  - Lustro (LUSTRO=1, im-uwr.github.io/Web-Core): bez sitemap.xml — mapy strony dla wyszukiwarek lustro mieć nie powinno
+//    (src/lib/indeksowanie.ts). GitHub Pages nie czyta .htaccess, więc lustro go nie dostaje.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export function htaccess(base) {
+  const b = base.endsWith('/') ? base : base + '/';
+  return `# Strona Instytutu Matematycznego UWr: ustawienia Apache (plik z budowy, src/integracje/serwer.mjs; zlecenie 70).
+# Wymaga AllowOverride FileInfo Options=Indexes (albo All). Odpowiednik dla nginx: serwer/INSTRUKCJA-dla-administratorow.md.
+
+<IfModule core.c>
+  # Strona 404 tej strony (także dla adresów spoza istniejących katalogów)
+  ErrorDocument 404 ${b}404.html
+  # Bez list plików w katalogach bez index.html
+  Options -Indexes
+  # Wszystkie pliki tekstowe strony są w UTF-8
+  AddDefaultCharset UTF-8
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddCharset utf-8 .html .css .js .mjs .json .xml .txt .ics .svg .webmanifest
+  AddType text/javascript .js .mjs
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType text/calendar .ics
+  AddType image/avif .avif
+  AddType image/webp .webp
+</IfModule>
+
+# HTML, wersja.txt, pliki.sha256, mapy, kanały i wyszukiwarka (Pagefind): przeglądarka zawsze pyta serwer o nowszą wersję.
+# Pliki w _astro/ mają skrót treści w nazwie, więc mogą być pamiętane rok (_astro/.htaccess).
+<IfModule mod_headers.c>
+  <FilesMatch "\\.(html|txt|sha256|xml|json|ics|webmanifest)$|^pagefind|\\.pf_(fragment|index|meta)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+`;
+}
+
+export const HTACCESS_ASTRO = `# Pliki stylów i skryptów ze skrótem treści w nazwie: nowa wersja = nowa nazwa (zlecenie 70).
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`;
+
+export default function serwer() {
+  let base = '/';
+  return {
+    name: 'serwer',
+    hooks: {
+      'astro:config:done': ({ config }) => {
+        base = config.base || '/';
+      },
+      'astro:build:done': async ({ dir, logger }) => {
+        const korzen = fileURLToPath(dir);
+        if (process.env.LUSTRO === '1') {
+          await fs.rm(path.join(korzen, 'sitemap.xml'), { force: true });
+          logger.info('lustro: bez sitemap.xml');
+          return;
+        }
+        if (process.env.PODGLAD === '1') return;
+        await fs.writeFile(path.join(korzen, '.htaccess'), htaccess(base));
+        await fs.mkdir(path.join(korzen, '_astro'), { recursive: true });
+        await fs.writeFile(path.join(korzen, '_astro', '.htaccess'), HTACCESS_ASTRO);
+        logger.info(`.htaccess (ErrorDocument 404 ${base.endsWith('/') ? base : base + '/'}404.html) i _astro/.htaccess`);
+      },
+    },
+  };
+}

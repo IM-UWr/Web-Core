@@ -2,11 +2,38 @@
 
 Nowa strona Instytutu Matematycznego Uniwersytetu Wrocławskiego — kod strony (repozytorium **Web-Core** organizacji [IM-UWr](https://github.com/IM-UWr)). Treści są w osobnych repozytoriach `IM-UWr/Web-*`.
 
-- **Podgląd:** https://im-uwr.github.io/Web-Core/
+- **Strona na serwerze UWr:** https://dev.math.uni.wroc.pl (adres roboczy, bez indeksowania; przejście na właściwy adres: `dok/start-strony.md`)
+- **Lustro** (ta sama strona publiczna, kopia zapasowa, zawsze poza wyszukiwarkami): https://im-uwr.github.io/Web-Core/
+- **Podgląd dla redaktorów** (także szkice, z plakietką stanu budowy): https://im-uwr.github.io/Web-Podglad/ (buduje go repozytorium IM-UWr/Web-Podglad)
 - **Technologia:** [Astro](https://astro.build) (strona statyczna, jeden plik HTML na podstronę) + komponenty React (tabela pracowników, galeria zdjęć)
 - **Treści:** pliki Markdown/YAML w repozytoriach `IM-UWr/Web-*` (lista w `tresci.json`), edytowane w [Pages CMS](https://app.pagescms.org)
 - **Wzory:** LaTeX w treściach (`$...$` i `$$...$$`), wyświetlany przez KaTeX
-- **Publikacja:** GitHub Actions → GitHub Pages: po zmianie w Web-Core, po zmianie w dowolnym repozytorium treści (sygnał „tresc-zmieniona”, 2–3 minuty) i dwa razy dziennie
+- **Publikacja:** opis niżej, „Jak strona trafia na serwer i do lustra”
+
+## Jak strona trafia na serwer i do lustra
+
+Workflow „Strona na serwer” (`.github/workflows/serwer.yml`) buduje stronę publiczną (tylko wpisy opublikowane) po zmianie
+w Web-Core, po zapisie w dowolnym repozytorium treści (sygnał „tresc-zmieniona”, kilka minut), po nowym planie zajęć
+i dwa razy dziennie (tuż po północy i w południe: listy z datami). Seria zapisów daje jedną budowę. Budowy są dwie,
+równoległe i niezależne:
+
+1. **Serwer UWr.** Gotowa strona (wszystkie pliki, z `wersja.txt` i `pliki.sha256`) trafia na gałąź `serwer` tego
+   repozytorium (jeden commit bez historii). Do serwera nic nie wypychamy: serwer co 10 minut sam sprawdza gałąź
+   i pobiera nową wersję skryptem `serwer/aktualizuj-strone.sh` (instalują go admini według
+   `serwer/INSTRUKCJA-dla-administratorow.md`; żadnych haseł ani kluczy). Gdy pliki strony się nie zmieniły,
+   nowego commita nie ma i serwer niczego nie pobiera.
+2. **Lustro** na GitHub Pages tego repozytorium (Settings → Pages → Source: GitHub Actions). Każda strona ma `noindex`,
+   a `canonical` wskazuje adres na serwerze.
+
+Zmienne repozytorium (Settings → Secrets and variables → Actions → Variables):
+- `ADRES_STRONY` — adres strony na serwerze bez ukośnika na końcu (dziś `https://dev.math.uni.wroc.pl`);
+- `INDEKSOWANIE` — `tak` = strona na serwerze widoczna dla wyszukiwarek (dopiero na właściwym adresie); inaczej `noindex`
+  na każdej stronie i `Disallow: /` w `robots.txt`;
+- `STRAZNIK` — `tak` = codzienny strażnik (`straznik-serwera.yml`) sprawdza stronę na serwerze: wersję wobec gałęzi
+  `serwer`, kodowanie, typy plików i stronę 404. Przy awarii przebieg jest czerwony (mail) i otwiera zgłoszenie
+  „Awaria: strona na serwerze”, które zamyka się samo po naprawie. Włączać po instalacji skryptu u adminów.
+
+Test skryptu serwera: workflow „Test skryptu serwera” (`test-skryptu-serwera.yml`, przy zmianie `serwer/**` i ręcznie).
 
 ## Dla redaktorów (Pages CMS)
 
@@ -118,13 +145,13 @@ Na stronie każdego seminarium jest formularz „Powiadomienia e-mail”. Zapisa
 
 1. Zaloguj się na konto Google, z którego mają wychodzić wiadomości, i otwórz https://script.google.com → **Nowy projekt** (nazwa np. „Powiadomienia seminaria IM UWr”).
 2. Wklej zawartość `skrypty/powiadomienia/Code.gs` zamiast domyślnego kodu. W **Ustawieniach projektu** zaznacz „Pokaż plik manifestu appsscript.json” i wklej do niego `skrypty/powiadomienia/appsscript.json`.
-3. Na górze `Code.gs` w `KONFIG` sprawdź: `KANAL` (adres strony + `/seminaria/powiadomienia.json`), `NADAWCA`, `ODPOWIEDZ_DO` (np. adres sekretariatu).
+3. Na górze `Code.gs` sprawdź `ADRES_STRONY` (ten sam adres co zmienna `ADRES_STRONY` w Web-Core; z niego `KANAL` = adres + `/seminaria/powiadomienia.json`), a w `KONFIG`: `NADAWCA`, `ODPOWIEDZ_DO` (np. adres sekretariatu).
 4. Wybierz funkcję **ustaw** i kliknij **Uruchom** → zezwól na dostęp. Funkcja tworzy arkusz „Powiadomienia seminaria IM UWr” na Dysku, zapamiętuje obecne referaty (żeby nie rozesłać starych) i włącza sprawdzanie co 10 minut.
 5. **Wdróż → Nowe wdrożenie → Aplikacja internetowa**: „Wykonaj jako: ja”, „Kto ma dostęp: każdy”. Skopiuj adres kończący się na `/exec`.
 6. W Pages CMS: **Ustawienia → Ustawienia ogólne → Powiadomienia e-mail o referatach → Adres automatu** — wklej adres i zapisz. Po przebudowie formularze na stronach seminariów zaczną działać.
 7. Test: zapisz się na stronie seminarium, kliknij link w e-mailu. Funkcja **wyslijTest** wysyła podgląd wiadomości o referacie na Twój adres, **podsumowanie** pokazuje liczbę zapisanych.
 
-Po zmianie kodu skryptu: **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja** (adres `/exec` się nie zmienia). Po przeniesieniu strony na domenę UWr zmień `KANAL` w `KONFIG`.
+Po zmianie kodu skryptu: **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja** (adres `/exec` się nie zmienia). Po przejściu strony na właściwy adres zmień `ADRES_STRONY` na górze `Code.gs` (lista kontrolna: `dok/start-strony.md`).
 
 ## Plan zajęć (automatycznie z USOS)
 
@@ -143,7 +170,7 @@ Strona `/studia/rok-akademicki` (scalona z dawnym kalendarzem zajęć; stary adr
 ## Repozytoria treści i przebudowa strony
 
 Każde repozytorium treści ma workflow `.github/workflows/powiadom.yml`: po każdej zmianie wysyła do Web-Core zdarzenie
-`repository_dispatch` typu `tresc-zmieniona`, które uruchamia budowanie i publikację. Klucz to aplikacja GitHub organizacji
+`repository_dispatch` typu `tresc-zmieniona`, które uruchamia budowę strony na serwer i lustra (`serwer.yml`) oraz Podglądu (przez przekaźnik). Klucz to aplikacja GitHub organizacji
 „IM-UWr strona powiadomienia” (zainstalowana na Web-Core i Web-Podglad, uprawnienie Contents: read & write; do włączania
 harmonogramów także Actions: read & write, patrz niżej) — zmienna `POWIADOM_APP_ID` i sekret `POWIADOM_KLUCZ` ustawione
 raz dla organizacji (dla repozytoriów publicznych).
@@ -155,15 +182,16 @@ w `.pages.yml`, dodaj plik treści i dopisz nazwę repozytorium w `tresci.json` 
 ## Harmonogramy GitHub (podtrzymanie)
 
 GitHub wyłącza workflowy z harmonogramem w repozytorium publicznym po 60 dniach bez aktywności, a wyłączony workflow nie
-uruchamia się od żadnego zdarzenia. Harmonogramy mają dwa: `plan-zajec.yml` (Web-Core) i `podglad.yml` (Web-Podglad);
-`deploy.yml` jest wyłączony celowo. Zabezpieczenia (zlecenie 43):
+uruchamia się od żadnego zdarzenia. Harmonogramy mają: `plan-zajec.yml`, `serwer.yml` i `straznik-serwera.yml` (Web-Core)
+oraz `podglad.yml` (Web-Podglad). Zabezpieczenia (zlecenie 43, uzupełnione w zleceniu 70):
 
 1. **Przekaźnik** (`podglad-przekaznik.yml`, uruchamiany zapisem w CMS i pushem na main — takich GitHub nie wyłącza)
-   przy każdym przebiegu sprawdza oba i włącza z powrotem wyłączony przez GitHub (ostrzeżenie w logu przekaźnika).
+   przy każdym przebiegu sprawdza wszystkie cztery i włącza z powrotem wyłączony przez GitHub (ostrzeżenie w logu przekaźnika).
    Wyłączonego ręcznie nie włącza. Ten krok nigdy nie zatrzymuje przekaźnika.
 2. **Ostatni zapas, co tydzień w poniedziałek:** zadanie „podtrzymanie” w `plan-zajec.yml` (04:13 UTC) i
    `podtrzymanie.yml` w Web-Podglad (04:43 UTC). Każde wywołuje „enable” dla swoich harmonogramów i sprawdza
    harmonogramy drugiego repozytorium; stan inny niż „active” daje czerwony przebieg z opisem, co zrobić.
+   (`serwer.yml` i `straznik-serwera.yml` podtrzymuje tylko przekaźnik.)
 
 **Jednorazowe ustawienie (właściciel organizacji):** żeby przekaźnik mógł włączać `podglad.yml` w Web-Podglad,
 aplikacja „IM-UWr strona powiadomienia” potrzebuje uprawnienia Actions: Read and write. Do tego czasu przekaźnik
@@ -185,9 +213,10 @@ Uprawnienie dotyczy wszystkich repozytoriów, na których aplikacja jest zainsta
 workflowy oraz uruchamiać, anulować, ponawiać i usuwać przebiegi; nie pozwala zmieniać plików workflowów. Klucz aplikacji jest sekretem organizacji
 dostępnym w publicznych repozytoriach IM-UWr; dziś daje już zapis treści (Contents), więc ryzyko rośnie niewiele.
 
-## Domena UWr
+## Przejście na właściwy adres (math.uni.wroc.pl)
 
-Po przydzieleniu domeny: Settings → Pages → Custom domain. Adres i ścieżkę bazową workflow pobiera automatycznie z ustawień Pages, więc w kodzie nic nie trzeba zmieniać.
+Adres strony stoi w zmiennej `ADRES_STRONY`, więc przejście to zmiana zmiennych, nie kodu. Lista kontrolna:
+`dok/start-strony.md`.
 
 ## Archiwa
 

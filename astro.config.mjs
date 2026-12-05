@@ -10,11 +10,13 @@ import rehypeLimity from './src/plugins/rehype-limity.mjs';
 import remarkWzoryEdytora from './src/plugins/remark-wzory-edytora.mjs';
 import trescTelefon from './src/plugins/postcss-tresc-telefon.mjs';
 import skrotyPodgladu from './src/integracje/skrotyPodgladu.mjs';
+import serwer from './src/integracje/serwer.mjs';
 
-// Adres strony. Na GitHub Pages (strona projektu) adres ma postać
-// https://<konto>.github.io/<repozytorium>/ — stąd BASE_PATH.
-// W GitHub Actions oba adresy podaje actions/configure-pages, więc po podpięciu
-// domeny UWr (plik CNAME / ustawienia Pages) nic nie trzeba tu zmieniać.
+// Adres strony i ścieżka bazowa ze zmiennych budowy (zlecenie 70):
+//  - strona na serwerze UWr (.github/workflows/serwer.yml): SITE_URL = zmienna repozytorium ADRES_STRONY, BASE_PATH=/;
+//  - lustro (ten sam workflow): SITE_URL=https://im-uwr.github.io, BASE_PATH=/Web-Core/;
+//  - Podgląd (Web-Podglad): adres i bazę podaje actions/configure-pages.
+// Bez zmiennych (budowa lokalna): https://im-uwr.github.io z bazą /Web-Core.
 const site = process.env.SITE_URL || 'https://im-uwr.github.io';
 const base = process.env.BASE_PATH !== undefined ? process.env.BASE_PATH || '/' : '/Web-Core';
 
@@ -23,7 +25,8 @@ export default defineConfig({
   base,
   trailingSlash: 'ignore',
   // skrotyPodgladu: tylko budowa Podglądu (PODGLAD=1) — skróty stron dla dymka „Nowa wersja gotowa” (zlecenie 33)
-  integrations: [react(), skrotyPodgladu()],
+  // serwer: .htaccess dla Apache w budowie na serwer, lustro bez sitemap.xml (zlecenie 70)
+  integrations: [react(), skrotyPodgladu(), serwer()],
   markdown: {
     // wzory zapisane edytorem Pages CMS (Treść stron i wpisów, zlecenie 30) — src/plugins/remark-wzory-edytora.mjs
     remarkPlugins: [remarkMath, remarkWzoryEdytora],

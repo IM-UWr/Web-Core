@@ -12,6 +12,12 @@ Krótki adres to adres bez schematu (https:, mailto:), bez # i // na początku, 
 Pełne adresy /pliki/…, /grafiki/…, /kalendarz/… i linki do stron (bez rozszerzenia) zostają bez zmian. Link w `kodzie`
 w tej samej linii też (przykłady w ściągawkach).
 
+Adres e-mail jako cel linku (zlecenie 70, E1): [Fundacji](fwm@math.uni.wroc.pl) dostaje mailto: — redaktor nie musi
+go znać, a bez niego strona zrobiłaby z adresu plik /pliki/…/fwm@math.uni.wroc.pl (404).
+
+Tekst linku może zajmować kilka linii (zlecenie 70, E2: CMS łamie długie pola YAML, np. opis EN seminarium), ale nie
+przechodzi przez pustą linię (koniec akapitu w Markdownie).
+
 Foldery Media każdego repozytorium są w jego .pages.yml (media: lista name / input / output). Plik czytany wierszami,
 bez PyYAML (na maszynie GitHuba nie musi go być).
 
@@ -22,9 +28,10 @@ import re
 
 # pierwsze człony adresów z ukośnikiem, które nie są plikami z Media (pliki Web-Core, strony, wyszukiwarka, wersja EN)
 ZAREZERWOWANE = {'pliki', 'grafiki', 'kalendarz', 'pagefind', '_astro', 'en'}
-LINK = re.compile(r'(!?\[[^\]\n]*\]\(\s*)(<?)([^)\s>]+)(>?)')
+LINK = re.compile(r'(!?\[(?:[^\]\n]|\n(?![ \t]*\n))*\]\(\s*)(<?)([^)\s>]+)(>?)')
 SCHEMAT = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:')
 ROZSZERZENIE = re.compile(r'\.[A-Za-z0-9]{1,5}$')
+EMAIL = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
 
 
 def foldery_media(kat):
@@ -63,7 +70,9 @@ class Adresy:
         self.pliki = pliki_publiczne
 
     def pelny(self, adres, repo):
-        """Pełny adres /pliki/… dla krótkiego adresu albo None, gdy to nie krótki adres pliku."""
+        """Pełny adres /pliki/… dla krótkiego adresu, mailto:… dla samego adresu e-mail albo None, gdy to nie krótki adres."""
+        if EMAIL.match(adres):
+            return 'mailto:' + adres
         sciezka, reszta_url = re.match(r'^([^?#]*)(.*)$', adres).groups()
         if not sciezka or SCHEMAT.match(adres) or adres.startswith(('#', '//')) or not ROZSZERZENIE.search(sciezka):
             return None
@@ -85,7 +94,7 @@ class Adresy:
         return f'/pliki/{foldery[0][1]}/{"/".join(czlony)}{reszta_url}'
 
     def przepisz(self, tekst, repo):
-        """(nowy tekst, [(adres w treści, pełny adres, czy plik istnieje)]) dla krótkich adresów w tekście."""
+        """(nowy tekst, [(adres w treści, pełny adres, czy plik istnieje)]) dla krótkich adresów w tekście (e-mail: mailto:)."""
         zmiany = []
 
         def zamien(m):
@@ -95,7 +104,7 @@ class Adresy:
             pelny = self.pelny(m.group(3), repo)
             if not pelny:
                 return m.group(0)
-            istnieje = 'public' + re.split(r'[?#]', pelny)[0] in self.pliki
+            istnieje = pelny.startswith('mailto:') or 'public' + re.split(r'[?#]', pelny)[0] in self.pliki
             zmiany.append((m.group(3), pelny, istnieje))
             return f'{m.group(1)}{m.group(2)}{pelny}{m.group(4)}'
 

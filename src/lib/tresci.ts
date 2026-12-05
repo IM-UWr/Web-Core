@@ -49,7 +49,7 @@ export async function obrony(): Promise<Obrona[]> {
   const items = await getCollection('obrony');
   return items
     .filter(widoczny)
-    .sort((a, b) => (a.data.termin < b.data.termin ? 1 : -1));
+    .sort((a, b) => (a.data.termin < b.data.termin ? 1 : a.data.termin > b.data.termin ? -1 : 0) || a.id.localeCompare(b.id));
 }
 
 // Promotorzy obrony pokazywani na stronie (decyzja właściciela 22.11.2026): bez promotorów pomocniczych. W CMS zostają w polu
@@ -68,7 +68,7 @@ export async function konferencje(): Promise<Konferencja[]> {
   const items = await getCollection('konferencje');
   return items
     .filter(widoczny)
-    .sort((a, b) => (a.data.poczatek < b.data.poczatek ? 1 : a.data.poczatek > b.data.poczatek ? -1 : 0));
+    .sort((a, b) => (a.data.poczatek < b.data.poczatek ? 1 : a.data.poczatek > b.data.poczatek ? -1 : 0) || a.id.localeCompare(b.id));
 }
 
 // Dokąd prowadzi konferencja (lista, strona działu Nauka, strona zakładu, kalendarz). Zlecenie 40, decyzja 18.11:
@@ -205,7 +205,7 @@ export async function referaty(): Promise<Referat[]> {
   const seminariaSzkice = TYLKO_OPUBLIKOWANE ? new Set((await getCollection('seminaria')).filter(jestSzkicem).map((s) => s.id)) : undefined;
   return items
     .filter((r) => widoczny(r) && !seminariaSzkice?.has(seminariumReferatu(r)))
-    .sort((a, b) => (a.data.termin < b.data.termin ? -1 : 1));
+    .sort((a, b) => (a.data.termin < b.data.termin ? -1 : a.data.termin > b.data.termin ? 1 : 0) || a.id.localeCompare(b.id));
 }
 
 // Sala i afiliacja referatu w języku strony: pole *_en (opcjonalne), a gdy puste — polskie (sala przechodzi potem przez sala()).
@@ -274,6 +274,11 @@ export interface Wydarzenie {
   widoczneOd?: string;
 }
 
+// Chronologicznie, a przy tym samym początku według uid (zlecenie 70): kolejność wpisów z getCollection bywa różna między
+// budowami, a bez rozstrzygnięcia remisów ta sama treść dawałaby inną stronę (i nową wersję do pobrania na serwer).
+export const wgPoczatku = (a: Wydarzenie, b: Wydarzenie): number =>
+  a.poczatek < b.poczatek ? -1 : a.poczatek > b.poczatek ? 1 : a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0;
+
 const koniecDomyslny = (start: string, minuty: number) => (hasTime(start) ? plusMinutes(start, minuty) : undefined);
 
 export async function wszystkieWydarzenia(lang: Lang = 'pl'): Promise<Wydarzenie[]> {
@@ -310,7 +315,7 @@ export async function wszystkieWydarzenia(lang: Lang = 'pl'): Promise<Wydarzenie
       href: `/seminaria/${semId}#${slugOf(r.id)}`, uid: `ref-${semId}-${slugOf(r.id)}`, opis: `${lang === 'en' ? 'Seminar' : 'Seminarium'}: ${nazwy.get(semId)}`,
     });
   }
-  return out.sort((a, b) => (a.poczatek < b.poczatek ? -1 : 1));
+  return out.sort(wgPoczatku);
 }
 
 // Czy wydarzenie jeszcze się nie skończyło.
@@ -355,7 +360,7 @@ async function wydarzeniaDo(granica: string, limit: number, lang: Lang): Promise
   const blisko = (await najblizszeWydarzenia(100, lang)).filter((w) => w.poczatek.slice(0, 10) <= granica);
   const terminy = (await przypomnieniaTerminow(lang)).filter((w) => today() >= w.widoczneOd! && today() <= w.poczatek);
   // ściśle chronologicznie (obrony razem z innymi wydarzeniami, według terminu)
-  return [...blisko, ...terminy].sort((x, y) => (x.poczatek < y.poczatek ? -1 : 1)).slice(0, limit);
+  return [...blisko, ...terminy].sort(wgPoczatku).slice(0, limit);
 }
 
 // Przypomnienia o terminach (src/data/przypomnienia.json w Web-Studia, formularz „Przypomnienia o terminach”; zlecenie 28 —
@@ -386,7 +391,7 @@ export async function przypomnieniaTerminow(lang: Lang = 'pl'): Promise<Wydarzen
       poczatek: d, href: t.adres || undefined, uid: `${t.uid || `termin-${czescUid(t.adres)}-${czescUid(t.sprawa)}`}-${d}`, widoczneOd: addDays(d, -dni),
     });
   }
-  return out.sort((a, b) => (a.poczatek < b.poczatek ? -1 : 1));
+  return out.sort(wgPoczatku);
 }
 
 // Okno seminariów na stronie głównej i w /seminaria: od dziś na 7 dni do przodu (dziś + 6 dni), liczone przy
@@ -432,7 +437,7 @@ export async function wydarzeniaMinione(lang: Lang = 'pl', dni = OSTATNIO_DNI, l
   const zakonczone = (w: Wydarzenie) => { const k = w.koniecIcs || w.koniec || w.poczatek; return hasTime(k) ? k < n : k < d; };
   return (await wszystkieWydarzenia(lang))
     .filter((w) => w.rodzaj !== 'referat' && w.rodzaj !== 'termin' && w.poczatek.slice(0, 10) >= od && zakonczone(w))
-    .sort((a, b) => (a.poczatek < b.poczatek ? 1 : -1))
+    .sort((a, b) => wgPoczatku(b, a))
     .slice(0, limit);
 }
 

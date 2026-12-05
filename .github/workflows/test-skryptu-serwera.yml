@@ -1,0 +1,53 @@
+name: Test skryptu serwera
+
+# Zlecenie 70 (B7): test serwer/aktualizuj-strone.sh (skryptu, który admini uruchamiają na serwerze UWr co 10 minut).
+#  1. shellcheck skryptu i testu, potem scenariusze na katalogach tymczasowych i paczkach przygotowanych w teście
+#     (skrypty/test_aktualizuj_strone.sh): pierwsze uruchomienie, przebieg bez nowej wersji, nowa wersja, paczki
+#     uszkodzone, dwa przebiegi naraz, --przywroc, --pelna po uszkodzeniu, obcy katalog i --pierwsze-uruchomienie.
+#  2. Przebieg na prawdziwej gałęzi „serwer” z GitHuba (pobranie paczki z codeload.github.com, ok. 250 MB),
+#     gdy gałąź istnieje (tworzy ją serwer.yml).
+# Uruchamia się przy zmianie skryptu albo testu i ręcznie (Actions → Test skryptu serwera → Run workflow).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'serwer/**'
+      - 'skrypty/test_aktualizuj_strone.sh'
+      - 'skrypty/wersja_strony.py'
+      - '.github/workflows/test-skryptu-serwera.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scenariusze:
+    name: shellcheck i scenariusze
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: shellcheck
+        run: |
+          shellcheck --version | sed -n 2p
+          shellcheck serwer/aktualizuj-strone.sh skrypty/test_aktualizuj_strone.sh
+
+      - name: Scenariusze
+        run: bash skrypty/test_aktualizuj_strone.sh
+
+  prawdziwa-galaz:
+    name: Prawdziwa gałąź serwer
+    needs: scenariusze
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Przebieg na gałęzi serwer z GitHuba
+        run: |
+          if ! git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/serwer > /dev/null; then
+            echo "::notice title=Brak gałęzi serwer::Gałęzi serwer jeszcze nie ma (tworzy ją pierwsza budowa serwer.yml) — przebieg na prawdziwej gałęzi pominięty."
+            exit 0
+          fi
+          bash skrypty/test_aktualizuj_strone.sh --prawdziwa-galaz

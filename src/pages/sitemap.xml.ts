@@ -33,7 +33,9 @@ export async function GET(context: APIContext) {
   // podstrony szkiców (src/lib/szkice.ts) — przy fladze ich nie ma
   const powstajace = [];
   for (const p of sciezki) if (await powstaje(p)) powstajace.push(p);
+  // posortowane (zlecenie 70): kolejność wpisów z getCollection bywa różna między budowami, a mapa ma być ta sama
   const wpisy = powstajace
+    .sort()
     .map((p) => {
       const pl = url(p);
       const en = url(wJezyku(p, 'en'));

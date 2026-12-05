@@ -1,8 +1,8 @@
 ---
 // Statyczne przekierowanie ze starego adresu (np. /studia/kalendarz-zajec → /studia/rok-akademicki).
 // GitHub Pages nie obsługuje przekierowań serwera: <meta http-equiv="refresh"> + skrypt (zachowuje #kotwicę) + zwykły link.
-// noindex — wyszukiwarki mają indeksować tylko adres docelowy (canonical).
-import { absolute } from '../lib/url';
+// noindex — wyszukiwarki mają indeksować tylko adres docelowy (canonical; w lustrze adres na serwerze, zlecenie 70).
+import { adresKanoniczny } from '../lib/indeksowanie';
 import { wJezyku } from '../lib/i18n';
 import type { Lang } from '../lib/daty';
 import { danePrzekierowania } from '../lib/widoki/przekierowanie';
@@ -18,7 +18,7 @@ const { adres, en } = await danePrzekierowania(cel, lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tytul} · {en ? 'Mathematical Institute, University of Wrocław' : 'Instytut Matematyczny UWr'}</title>
     <meta name="robots" content="noindex" />
-    <link rel="canonical" href={absolute(wJezyku(cel, lang), Astro.site)} />
+    <link rel="canonical" href={adresKanoniczny(wJezyku(cel, lang), Astro.site)} />
     <meta http-equiv="refresh" content={`0; url=${adres}`} />
     <script is:inline define:vars={{ adres }}>location.replace(adres + location.hash);</script>
     <style>body { margin: 0; padding: 40px 16px; font: 18px/1.6 system-ui, sans-serif; text-align: center; background: #fff; color: #111a2e; } a { color: #1b2d52; font-weight: 700; }</style>

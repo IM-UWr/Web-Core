@@ -1,0 +1,140 @@
+name: Budowa strony publicznej
+description: >-
+  Wspólne kroki budowy strony publicznej (zlecenie 70) dla dwóch celów workflowu serwer.yml: „serwer” (strona na serwer
+  UWr, baza /) i „lustro” (kopia na im-uwr.github.io/Web-Core). Wzór: podglad.yml w IM-UWr/Web-Podglad.
+  Wymaga wcześniejszego actions/checkout tego repozytorium. Wynik: katalog dist.
+
+inputs:
+  cel:
+    description: 'serwer albo lustro'
+    required: true
+  adres-strony:
+    description: 'Adres strony na serwerze (zmienna repozytorium ADRES_STRONY), np. https://dev.math.uni.wroc.pl'
+    required: true
+  indeksowanie:
+    description: 'Zmienna repozytorium INDEKSOWANIE (tak = strona na serwerze widoczna dla wyszukiwarek; tylko cel serwer)'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Adres strony
+      shell: bash
+      env:
+        ADRES: ${{ inputs.adres-strony }}
+      run: |
+        if [ -z "$ADRES" ]; then
+          echo "::error title=Brak adresu strony::Ustaw zmienną ADRES_STRONY w Settings → Secrets and variables → Actions → Variables (np. https://dev.math.uni.wroc.pl). Bez niej strona na serwer i lustro się nie budują."
+          exit 1
+        fi
+        if ! printf '%s' "$ADRES" | grep -Eq '^https?://[^/[:space:]]+/?$'; then
+          echo "::error title=Zły adres strony::Zmienna ADRES_STRONY ma postać „$ADRES”; potrzebny sam adres, np. https://dev.math.uni.wroc.pl (bez ścieżki)."
+          exit 1
+        fi
+
+    # Budowa nie czyta historii repozytoriów treści (pobierz_tresci.py --lokalnie tylko kopiuje pliki), więc wystarczają
+    # płytkie klony main. SHA każdego klonu trafia do wersja.txt (skrypty/wersja_strony.py).
+    - name: Treści z repozytoriów IM-UWr/Web-*
+      shell: bash
+      env:
+        ZDARZENIE: ${{ github.event_name }} ${{ github.event.action }} ${{ github.event.client_payload.repo }}
+      run: |
+        set -eo pipefail
+        echo "::notice title=Kod::$(git rev-parse --short HEAD) — $(git log -1 --format=%s) (${ZDARZENIE})"
+        export TRESCI="$RUNNER_TEMP/tresci"
+        klonuj() {
+          git clone -q --depth=1 --branch main "https://github.com/IM-UWr/$1.git" "$TRESCI/$1"
+          echo "$1: main @ $(git -C "$TRESCI/$1" rev-parse --short HEAD)"
+        }
+        export -f klonuj
+        python3 -c "import json; print(*json.load(open('tresci.json'))['repozytoria'], sep='\n')" \
+          | xargs -P 8 -I{} bash -eo pipefail -c 'klonuj "$1"' _ {}
+        python3 skrypty/pobierz_tresci.py --lokalnie "$TRESCI"
+
+    - name: Kontrola plików treści
+      shell: bash
+      run: |
+        if ! python3 skrypty/sprawdz_tresci.py > "$RUNNER_TEMP/tresci.log" 2>&1; then
+          msg=$(sed -e 's/%/%25/g' "$RUNNER_TEMP/tresci.log" | head -60 | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Błędy w plikach treści::${msg}"
+          exit 1
+        fi
+
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Instalacja zależności
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    # Zoptymalizowane zdjęcia z poprzednich budów (jak w podglad.yml; osobna pamięć dla każdego celu, bo różne bazy).
+    - name: Pamięć zdjęć — klucz
+      id: zdjecia
+      shell: bash
+      run: |
+        skrot=$(find src public -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+          -o -iname '*.avif' -o -iname '*.gif' -o -iname '*.svg' -o -iname '*.tif' -o -iname '*.tiff' \) -print0 \
+          | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+        echo "prefiks=zdjecia-${{ inputs.cel }}-astro-$(node -p "require('astro/package.json').version")-" >> "$GITHUB_OUTPUT"
+        echo "skrot=$skrot" >> "$GITHUB_OUTPUT"
+
+    - name: Pamięć zdjęć — odtworzenie
+      id: pamiec
+      uses: actions/cache/restore@v5
+      with:
+        path: node_modules/.astro/assets
+        key: ${{ steps.zdjecia.outputs.prefiks }}${{ steps.zdjecia.outputs.skrot }}
+        restore-keys: |
+          ${{ steps.zdjecia.outputs.prefiks }}${{ steps.zdjecia.outputs.skrot }}-
+          ${{ steps.zdjecia.outputs.prefiks }}
+
+    # Strona publiczna: tylko wpisy opublikowane, bez plakietki Podglądu (bez PODGLAD). Opis zmiennych: src/lib/indeksowanie.ts.
+    # pipefail: nieudana budowa kończy przebieg i niczego nie publikuje (serwer i lustro zostają przy poprzedniej wersji).
+    - name: Budowanie strony (${{ inputs.cel }})
+      id: budowa
+      shell: bash
+      env:
+        CEL: ${{ inputs.cel }}
+        ADRES: ${{ inputs.adres-strony }}
+        INDEKS: ${{ inputs.indeksowanie }}
+      run: |
+        set -o pipefail
+        export TYLKO_OPUBLIKOWANE=1
+        if [ "$CEL" = lustro ]; then
+          export SITE_URL=https://im-uwr.github.io BASE_PATH=/Web-Core/ LUSTRO=1 ADRES_STRONY="${ADRES%/}"
+        else
+          export SITE_URL="${ADRES%/}" BASE_PATH=/ INDEKSOWANIE="$INDEKS"
+        fi
+        echo "::notice title=Cel ${CEL}::SITE_URL=$SITE_URL BASE_PATH=$BASE_PATH INDEKSOWANIE=${INDEKSOWANIE:-} LUSTRO=${LUSTRO:-}"
+        npm run build | tee "$RUNNER_TEMP/budowa.log"
+        echo "::notice title=Wynik (${CEL})::$(find dist -name '*.html' | wc -l) stron HTML, $(find dist -type f | wc -l) plików, $(du -sh dist | cut -f1)"
+        warn=$(sed -e 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/budowa.log" | grep -iE '\[warn\]|warning' | head -40 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}' || true)
+        if [ -n "$warn" ]; then echo "::warning title=Ostrzeżenia budowania (${CEL})::${warn}"; fi
+
+    - name: Błędy budowy
+      if: failure() && steps.budowa.outcome == 'failure'
+      shell: bash
+      run: python3 skrypty/bledy_budowy.py "$RUNNER_TEMP/budowa.log" "$RUNNER_TEMP/tresci" || true
+
+    - name: Pamięć zdjęć — porządki
+      id: porzadki
+      shell: bash
+      env:
+        KLUCZ: ${{ steps.zdjecia.outputs.prefiks }}${{ steps.zdjecia.outputs.skrot }}
+      run: |
+        mkdir -p node_modules/.astro/assets && cd node_modules/.astro/assets
+        for f in *; do
+          [ -e "$f" ] || continue
+          [ -e "$GITHUB_WORKSPACE/dist/_astro/${f%.json}" ] || rm -f -- "$f"
+        done
+        echo "klucz=$KLUCZ-$(ls | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - name: Pamięć zdjęć — zapis
+      if: steps.porzadki.outputs.klucz != steps.pamiec.outputs.cache-matched-key
+      uses: actions/cache/save@v5
+      with:
+        path: node_modules/.astro/assets
+        key: ${{ steps.porzadki.outputs.klucz }}

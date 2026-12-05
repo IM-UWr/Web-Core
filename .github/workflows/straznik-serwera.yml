@@ -1,0 +1,108 @@
+name: Strażnik serwera
+
+# Zlecenie 70 (C): raz dziennie sprawdza stronę na serwerze UWr (skrypty/straznik_serwera.py):
+#  - wersja.txt na serwerze wobec wersja.txt na gałęzi „serwer” (serwer w tyle = wersja inna i nie nowsza, a gałąź ma ponad 2 godziny;
+#    wersja nowsza niż na gałęzi bywa tylko na lustrze, po budowie bez zmian strony — to uwaga, nie awaria);
+#  - stronę główną (200, charset=utf-8), plik .js z _astro (typ JavaScript), czcionkę .woff2 (typ czcionki), stronę 404.
+# Przy awarii przebieg kończy się błędem (mail do osoby, która ostatnio zmieniła harmonogram tego pliku, jeśli ma włączone
+# GitHub → Settings → Notifications → Actions → „Only notify for failed workflows”) i otwiera albo uzupełnia komentarzem
+# jedno zgłoszenie „Awaria: strona na serwerze” (etykieta serwer-awaria). Gdy wszystko wróci do normy, zamyka je komentarzem.
+# Działa dopiero po włączeniu: zmienna repozytorium STRAZNIK = tak (Settings → Secrets and variables → Actions →
+# Variables), ustawiana po instalacji skryptu u adminów. Inaczej kończy się notką „strażnik wyłączony” i sukcesem.
+# Test (Actions → Strażnik serwera → Run workflow): pole „adres” sprawdza podany adres zamiast ADRES_STRONY, także przy
+# wyłączonym strażniku (np. adres, który nie odpowiada, a potem lustro https://im-uwr.github.io/Web-Core).
+# GitHub wyłącza harmonogram po 60 dniach bez aktywności; włącza go przekaźnik (podglad-przekaznik.yml).
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      adres:
+        description: 'Adres do sprawdzenia zamiast ADRES_STRONY (test strażnika; działa też przy STRAZNIK ≠ tak)'
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  sprawdz:
+    name: Strona na serwerze
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: straznik-serwera
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ADRES_TEST: ${{ inputs.adres }}
+      ADRES_STRONY: ${{ vars.ADRES_STRONY }}
+      STRAZNIK: ${{ vars.STRAZNIK }}
+    steps:
+      - name: Czy strażnik jest włączony
+        id: wlaczony
+        run: |
+          if [ -n "$ADRES_TEST" ]; then
+            echo "adres=${ADRES_TEST%/}" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Test strażnika::Sprawdzam podany adres ${ADRES_TEST} (zmienna STRAZNIK = „${STRAZNIK}”)."
+          elif [ "$STRAZNIK" != tak ]; then
+            echo "::notice title=Strażnik wyłączony::Zmienna STRAZNIK = „${STRAZNIK}”. Włącz ją (tak) po instalacji skryptu u adminów: Settings → Secrets and variables → Actions → Variables."
+            echo "### Strażnik wyłączony (STRAZNIK = „${STRAZNIK}”)" >> "$GITHUB_STEP_SUMMARY"
+            echo "adres=" >> "$GITHUB_OUTPUT"
+          elif [ -z "$ADRES_STRONY" ]; then
+            echo "::error title=Brak adresu strony::Ustaw zmienną ADRES_STRONY w Settings → Secrets and variables → Actions → Variables."
+            exit 1
+          else
+            echo "adres=${ADRES_STRONY%/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.wlaczony.outputs.adres != ''
+        with:
+          sparse-checkout: skrypty/straznik_serwera.py
+          sparse-checkout-cone-mode: false
+
+      - name: Sprawdzenie strony
+        id: wynik
+        if: steps.wlaczony.outputs.adres != ''
+        env:
+          ADRES: ${{ steps.wlaczony.outputs.adres }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/contents/wersja.txt?ref=serwer" -H 'Accept: application/vnd.github.raw' > galaz-wersja.txt \
+            || { echo "::warning title=Gałąź serwer::Nie udało się odczytać wersja.txt z gałęzi serwer — wersja nie porównana."; rm -f galaz-wersja.txt; }
+          czas=$(gh api "repos/${GITHUB_REPOSITORY}/commits/serwer" --jq .commit.committer.date 2>/dev/null || echo '')
+          if python3 skrypty/straznik_serwera.py "$ADRES" "$([ -f galaz-wersja.txt ] && echo galaz-wersja.txt || echo -)" "$czas"; then
+            echo "stan=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "stan=awaria" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Jedno zgłoszenie na awarię: otwarte → komentarz z wynikiem; po powrocie do normy → komentarz i zamknięcie.
+      - name: Zgłoszenie „Awaria: strona na serwerze”
+        if: steps.wynik.outputs.stan != ''
+        env:
+          STAN: ${{ steps.wynik.outputs.stan }}
+          PRZEBIEG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          numer=$(gh issue list -R "$GITHUB_REPOSITORY" --label serwer-awaria --state open --json number --jq '.[0].number // empty' || true)
+          { cat straznik-opis.md; echo; echo "Przebieg: $PRZEBIEG"; } > tresc.md
+          if [ "$STAN" = awaria ]; then
+            if [ -n "$numer" ]; then
+              gh issue comment "$numer" -R "$GITHUB_REPOSITORY" --body-file tresc.md
+              echo "::notice title=Zgłoszenie::Awaria trwa — komentarz w #$numer."
+            else
+              gh label create serwer-awaria -R "$GITHUB_REPOSITORY" --color B60205 \
+                --description 'Strażnik serwera: strona na serwerze UWr nie działa jak trzeba' 2>/dev/null || true
+              { echo 'Strażnik serwera (`.github/workflows/straznik-serwera.yml`) wykrył problem ze stroną na serwerze UWr.'
+                echo 'Zgłoszenie zamknie się samo, gdy kolejne sprawdzenie przejdzie bez błędów.'; echo; cat tresc.md; } > nowe.md
+              gh issue create -R "$GITHUB_REPOSITORY" --title 'Awaria: strona na serwerze' --label serwer-awaria --body-file nowe.md
+            fi
+            exit 1
+          fi
+          if [ -n "$numer" ]; then
+            { echo '**Wszystko wróciło do normy** — zgłoszenie zamyka się samo.'; echo; cat tresc.md; } > koniec.md
+            gh issue close "$numer" -R "$GITHUB_REPOSITORY" --comment "$(cat koniec.md)"
+            echo "::notice title=Zgłoszenie::Zamknięte #$numer — wszystko w porządku."
+          fi

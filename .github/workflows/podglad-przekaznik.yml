@@ -1,8 +1,8 @@
 name: Przekaźnik do Web-Podglad
 
-# Stronę buduje IM-UWr/Web-Podglad (workflow podglad.yml) z main tego repozytorium i z main repozytoriów treści;
-# „Budowanie i publikacja strony” (deploy.yml) jest wyłączone. Ten workflow przekazuje do Web-Podglad sygnały,
-# które dotąd uruchamiały deploy.yml:
+# Podgląd buduje IM-UWr/Web-Podglad (workflow podglad.yml) z main tego repozytorium i z main repozytoriów treści;
+# stronę publiczną (serwer UWr i lustro) buduje serwer.yml w tym repozytorium (zlecenie 70; dawny deploy.yml usunięty).
+# Ten workflow przekazuje do Web-Podglad sygnały:
 #  - „tresc-zmieniona” — zmiana w repozytorium treści IM-UWr/Web-* (ich powiadom.yml, np. zapis w Pages CMS),
 #  - „przebuduj” — nowy plan zajęć z USOS (plan-zajec.yml).
 # Push kodu na main tego repozytorium (zlecenie 41) i ręczne uruchomienie też wysyłają „przebuduj”. Push nie wysyła
@@ -15,7 +15,8 @@ name: Przekaźnik do Web-Podglad
 # Harmonogramy (zlecenie 43, etap 2). GitHub wyłącza workflowy z harmonogramem (on: schedule) w repozytorium publicznym
 # po 60 dniach bez aktywności (stan „disabled_inactivity”), a wyłączony workflow nie uruchamia się od żadnego zdarzenia.
 # Tego przekaźnika (uruchamianego zdarzeniami) GitHub nie wyłącza, więc przy każdym przebiegu, przed sygnałem, sprawdza
-# plan-zajec.yml (to repozytorium, GITHUB_TOKEN z actions: write) i podglad.yml (Web-Podglad, klucz aplikacji):
+# plan-zajec.yml, serwer.yml i straznik-serwera.yml (to repozytorium, GITHUB_TOKEN z actions: write) oraz podglad.yml
+# (Web-Podglad, klucz aplikacji):
 #  - wyłączony przez GitHub włącza z powrotem (PUT …/enable) i zostawia ostrzeżenie w logu;
 #  - na włączonym też wywołuje „enable” (bez skutków; GitHub nie dokumentuje, czy to zeruje licznik 60 dni);
 #  - wyłączonego ręcznie nie włącza (to czyjaś decyzja), tylko ostrzega.
@@ -56,7 +57,7 @@ jobs:
           repositories: Web-Podglad
 
       # Przed sygnałem: wyłączony podglad.yml nie zbudowałby strony po tym sygnale. Opis na górze pliku.
-      - name: Harmonogramy (plan-zajec.yml, podglad.yml Web-Podglad)
+      - name: Harmonogramy (plan-zajec.yml, serwer.yml, straznik-serwera.yml, podglad.yml Web-Podglad)
         if: ${{ !cancelled() }}
         continue-on-error: true
         env:
@@ -105,6 +106,10 @@ jobs:
           }
           wlacz "$GITHUB_REPOSITORY" plan-zajec.yml "$TOKEN_TU" \
             'plan zajęć nie pobiera się z USOS i 1 sierpnia nie przejdzie na nowy rok akademicki'
+          wlacz "$GITHUB_REPOSITORY" serwer.yml "$TOKEN_TU" \
+            'strona na serwerze i lustro nie przebudowują się ani po zapisach w CMS, ani o północy i w południe (listy z datami się nie zmieniają)'
+          wlacz "$GITHUB_REPOSITORY" straznik-serwera.yml "$TOKEN_TU" \
+            'strażnik nie sprawdza codziennie strony na serwerze — awaria serwera albo skryptu aktualizacji przejdzie bez maila'
           wlacz IM-UWr/Web-Podglad podglad.yml "$TOKEN_PODGLAD" \
             'Podgląd nie przebudowuje się ani co godzinę, ani po zapisach w CMS (sygnał z przekaźnika nic nie uruchamia)'
 

@@ -35,6 +35,7 @@ import Naglowek from '../components/Naglowek.astro';
 import { TYLKO_OPUBLIKOWANE } from '../lib/tresci';
 import Fonty from '../components/Fonty.astro';
 import { u, absolute, stripBase } from '../lib/url';
+import { INDEKSOWANIE, adresKanoniczny } from '../lib/indeksowanie';
 import { t, jezykZeSciezki, drugiJezyk } from '../lib/i18n';
 import ustawienia from '../data/ustawienia.json';
 
@@ -73,13 +74,18 @@ const lang = jezykZeSciezki(sciezka);
 const nazwaStrony = lang === 'en' ? `${t(lang, 'instytut')}, ${t(lang, 'uwr')}` : `${t(lang, 'instytut')} UWr`;
 const pelnyTytul = stronaGlowna ? (lang === 'en' ? nazwaStrony : `${t(lang, 'instytut')} · ${t(lang, 'uwr')}`) : `${tytul} · ${nazwaStrony}`;
 const opisMeta = opis || (lang === 'en' ? ustawienia.wstep_en : ustawienia.wstep);
-const kanoniczny = absolute(sciezka, Astro.site);
+// Zlecenie 70 (A8): w lustrze (im-uwr.github.io/Web-Core) canonical, hreflang i og:url wskazują stronę na serwerze.
+const adresDocelowy = (p: string) => adresKanoniczny(p, Astro.site);
+const kanoniczny = adresDocelowy(sciezka);
 const inny = alternatywa === null ? null : alternatywa ?? drugiJezyk(sciezka);
 const plAdres = lang === 'pl' ? sciezka : inny;
 const enAdres = lang === 'en' ? sciezka : inny;
 const ogObraz = absolute(obraz || ustawienia.baner.zdjecie, Astro.site);
 // Wersja testowa na github.io nie powinna trafiać do Google (docelowo strona będzie pod domeną UWr).
 const testowa = (Astro.site?.hostname ?? '').endsWith('github.io');
+// Zlecenie 70 (A4): poza budową z INDEKSOWANIE=tak (src/lib/indeksowanie.ts) każda strona ma noindex — także na adresie
+// roboczym serwera (dev.math.uni.wroc.pl) i zawsze w lustrze.
+const bezIndeksu = !wIndeksie || testowa || !INDEKSOWANIE;
 // Tło strony i oprawa sekcji (Ustawienia → „Tło strony”, „Sekcje”; style w src/styles/tlo.css).
 // tlo_strony: pole | kratka | penrose | zmierzch | fale | brak (stare true/false z pola-przełącznika = pole / brak).
 const tloUst = (ustawienia as any).tlo_strony;
@@ -99,9 +105,9 @@ const dzialStrony = dzialZeSciezki(sciezka);
     <Fonty />
     <meta name="description" content={opisMeta} />
     {wIndeksie && <link rel="canonical" href={kanoniczny} />}
-    {(!wIndeksie || testowa) && <meta name="robots" content="noindex, nofollow" />}
-    {wIndeksie && plAdres && <link rel="alternate" hreflang="pl" href={absolute(plAdres, Astro.site)} />}
-    {wIndeksie && enAdres && <link rel="alternate" hreflang="en" href={absolute(enAdres, Astro.site)} />}
+    {bezIndeksu && <meta name="robots" content="noindex, nofollow" />}
+    {wIndeksie && plAdres && <link rel="alternate" hreflang="pl" href={adresDocelowy(plAdres)} />}
+    {wIndeksie && enAdres && <link rel="alternate" hreflang="en" href={adresDocelowy(enAdres)} />}
     <meta property="og:type" content={typ} />
     <meta property="og:title" content={stronaGlowna ? t(lang, 'instytut') : tytul} />
     <meta property="og:description" content={opisMeta} />
