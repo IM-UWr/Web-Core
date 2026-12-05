@@ -142,8 +142,9 @@ def main():
     if konfiguracje:
         lista += ['### Konfiguracje formularzy (`.pages.yml`)', ''] + [f'- {p}' for p in konfiguracje] + [
             '', '**Co zrobić:** popraw `.pages.yml` w podanym repozytorium i linii. Pages CMS 3.x przy jednym błędzie odrzuca '
-            'cały plik: redaktorzy tego repozytorium widzą „Configuration: Invalid” i pusty panel. Błąd tylko w „main” Pages CMS '
-            'jeszcze nie działa w wersji online, ale może tam trafić z najbliższym wydaniem, więc warto poprawić plik zawczasu.', '']
+            'cały plik: redaktorzy tego repozytorium widzą „Configuration: Invalid” i pusty panel. Błąd zgłoszony tylko przez „main” '
+            'Pages CMS jeszcze nie przeszkadza w wersji online, ale może tam trafić z najbliższym wydaniem, więc warto poprawić '
+            'plik zawczasu.', '']
     if linki:
         lista += ['### Linki do CMS', ''] + [f'- {p}' for p in linki] + [
             '', '**Co zrobić:** „Page not found” znaczy, że Pages CMS zmienił format adresów. Ustal nowe trasy w źródle '
