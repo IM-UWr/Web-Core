@@ -9,14 +9,19 @@ wersja.txt (klucz: wartość, po jednym w linii):
   web-core       pełny SHA kodu (GITHUB_SHA albo git rev-parse HEAD)
   <repozytorium> pełny SHA main każdego repozytorium treści (z klonów; audyt 30.10: wersje treści przy każdej publikacji)
   pliki, bajty   liczba i suma rozmiarów plików strony bez wersja.txt i pliki.sha256
-  skrot-tresci   skrót całej strony bez znaczników czasu budowy (niżej) — do pomijania wersji bez zmian (A3)
+  skrot-tresci   skrót strony bez znaczników czasu budowy i indeksu wyszukiwarki (niżej) — do pomijania wersji bez zmian (A3)
 
 pliki.sha256: wynik w formacie sha256sum („<skrót>  ./<ścieżka>”) dla wszystkich plików strony poza tymi dwoma;
 skrypt aktualizuj-strone.sh sprawdza nim paczkę (sha256sum -c) i robi nocne porównanie (--pelna).
 
-Znaczniki czasu budowy (strona ich nie traci, są tylko pomijane w skrot-tresci): DTSTAMP w plikach .ics kalendarza
-(src/pages/kalendarz/[plik].ics.ts) i „wygenerowano” w seminaria/powiadomienia.json. Bez tego każda budowa
-miałaby inny skrót i serwer pobierałby całą paczkę po każdej przebudowie z harmonogramu.
+Pomijane w skrot-tresci (strona ich nie traci); bez tego każda budowa miałaby inny skrót i serwer pobierałby całą
+paczkę po każdej przebudowie z harmonogramu:
+  - znaczniki czasu budowy: DTSTAMP w plikach .ics kalendarza (src/pages/kalendarz/[plik].ics.ts) i „wygenerowano”
+    w seminaria/powiadomienia.json;
+  - indeks wyszukiwarki (pagefind/): powstaje z gotowych stron HTML (pagefind --site dist), ale numeruje strony
+    w kolejności ich przetwarzania, która na maszynach GitHuba bywa inna przy każdej budowie (pierwsze przebiegi
+    serwer.yml 5.12: te same strony, inne pliki indeksu). Zmiana którejkolwiek strony zmienia skrót, a wtedy na serwer
+    idzie cała strona razem z nowym indeksem.
 """
 import hashlib
 import os
@@ -26,6 +31,7 @@ import sys
 from datetime import datetime, timezone
 
 POMIJANE = {'wersja.txt', 'pliki.sha256'}
+POZA_SKROTEM = 'pagefind/'  # indeks wyszukiwarki, opis na górze
 DTSTAMP = re.compile(rb'^DTSTAMP:[^\r\n]*\r?\n', re.M)
 WYGENEROWANO = re.compile(rb'"wygenerowano":\s*"[^"]*"')
 
@@ -66,7 +72,8 @@ def main():
             dane = f.read()
         bajty += len(dane)
         linie.append(f'{hashlib.sha256(dane).hexdigest()}  ./{rel}\n')
-        linie_bez_czasu.append(f'{hashlib.sha256(bez_czasu(rel, dane)).hexdigest()}  ./{rel}\n')
+        if not rel.startswith(POZA_SKROTEM):
+            linie_bez_czasu.append(f'{hashlib.sha256(bez_czasu(rel, dane)).hexdigest()}  ./{rel}\n')
     with open(os.path.join(dist, 'pliki.sha256'), 'w', encoding='utf-8', newline='\n') as f:
         f.writelines(linie)
     skrot = hashlib.sha256(''.join(linie_bez_czasu).encode('utf-8')).hexdigest()

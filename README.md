@@ -21,7 +21,8 @@ równoległe i niezależne:
    repozytorium (jeden commit bez historii). Do serwera nic nie wypychamy: serwer co 10 minut sam sprawdza gałąź
    i pobiera nową wersję skryptem `serwer/aktualizuj-strone.sh` (instalują go admini według
    `serwer/INSTRUKCJA-dla-administratorow.md`; żadnych haseł ani kluczy). Gdy pliki strony się nie zmieniły,
-   nowego commita nie ma i serwer niczego nie pobiera.
+   nowego commita nie ma i serwer niczego nie pobiera (porównanie pomija znaczniki czasu budowy i indeks wyszukiwarki,
+   który powstaje z tych samych stron: `skrypty/wersja_strony.py`).
 2. **Lustro** na GitHub Pages tego repozytorium (Settings → Pages → Source: GitHub Actions). Każda strona ma `noindex`,
    a `canonical` wskazuje adres na serwerze.
 

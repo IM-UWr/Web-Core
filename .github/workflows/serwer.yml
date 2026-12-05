@@ -6,7 +6,7 @@ name: Strona na serwer
 #     trafia na gałąź „serwer” tego repozytorium (jeden commit bez historii, force-push, wszystkie pliki z PDF-ami),
 #     a serwer UWr sam ją pobiera co 10 minut (serwer/aktualizuj-strone.sh). Do serwera nic nie wypychamy.
 #     Obok strony: wersja.txt i pliki.sha256 (skrypty/wersja_strony.py). Gdy strona się nie zmieniła (skrot-tresci
-#     w wersja.txt, bez znaczników czasu budowy), gałąź zostaje bez nowego commita i serwer niczego nie pobiera.
+#     w wersja.txt, bez znaczników czasu budowy i indeksu wyszukiwarki), gałąź zostaje bez nowego commita i serwer niczego nie pobiera.
 #  2. „lustro”: ta sama strona pod https://im-uwr.github.io/Web-Core (GitHub Pages tego repozytorium, źródło „GitHub
 #     Actions”), kopia zapasowa i podgląd wersji publicznej. Zawsze noindex, canonical na ADRES_STRONY, bez sitemap.xml
 #     (src/lib/indeksowanie.ts).
@@ -98,7 +98,7 @@ jobs:
           stara=$(gh api "repos/${GITHUB_REPOSITORY}/contents/wersja.txt?ref=serwer" -H 'Accept: application/vnd.github.raw' 2>/dev/null || true)
           stary=$(printf '%s\n' "$stara" | sed -n 's/^skrot-tresci: //p')
           if [ -n "$nowy" ] && [ "$nowy" = "$stary" ]; then
-            echo "::notice title=Strona bez zmian::Pliki strony są takie same jak na gałęzi serwer (poza znacznikami czasu budowy w .ics i powiadomienia.json) — bez nowego commita, serwer niczego nie pobierze. Na serwerze zostaje wersja $(printf '%s\n' "$stara" | sed -n 's/^wersja: //p')."
+            echo "::notice title=Strona bez zmian::Pliki strony są takie same jak na gałęzi serwer (poza znacznikami czasu budowy w .ics i powiadomienia.json oraz indeksem wyszukiwarki, który powstaje z tych samych stron) — bez nowego commita, serwer niczego nie pobierze. Na serwerze zostaje wersja $(printf '%s\n' "$stara" | sed -n 's/^wersja: //p')."
             echo "zmiana=nie" >> "$GITHUB_OUTPUT"
           else
             echo "zmiana=tak" >> "$GITHUB_OUTPUT"
