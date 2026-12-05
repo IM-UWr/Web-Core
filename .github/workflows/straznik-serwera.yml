@@ -80,7 +80,7 @@ jobs:
           fi
 
       # Jedno zgłoszenie na awarię: otwarte → komentarz z wynikiem; po powrocie do normy → komentarz i zamknięcie.
-      - name: Zgłoszenie „Awaria: strona na serwerze”
+      - name: 'Zgłoszenie „Awaria: strona na serwerze”'
         if: steps.wynik.outputs.stan != ''
         env:
           STAN: ${{ steps.wynik.outputs.stan }}

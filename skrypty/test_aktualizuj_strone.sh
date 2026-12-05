@@ -9,8 +9,9 @@
 # Uruchamia go .github/workflows/test-skryptu-serwera.yml. Kod 0 = wszystkie warunki spełnione; każdy niespełniony
 # jako „::error” (adnotacja w GitHub Actions) z wyjściem skryptu i końcem jego logu.
 # Test leży poza serwer/, bo adminom idą tylko skrypt i instrukcja.
-# Funkcje warunków (nie, rowne, cisza…) wywołuje sprawdz przez "$@" — shellcheck widzi je jako nieosiągalne.
-# shellcheck disable=SC2317
+# Funkcje warunków (nie, rowne, cisza…) wywołuje sprawdz przez "$@" — shellcheck widzi je jako nieosiągalne (SC2317,
+# do wersji 0.10) albo niewywoływane (SC2329, od 0.11; na GitHubie jest 0.11).
+# shellcheck disable=SC2317,SC2329
 set -uo pipefail
 export LC_ALL=C
 umask 022
