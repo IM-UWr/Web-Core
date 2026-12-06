@@ -42,9 +42,13 @@ export async function menuGlowne(): Promise<Pozycja[]> {
   // a etykietę „szkic” dopisuje src/middleware.ts.
   const sz = TYLKO_OPUBLIKOWANE ? await szkice() : undefined;
   const bezSzkicow = (linki: Link[]) => (sz?.size ? linki.filter((l) => !sz.has(adresDoPorownania(l.adres))) : linki);
+  // Zlecenie 71/72: Pages CMS przy zapisie Menu usuwa pustą listę „linki” (grupa „Studia” ma same kierunki), więc brak = [].
   pamiec = (nawigacja.menu as Pozycja[]).map((m) => ({
     ...m,
-    grupy: m.grupy?.map((g) => ({ ...g, linki: bezSzkicow(g.kierunki ? [...kierunki, ...g.linki.filter((l) => !kierunki.some((k) => k.adres === l.adres))] : g.linki) })),
+    grupy: m.grupy?.map((g) => {
+      const linki = g.linki ?? [];
+      return { ...g, linki: bezSzkicow(g.kierunki ? [...kierunki, ...linki.filter((l) => !kierunki.some((k) => k.adres === l.adres))] : linki) };
+    }),
   }));
   return pamiec;
 }
