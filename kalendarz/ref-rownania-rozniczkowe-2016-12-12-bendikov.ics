@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Certain isotropic heat kernels on the field of p-adic numbers
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-rownania-rozniczkowe-2016-12-12-bendikov@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20161212T160000
+DTEND;TZID=Europe/Warsaw:20161212T173000
+SUMMARY:Certain isotropic heat kernels on the field of p-adic numbers
+LOCATION:sala 603\, IM UWr
+DESCRIPTION:Alexander Bendikov\nSeminarium: Równania różniczkowe i ukła
+ dy dynamiczne\nhttps://dev.math.uni.wroc.pl/seminaria/rownania-rozniczkowe
+ #2016-12-12-bendikov
+URL:https://dev.math.uni.wroc.pl/seminaria/rownania-rozniczkowe#2016-12-12-
+ bendikov
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Application of weighted inequalities to extrapolation of the m
+ aximal regularity of the abstract Cauchy problems
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-analiza-harmoniczna-2017-04-12-krol@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20170412T111500
+DTEND;TZID=Europe/Warsaw:20170412T124500
+SUMMARY:Application of weighted inequalities to extrapolation of the maxima
+ l regularity of the abstract Cauchy problems
+LOCATION:C-11 PWr (Wydział Matematyki)\, sala 2.11
+DESCRIPTION:Sebastian Król (UMK)\nSeminarium: Analiza harmoniczna i rozwin
+ ięcia ortogonalne\nhttps://dev.math.uni.wroc.pl/seminaria/analiza-harmoni
+ czna#2017-04-12-krol
+URL:https://dev.math.uni.wroc.pl/seminaria/analiza-harmoniczna#2017-04-12-k
+ rol
+END:VEVENT
+END:VCALENDAR

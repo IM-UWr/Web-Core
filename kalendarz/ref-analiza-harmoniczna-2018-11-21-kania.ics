@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Atomowa lokalna charakteryzacja dla przestrzeni Hardy'ego w ko
+ ntekście produktowym
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-analiza-harmoniczna-2018-11-21-kania@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;VALUE=DATE:20181121
+DTEND;VALUE=DATE:20181122
+SUMMARY:Atomowa lokalna charakteryzacja dla przestrzeni Hardy'ego w kontek
+ ście produktowym
+DESCRIPTION:Edyta Kania (IM UWr)\nSeminarium: Analiza harmoniczna i rozwini
+ ęcia ortogonalne\nhttps://dev.math.uni.wroc.pl/seminaria/analiza-harmonic
+ zna#2018-11-21-kania
+URL:https://dev.math.uni.wroc.pl/seminaria/analiza-harmoniczna#2018-11-21-k
+ ania
+END:VEVENT
+END:VCALENDAR

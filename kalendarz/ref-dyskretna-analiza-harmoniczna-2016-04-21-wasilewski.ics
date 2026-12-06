@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Haagerup approximation property of q-deformed Araki-Woods alge
+ bras
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-dyskretna-analiza-harmoniczna-2016-04-21-wasilewski@dev.math.uni.wr
+ oc.pl
+DTSTAMP:20261206T145428Z
+DTSTART;TZID=Europe/Warsaw:20160421T121500
+DTEND;TZID=Europe/Warsaw:20160421T134500
+SUMMARY:Haagerup approximation property of q-deformed Araki-Woods algebras
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Mateusz Wasilewski (IMPAN)\nSeminarium: Dyskretna analiza harmo
+ niczna i niekomutatywna probabilistyka\nhttps://dev.math.uni.wroc.pl/semin
+ aria/dyskretna-analiza-harmoniczna#2016-04-21-wasilewski
+URL:https://dev.math.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#20
+ 16-04-21-wasilewski
+END:VEVENT
+END:VCALENDAR

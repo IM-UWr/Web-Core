@@ -1,0 +1,44 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:A) RiffleScrambler -- a memory-hard password storing function.
+  B) Using svn repositories (installed on hera) and Mendeley in daily work 
+ with LaTeX.
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-prawdopodobienstwo-2019-05-16-lorek@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20190516T121500
+DTEND;TZID=Europe/Warsaw:20190516T134500
+SUMMARY:A) RiffleScrambler -- a memory-hard password storing function. B) U
+ sing svn repositories (installed on hera) and Mendeley in daily work with 
+ LaTeX.
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Paweł Lorek (IM UWr)\nSeminarium: Teoria prawdopodobieństwa i
+  modelowanie stochastyczne\nhttps://dev.math.uni.wroc.pl/seminaria/prawdop
+ odobienstwo#2019-05-16-lorek
+URL:https://dev.math.uni.wroc.pl/seminaria/prawdopodobienstwo#2019-05-16-lo
+ rek
+END:VEVENT
+END:VCALENDAR

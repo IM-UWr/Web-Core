@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Poisson process approximation of thinnings of stationary point
+  processes
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-prawdopodobienstwo-2019-04-11-otto@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20190411T121500
+DTEND;TZID=Europe/Warsaw:20190411T134500
+SUMMARY:Poisson process approximation of thinnings of stationary point proc
+ esses
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Moritz Otto (Karlsruher Institut für Technologie)\nSeminarium:
+  Teoria prawdopodobieństwa i modelowanie stochastyczne\nhttps://dev.math.
+ uni.wroc.pl/seminaria/prawdopodobienstwo#2019-04-11-otto
+URL:https://dev.math.uni.wroc.pl/seminaria/prawdopodobienstwo#2019-04-11-ot
+ to
+END:VEVENT
+END:VCALENDAR

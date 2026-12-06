@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ergodyczne twierdzenie Birkhoffa dla specjalnego zbioru liczb 
+ pierwszych
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-analiza-harmoniczna-2025-05-07-fornal@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20250507T101500
+DTEND;TZID=Europe/Warsaw:20250507T114500
+SUMMARY:Ergodyczne twierdzenie Birkhoffa dla specjalnego zbioru liczb pierw
+ szych
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Jan Fornal (University of Bristol)\nSeminarium: Analiza harmoni
+ czna i rozwinięcia ortogonalne\nhttps://dev.math.uni.wroc.pl/seminaria/an
+ aliza-harmoniczna#2025-05-07-fornal
+URL:https://dev.math.uni.wroc.pl/seminaria/analiza-harmoniczna#2025-05-07-f
+ ornal
+END:VEVENT
+END:VCALENDAR

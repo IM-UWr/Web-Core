@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Fraktalne równanie Burgersa z osobliwym warunkiem początkowy
+ m
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-rownania-rozniczkowe-2024-10-28-jakubowski@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20241028T151500
+DTEND;TZID=Europe/Warsaw:20241028T164500
+SUMMARY:Fraktalne równanie Burgersa z osobliwym warunkiem początkowym
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Tomasz Jakubowski (Politechnika Wrocławska)\nSeminarium: Równ
+ ania różniczkowe i układy dynamiczne\nhttps://dev.math.uni.wroc.pl/semi
+ naria/rownania-rozniczkowe#2024-10-28-jakubowski
+URL:https://dev.math.uni.wroc.pl/seminaria/rownania-rozniczkowe#2024-10-28-
+ jakubowski
+END:VEVENT
+END:VCALENDAR

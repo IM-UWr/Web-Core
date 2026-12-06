@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Global existence and blow-up in a two-chemical substances chem
+ otaxis system
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-rownania-rozniczkowe-2016-11-07-fujie@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20161107T151500
+DTEND;TZID=Europe/Warsaw:20161107T164500
+SUMMARY:Global existence and blow-up in a two-chemical substances chemotaxi
+ s system
+LOCATION:sala 603\, IM UWr
+DESCRIPTION:Kentarou Fujie (PAN)\nSeminarium: Równania różniczkowe i uk
+ łady dynamiczne\nhttps://dev.math.uni.wroc.pl/seminaria/rownania-rozniczk
+ owe#2016-11-07-fujie
+URL:https://dev.math.uni.wroc.pl/seminaria/rownania-rozniczkowe#2016-11-07-
+ fujie
+END:VEVENT
+END:VCALENDAR

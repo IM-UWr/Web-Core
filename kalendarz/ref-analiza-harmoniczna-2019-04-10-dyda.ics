@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Własność $A_p$ Muckenhoupta dla potęg funkcji odległości
+  w przestrzeniach metrycznych z miarą dublującą i pewne zastosowania
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-analiza-harmoniczna-2019-04-10-dyda@dev.math.uni.wroc.pl
+DTSTAMP:20261206T145429Z
+DTSTART;VALUE=DATE:20190410
+DTEND;VALUE=DATE:20190411
+SUMMARY:Własność $A_p$ Muckenhoupta dla potęg funkcji odległości w pr
+ zestrzeniach metrycznych z miarą dublującą i pewne zastosowania
+DESCRIPTION:Bartłomiej Dyda (PWr)\nSeminarium: Analiza harmoniczna i rozwi
+ nięcia ortogonalne\nhttps://dev.math.uni.wroc.pl/seminaria/analiza-harmon
+ iczna#2019-04-10-dyda
+URL:https://dev.math.uni.wroc.pl/seminaria/analiza-harmoniczna#2019-04-10-d
+ yda
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,44 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:On limit theorems for linear statistics of Orthogonal Polynomi
+ al Ensembles
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-dyskretna-analiza-harmoniczna-2024-10-17-swiderski@dev.math.uni.wro
+ c.pl
+DTSTAMP:20261206T145429Z
+DTSTART;TZID=Europe/Warsaw:20241017T101500
+DTEND;TZID=Europe/Warsaw:20241017T114500
+SUMMARY:On limit theorems for linear statistics of Orthogonal Polynomial En
+ sembles
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Grzegorz Świderski (Politechnika Wrocławska)\nSeminarium: Dys
+ kretna analiza harmoniczna i niekomutatywna probabilistyka\nhttps://dev.ma
+ th.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#2024-10-17-swidersk
+ i
+URL:https://dev.math.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#20
+ 24-10-17-swiderski
+END:VEVENT
+END:VCALENDAR

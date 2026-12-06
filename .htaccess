@@ -1,0 +1,29 @@
+# Strona Instytutu Matematycznego UWr: ustawienia Apache (plik z budowy, src/integracje/serwer.mjs; zlecenie 70).
+# Wymaga AllowOverride FileInfo Options=Indexes (albo All). Odpowiednik dla nginx: serwer/INSTRUKCJA-dla-administratorow.md.
+
+<IfModule core.c>
+  # Strona 404 tej strony (także dla adresów spoza istniejących katalogów)
+  ErrorDocument 404 /404.html
+  # Bez list plików w katalogach bez index.html
+  Options -Indexes
+  # Wszystkie pliki tekstowe strony są w UTF-8
+  AddDefaultCharset UTF-8
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddCharset utf-8 .html .css .js .mjs .json .xml .txt .ics .svg .webmanifest
+  AddType text/javascript .js .mjs
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType text/calendar .ics
+  AddType image/avif .avif
+  AddType image/webp .webp
+</IfModule>
+
+# HTML, wersja.txt, pliki.sha256, mapy, kanały i wyszukiwarka (Pagefind): przeglądarka zawsze pyta serwer o nowszą wersję.
+# Pliki w _astro/ mają skrót treści w nazwie, więc mogą być pamiętane rok (_astro/.htaccess).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt|sha256|xml|json|ics|webmanifest)$|^pagefind|\.pf_(fragment|index|meta)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
