@@ -10,6 +10,25 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Content-Security-Policy strony (audyt 7.12.2026, B2). Wbudowane skrypty (define:vars, wyspy Astro, speculationrules)
+// wymagają na razie 'unsafe-inline'; Pagefind — 'wasm-unsafe-eval' i workera z tej samej domeny; mapa Google — ramki
+// z www.google.com; formularze powiadomień — POST do script.google.com (przekierowanie na script.googleusercontent.com).
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "worker-src 'self'",
+  "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
+  "frame-src https://www.google.com",
+  "form-action 'self' https://script.google.com",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+].join('; ');
+export const CSP_TRYB = 'Content-Security-Policy-Report-Only';
+
 export function htaccess(base) {
   const b = base.endsWith('/') ? base : base + '/';
   return `# Strona Instytutu Matematycznego UWr: ustawienia Apache (plik z budowy, src/integracje/serwer.mjs; zlecenie 70).
@@ -37,9 +56,25 @@ export function htaccess(base) {
 # HTML, wersja.txt, pliki.sha256, mapy, kanały i wyszukiwarka (Pagefind): przeglądarka zawsze pyta serwer o nowszą wersję.
 # Pliki w _astro/ mają skrót treści w nazwie, więc mogą być pamiętane rok (_astro/.htaccess).
 <IfModule mod_headers.c>
-  <FilesMatch "\\.(html|txt|sha256|xml|json|ics|webmanifest)$|^pagefind|\\.pf_(fragment|index|meta)$">
+  <FilesMatch "\\.(html|txt|sha256|sig|xml|json|ics|webmanifest)$|^pagefind|\\.pf_(fragment|index|meta)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+</IfModule>
+
+# Nagłówki bezpieczeństwa (audyt 7.12.2026, B2; opis: serwer/INSTRUKCJA-dla-administratorow.md, „Nagłówki”).
+# CSP na razie w trybie Report-Only: przeglądarka pokazuje naruszenia w konsoli, niczego nie blokuje. Po sprawdzeniu
+# zmienić nazwę nagłówka na Content-Security-Policy (src/integracje/serwer.mjs, CSP_TRYB).
+# Pliki HTML/SVG/XML w ${b}pliki/ (wgrane przez redaktorów) bez możliwości uruchomienia skryptów (sandbox).
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+  Header always set ${CSP_TRYB} "${CSP}"
+  <If "%{REQUEST_URI} =~ m#^${b}pliki/.*\\.(html?|xhtml|svg|xml)$#i">
+    Header always set Content-Security-Policy "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'"
+  </If>
 </IfModule>
 `;
 }

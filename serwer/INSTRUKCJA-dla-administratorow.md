@@ -11,8 +11,11 @@ Co 10 minut skrypt sprawdza, czy na gałęzi jest nowa wersja (jedno małe zapyt
 Jeśli jest:
 
 1. pobiera całą paczkę `.tar.gz` z `codeload.github.com`;
-2. sprawdza jej kompletność (sumy SHA-256 wszystkich plików i ich liczba);
-3. dopiero wtedy podmienia pliki w katalogu strony (`rsync --delete --delay-updates`);
+2. sprawdza jej kompletność (sumy SHA-256 wszystkich plików i ich liczba), podpis (gdy ustawiony `KLUCZ_PODPISU`, niżej)
+   i zawartość: paczka z plikami wykonywanymi przez serwer (`.php`, `.cgi`, `.pl`, `.py`, `.sh`, `.shtml` …), plikami ukrytymi
+   poza `.htaccess` i `_astro/.htaccess` albo dowiązaniami symbolicznymi jest odrzucana; odrzucana jest też nowa wersja z liczbą
+   plików mniejszą o ponad 20 % od wdrożonej (`PROG_SPADKU_PLIKOW`; świadomie: `--wymus`);
+3. dopiero wtedy podmienia pliki w katalogu strony (`rsync --delete --delay-updates`, bez dowiązań);
 4. poprzednią wersję zostawia w katalogu roboczym, więc można ją przywrócić jednym poleceniem.
 
 Gdy cokolwiek się nie zgadza, strona zostaje bez zmian. Nocą (4:00) skrypt porównuje wszystkie pliki strony z listą
@@ -40,7 +43,11 @@ usuwa niczego poza katalogiem strony i swoim katalogiem roboczym.
    KATALOG_STRONY=/var/www/dev.math.uni.wroc.pl   # katalog, z którego serwer WWW podaje stronę
    KATALOG_ROBOCZY=/var/lib/aktualizuj-strone     # poza katalogiem strony; skrypt utworzy go, jeśli może
    # HTTPS_PROXY=http://proxy.example:8080        # tylko jeśli serwer wychodzi do internetu przez proxy
+   # KLUCZ_PODPISU="ssh-ed25519 AAAA… publikacja" # klucz PUBLICZNY podpisu paczki (rozdział „Podpis paczki”)
    ```
+
+   Skrypt i `aktualizuj-strone.conf` powinny należeć do roota (albo innego użytkownika niż ten, który uruchamia skrypt)
+   i nie być zapisywalne dla użytkownika skryptu ani serwera WWW: plik ustawień jest wczytywany jako kod powłoki.
 
 3. Diagnostyka, bez żadnych zmian (narzędzia, katalogi, sieć, wersja na GitHubie):
 
@@ -80,14 +87,83 @@ Strona ma własne pliki `.htaccess` (w katalogu głównym i w `_astro/`). Ustawi
 - stronę błędu `/404.html` i wyłączone listy plików w katalogach;
 - pamięć podręczną: `_astro/` na rok, HTML i pliki wyszukiwarki bez pamiętania.
 
-**Apache:** dla katalogu strony potrzebne jest `AllowOverride FileInfo Options=Indexes` (albo `All`).
-Nagłówki pamięci podręcznej działają z włączonym `mod_headers`; bez niego strona też działa. Każda podstrona to katalog
+**Apache:** dla katalogu strony potrzebne jest `AllowOverride FileInfo Options=Indexes`. **Nie** ustawiaj `All`:
+`.htaccess` pochodzi z paczki, a `All` pozwoliłby jej włączać `ExecCGI` i inne opcje. Podkatalogi nie potrzebują
+`.htaccess` poza `_astro/`, więc można je zamknąć: `<DirectoryMatch "^/var/www/strona/(?!_astro/?$).+">AllowOverride None</DirectoryMatch>`
+(skrypt i tak odrzuca paczkę z `.htaccess` w innym podkatalogu).
+Nagłówki pamięci podręcznej i bezpieczeństwa działają z włączonym `mod_headers`; bez niego strona też działa, ale bez nagłówków
+bezpieczeństwa — włącz go (`a2enmod headers`). Każda podstrona to katalog
 z `index.html`. Adres bez końcowego `/` (np. `/instytut`) przekierowuje `mod_dir` (`DirectorySlash On`, domyślnie).
 Za proxy kończącym HTTPS przekierowanie musi zostać na `https://`.
+
+**W konfiguracji serwera (vhost), nie w `.htaccess`** — tego strona sama nie ustawi:
+
+```apache
+# 1. Tylko HTTPS i jeden adres (port 80 i druga nazwa: przekierowanie 301)
+<VirtualHost *:80>
+  ServerName math.uni.wroc.pl
+  ServerAlias www.math.uni.wroc.pl
+  Redirect permanent / https://math.uni.wroc.pl/
+</VirtualHost>
+# 2. W vhoście :443 strony
+Protocols h2 http/1.1
+<Directory /var/www/strona>
+  AllowOverride FileInfo Options=Indexes
+  Options -ExecCGI -Includes -Indexes
+  # strona jest statyczna: żaden plik nie może być wykonany jako program
+  <FilesMatch "\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|shtml|asp|aspx|jsp)$">
+    Require all denied
+  </FilesMatch>
+</Directory>
+<IfModule mod_php.c>
+  <Directory /var/www/strona>
+    php_admin_flag engine off
+  </Directory>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/json text/calendar application/xml image/svg+xml text/plain
+</IfModule>
+```
+
+Jeśli PHP działa przez PHP-FPM (`SetHandler "proxy:fcgi://…"` w `<FilesMatch "\.php$">` w konfiguracji globalnej), sprawdź, że ten
+`SetHandler` nie obejmuje katalogu strony. Test: wgraj ręcznie do katalogu strony plik `test.php` z treścią `<?php echo 1;`,
+otwórz `https://<adres>/test.php` — ma być 403 (nie „1” i nie kod PHP), potem usuń plik.
+
+## Nagłówki
+
+`.htaccess` z budowy ustawia (z `mod_headers`): `Strict-Transport-Security` (rok, bez `includeSubDomains` — dodaj go dopiero,
+gdy wszystkie `*.math.uni.wroc.pl` działają po HTTPS), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options:
+SAMEORIGIN`, `Permissions-Policy` i `Content-Security-Policy-Report-Only` (na razie tylko zgłasza naruszenia w konsoli
+przeglądarki). Pliki `.html`, `.svg`, `.xml` w `/pliki/` dostają `Content-Security-Policy: sandbox`, więc nie uruchomią skryptów.
+Sprawdzenie: `curl -sI https://<adres>/ | grep -iE 'strict-transport|content-security|x-content-type|x-frame|referrer|permissions'`.
+
+## Podpis paczki
+
+Paczkę na gałęzi `serwer` podpisuje GitHub kluczem, który zna tylko publikacja z `main` (sekret `PODPIS_STRONY` w środowisku
+`serwer` repozytorium Web-Core). Skrypt sprawdza podpis, gdy w `aktualizuj-strone.conf` jest **publiczny** klucz:
+
+```bash
+KLUCZ_PODPISU="ssh-ed25519 AAAAC3Nza… publikacja"   # treść pliku podpis-strony.pub od właściciela strony
+```
+
+Wtedy paczka bez podpisu albo z innym podpisem nie zostanie wdrożona („podpis paczki nieprawidłowy” w logu i mailu z crona).
+Wymaga `ssh-keygen` z OpenSSH ≥ 8.1 (`ssh -V`); `--sprawdz` pokazuje, czy podpis jest wymagany. Kolejność: najpierw właściciel
+strony ustawia sekret i na gałęzi `serwer` pojawia się `podpis.sig`, dopiero potem admini wpisują `KLUCZ_PODPISU`.
 
 **nginx** (zamiast `.htaccess`, w bloku `server` strony):
 
 ```nginx
+server { listen 80; server_name dev.math.uni.wroc.pl; return 301 https://$host$request_uri; }
+# /etc/nginx/snippets/im-naglowki.conf — dołącz w server {} ORAZ w każdym location z add_header (nginx nie dziedziczy add_header):
+#   add_header Strict-Transport-Security "max-age=31536000" always;
+#   add_header X-Content-Type-Options "nosniff" always;
+#   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+#   add_header X-Frame-Options "SAMEORIGIN" always;
+#   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" always;
+#   add_header Content-Security-Policy-Report-Only "<ta sama wartość co w .htaccess>" always;
+include snippets/im-naglowki.conf;
+http2 on;
+gzip on; gzip_types text/css text/javascript application/javascript application/json text/calendar application/xml image/svg+xml text/plain;
 root /var/www/dev.math.uni.wroc.pl;
 index index.html;
 charset utf-8;
@@ -100,9 +176,11 @@ include mime.types;
 types { text/javascript mjs; font/woff2 woff2; application/manifest+json webmanifest; text/calendar ics;
         image/avif avif; image/webp webp; }
 location / { try_files $uri $uri/ =404; }
-location ~* \.(html|txt|sha256|xml|json|ics|webmanifest)$ { add_header Cache-Control "no-cache"; }
-location /pagefind/ { add_header Cache-Control "no-cache"; }
-location /_astro/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+location ~* \.(php\d?|phtml|phar|cgi|pl|py|sh|shtml)$ { return 403; }
+location ~* \.(html|txt|sha256|sig|xml|json|ics|webmanifest)$ { include snippets/im-naglowki.conf; add_header Cache-Control "no-cache"; }
+location /pagefind/ { include snippets/im-naglowki.conf; add_header Cache-Control "no-cache"; }
+location /_astro/ { include snippets/im-naglowki.conf; add_header Cache-Control "public, max-age=31536000, immutable"; }
+location ~* ^/pliki/.*\.(html?|xhtml|svg|xml)$ { include snippets/im-naglowki.conf; add_header Content-Security-Policy "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'" always; }
 ```
 
 Do sprawdzenia po instalacji:
@@ -125,5 +203,6 @@ Stronę na serwerze sprawdza też codziennie automat na GitHubie. Gdy wersja na 
 | `--sprawdz` | sama diagnostyka, bez zmian |
 | `--przywroc` | przywrócenie poprzedniej wersji |
 | `--odblokuj` | zdjęcie blokady po `--przywroc` |
+| `--wymus` | wdrożenie najnowszej wersji mimo spadku liczby plików ponad `PROG_SPADKU_PLIKOW` (domyślnie 20 %) |
 | `--pierwsze-uruchomienie` | pierwsze wdrożenie do niepustego katalogu (stara zawartość do katalogu roboczego) |
 | `--pomoc` | lista opcji |

@@ -3,9 +3,10 @@
 #
 # Gotowa strona leży na gałęzi „serwer” publicznego repozytorium IM-UWr/Web-Core (buduje ją GitHub Actions).
 # Skrypt sprawdza, czy na tej gałęzi jest nowa wersja, a jeśli jest: pobiera całą paczkę .tar.gz (curl, bez gita),
-# sprawdza jej kompletność (pliki.sha256, liczba plików z wersja.txt) i dopiero wtedy podmienia pliki strony.
-# Poprzednią wersję zostawia obok (KATALOG_ROBOCZY/poprzednia), więc można ją przywrócić (--przywroc).
-# Skrypt nie potrzebuje żadnych haseł ani kluczy: repozytorium jest publiczne.
+# sprawdza jej kompletność (pliki.sha256, liczba plików z wersja.txt), podpis (gdy ustawiony KLUCZ_PODPISU) i to, że nie ma
+# w niej plików wykonywanych przez serwer (.php, .cgi, .htaccess w podkatalogach, dowiązania), i dopiero wtedy podmienia pliki
+# strony. Poprzednią wersję zostawia obok (KATALOG_ROBOCZY/poprzednia), więc można ją przywrócić (--przywroc).
+# Skrypt nie potrzebuje haseł: repozytorium jest publiczne. Klucz podpisu to klucz PUBLICZNY (nie jest tajny).
 #
 # Użycie (instrukcja: INSTRUKCJA-dla-administratorow.md):
 #   aktualizuj-strone.sh                          zwykły przebieg (cron co 10 minut)
@@ -13,6 +14,7 @@
 #   aktualizuj-strone.sh --sprawdz                sama diagnostyka, bez zmian
 #   aktualizuj-strone.sh --przywroc               przywrócenie poprzedniej wersji
 #   aktualizuj-strone.sh --odblokuj               zdjęcie blokady po --przywroc (następny przebieg wdroży najnowszą)
+#   aktualizuj-strone.sh --wymus                  wdrożenie mimo dużego spadku liczby plików (PROG_SPADKU_PLIKOW)
 #   aktualizuj-strone.sh --pierwsze-uruchomienie  pierwsze wdrożenie do katalogu, w którym już coś leży
 #                                                 (dotychczasowa zawartość trafia do KATALOG_ROBOCZY, nie jest kasowana)
 #
@@ -34,6 +36,11 @@ ADRES_REFS=""                           # puste = https://github.com/<REPOZYTORI
 ADRES_API=""                            # puste = https://api.github.com/repos/<REPOZYTORIUM>/git/ref/heads/<GALAZ>
 ADRES_PACZKI=""                         # puste = https://codeload.github.com/<REPOZYTORIUM>/tar.gz/{SHA}
 LIMIT_CZASU_POBRANIA=1800               # sekundy na pobranie paczki
+# Podpis paczki (INSTRUKCJA, „Podpis paczki”): publiczny klucz SSH, którym GitHub podpisuje paczkę, np.
+# KLUCZ_PODPISU="ssh-ed25519 AAAAC3Nza… publikacja". Puste = bez sprawdzania podpisu. Wymaga OpenSSH ≥ 8.1 (ssh-keygen -Y).
+KLUCZ_PODPISU=""
+# Nowa wersja z liczbą plików mniejszą o więcej niż tyle procent od wdrożonej nie jest wdrażana bez --wymus.
+PROG_SPADKU_PLIKOW=20
 # ---------------------------------------------------------------------------------------------------------------
 
 KATALOG_SKRYPTU=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -55,7 +62,8 @@ case "${1:-}" in
   --przywroc) TRYB=przywroc ;;
   --odblokuj) TRYB=odblokuj ;;
   --pierwsze-uruchomienie) TRYB=pierwsze ;;
-  -h|--help|--pomoc) sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  --wymus) TRYB=wymus ;;
+  -h|--help|--pomoc) sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "aktualizuj-strone: nieznana opcja: $1 (--pomoc wypisze opcje)" >&2; exit 2 ;;
 esac
 
@@ -84,6 +92,7 @@ sprawdz_narzedzia() {
   for n in bash curl tar gzip sha256sum flock rsync mktemp realpath find sort awk sed; do
     command -v "$n" >/dev/null 2>&1 || brak+=("$n")
   done
+  if [ -n "$KLUCZ_PODPISU" ] && ! command -v ssh-keygen >/dev/null 2>&1; then brak+=(ssh-keygen); fi
   if [ "${#brak[@]}" -gt 0 ]; then
     for n in "${brak[@]}"; do
       case "$n" in
@@ -91,6 +100,7 @@ sprawdz_narzedzia() {
         sha256sum|mktemp|realpath|sort) echo "aktualizuj-strone: brak $n — zainstaluj pakiet coreutils" >&2 ;;
         find) echo "aktualizuj-strone: brak find — zainstaluj pakiet findutils" >&2 ;;
         awk) echo "aktualizuj-strone: brak awk — zainstaluj pakiet gawk albo mawk" >&2 ;;
+        ssh-keygen) echo "aktualizuj-strone: brak ssh-keygen (potrzebny do sprawdzania podpisu, KLUCZ_PODPISU) — zainstaluj pakiet openssh-client" >&2 ;;
         *) echo "aktualizuj-strone: brak $n — zainstaluj pakiet $n" >&2 ;;
       esac
     done
@@ -169,8 +179,42 @@ wersja_z_systemu() { # czy katalog ma wersja.txt wygenerowany przez budowę stro
   [ -f "$1/wersja.txt" ] && grep -q '^web-core: [0-9a-f]\{40\}' "$1/wersja.txt" && grep -q '^pliki: [0-9]' "$1/wersja.txt"
 }
 
-lista_plikow() { # lista plików strony (ścieżki ./…, bez wersja.txt i pliki.sha256), posortowana
-  (cd "$1" && find . -type f ! -path ./wersja.txt ! -path ./pliki.sha256 | sort)
+lista_plikow() { # lista plików strony (ścieżki ./…, bez wersja.txt, pliki.sha256 i podpis.sig), posortowana
+  (cd "$1" && find . -type f ! -path ./wersja.txt ! -path ./pliki.sha256 ! -path ./podpis.sig | sort)
+}
+
+sprawdz_podpis() { # sprawdz_podpis <katalog>: podpis.sig obejmuje wersja.txt i pliki.sha256 (gdy KLUCZ_PODPISU ustawiony)
+  local k=$1 zaufani
+  [ -n "$KLUCZ_PODPISU" ] || return 0
+  if [ ! -f "$k/podpis.sig" ]; then
+    blad "paczka bez podpisu (podpis.sig), a KLUCZ_PODPISU jest ustawiony — strona bez zmian"; return 1
+  fi
+  zaufani="$KATALOG_ROBOCZY/zaufani-podpisujacy"
+  printf 'publikacja namespaces="im-uwr-strona" %s\n' "$KLUCZ_PODPISU" > "$zaufani"
+  if ! cat "$k/wersja.txt" "$k/pliki.sha256" \
+       | ssh-keygen -Y verify -f "$zaufani" -I publikacja -n im-uwr-strona -s "$k/podpis.sig" > "$KATALOG_ROBOCZY/podpis.err" 2>&1; then
+    blad "podpis paczki nieprawidłowy ($(head -c 200 "$KATALOG_ROBOCZY/podpis.err" | tr '\n' ' ')) — strona bez zmian. Paczka nie pochodzi z publikacji Web-Core albo klucz się zmienił (OpenSSH ≥ 8.1 wymagany)"
+    return 1
+  fi
+  rm -f "$KATALOG_ROBOCZY/podpis.err"
+}
+
+sprawdz_zawartosc() { # sprawdz_zawartosc <katalog>: tylko zwykłe pliki i katalogi, bez plików wykonywanych przez serwer
+  local k=$1 zle
+  zle=$(find "$k" ! -type f ! -type d | head -n 5)
+  if [ -n "$zle" ]; then
+    blad "paczka zawiera dowiązania albo pliki specjalne: $(printf '%s' "$zle" | sed "s#^$k#.#" | tr '\n' ' ') — strona bez zmian"; return 1
+  fi
+  zle=$(find "$k" -name '.*' ! -path "$k/.htaccess" ! -path "$k/_astro/.htaccess" | head -n 5)
+  if [ -n "$zle" ]; then
+    blad "paczka zawiera pliki ukryte (np. .htaccess w podkatalogu): $(printf '%s' "$zle" | sed "s#^$k#.#" | tr '\n' ' ') — strona bez zmian"; return 1
+  fi
+  zle=$(find "$k" -type f \( -iname '*.php' -o -iname '*.php[0-9]' -o -iname '*.phtml' -o -iname '*.phar' -o -iname '*.pht' \
+        -o -iname '*.cgi' -o -iname '*.pl' -o -iname '*.py' -o -iname '*.sh' -o -iname '*.shtml' -o -iname '*.asp' -o -iname '*.aspx' \
+        -o -iname '*.jsp' \) | head -n 5)
+  if [ -n "$zle" ]; then
+    blad "paczka zawiera pliki wykonywane przez serwer: $(printf '%s' "$zle" | sed "s#^$k#.#" | tr '\n' ' ') — strona bez zmian"; return 1
+  fi
 }
 
 # ---- Pobranie i kontrola paczki ----
@@ -207,6 +251,9 @@ pobierz_i_sprawdz() { # pobierz_i_sprawdz <sha> → rozpakowana wersja w $NOWA
     blad "paczka niekompletna: brak ${brak[*]} — strona bez zmian"
     rm -rf "$NOWA"; return 1
   fi
+  if ! sprawdz_podpis "$NOWA" || ! sprawdz_zawartosc "$NOWA"; then
+    rm -rf "$NOWA"; return 1
+  fi
   if ! (cd "$NOWA" && sha256sum -c --quiet --strict pliki.sha256) > "$KATALOG_ROBOCZY/sumy.err" 2>&1; then
     blad "sumy kontrolne się nie zgadzają: $(head -n 5 "$KATALOG_ROBOCZY/sumy.err" | tr '\n' ' ') — strona bez zmian"
     rm -rf "$NOWA"; return 1
@@ -215,6 +262,13 @@ pobierz_i_sprawdz() { # pobierz_i_sprawdz <sha> → rozpakowana wersja w $NOWA
   oczekiwana=$(wartosc "$NOWA/wersja.txt" pliki)
   if [ "$liczba" != "$oczekiwana" ] || [ "$liczba" != "$(wc -l < "$NOWA/pliki.sha256")" ]; then
     blad "liczba plików $liczba nie zgadza się z wersja.txt ($oczekiwana) albo z pliki.sha256 — strona bez zmian"
+    rm -rf "$NOWA"; return 1
+  fi
+  local obecna
+  obecna=$(wartosc "$KATALOG_STRONY/wersja.txt" pliki)
+  if [ "$TRYB" != wymus ] && wersja_z_systemu "$KATALOG_STRONY" && [ -n "$obecna" ] \
+     && [ $(( liczba * 100 )) -lt $(( obecna * (100 - PROG_SPADKU_PLIKOW) )) ]; then
+    blad "nowa wersja ma $liczba plików, wdrożona $obecna (spadek ponad $PROG_SPADKU_PLIKOW %) — strona bez zmian. Jeśli to zamierzone: $0 --wymus"
     rm -rf "$NOWA"; return 1
   fi
   rm -f "$KATALOG_ROBOCZY"/curl.err "$KATALOG_ROBOCZY"/tar.err "$KATALOG_ROBOCZY"/sumy.err
@@ -244,7 +298,7 @@ wdroz() { # wdroz <sha> [ponownie]: $NOWA → KATALOG_STRONY, poprzednia wersja 
   fi
   # --checksum: zmienione pliki rozpoznawane po treści, nie po rozmiarze i czasie (te mogą się zgadzać przy innej treści);
   # niezmienione zostają nietknięte. --delay-updates: nowe pliki wchodzą na miejsce dopiero na końcu, prawie naraz.
-  if ! rsync -a --checksum --delete --delay-updates --chmod=D755,F644 "$NOWA/" "$KATALOG_STRONY/" 2>"$KATALOG_ROBOCZY/rsync.err"; then
+  if ! rsync -a --no-links --checksum --delete --delay-updates --chmod=D755,F644 "$NOWA/" "$KATALOG_STRONY/" 2>"$KATALOG_ROBOCZY/rsync.err"; then
     blad "podmiana plików nie powiodła się: $(head -c 500 "$KATALOG_ROBOCZY/rsync.err" | tr '\n' ' ') — przywróć poprzednią wersję: $0 --przywroc"
     return 1
   fi
@@ -303,6 +357,11 @@ tryb_sprawdz() {
   echo "Katalog strony: $KATALOG_STRONY (zapis: OK)"
   echo "Katalog roboczy: $KATALOG_ROBOCZY (zapis: OK, wolne: $(df -Pk "$KATALOG_ROBOCZY" | awk 'NR==2{printf "%.1f GB", $4/1048576}'))"
   if sprawdz_siec; then echo "Sieć: OK (github.com, codeload.github.com)"; else bledy=1; fi
+  if [ -n "$KLUCZ_PODPISU" ]; then
+    echo "Podpis paczki: wymagany ($(printf '%s' "$KLUCZ_PODPISU" | cut -c1-40)…; $(ssh -V 2>&1 | head -n 1))"
+  else
+    echo "Podpis paczki: nie sprawdzany (KLUCZ_PODPISU puste — INSTRUKCJA, rozdział Podpis paczki)"
+  fi
   if wersja_z_systemu "$KATALOG_STRONY"; then
     echo "Wersja wdrożona: $(wartosc "$KATALOG_STRONY/wersja.txt" wersja), zbudowana $(wartosc "$KATALOG_STRONY/wersja.txt" zbudowano), web-core $(wartosc "$KATALOG_STRONY/wersja.txt" web-core | cut -c1-12)"
   elif [ -z "$(find "$KATALOG_STRONY" -mindepth 1 -maxdepth 1 | head -n 1)" ]; then
@@ -330,7 +389,7 @@ tryb_przywroc() {
   local poprzednia="$KATALOG_ROBOCZY/poprzednia" obecny
   wersja_z_systemu "$poprzednia" || koniec_bledem "brak poprzedniej wersji w $poprzednia — nie ma czego przywrócić"
   obecny=$(cat "$KATALOG_ROBOCZY/wdrozony-sha" 2>/dev/null || true)
-  rsync -a --checksum --delete --delay-updates --chmod=D755,F644 "$poprzednia/" "$KATALOG_STRONY/" \
+  rsync -a --no-links --checksum --delete --delay-updates --chmod=D755,F644 "$poprzednia/" "$KATALOG_STRONY/" \
     || koniec_bledem "przywracanie nie powiodło się (rsync) — sprawdź $KATALOG_STRONY"
   if [ -n "$obecny" ]; then echo "$obecny" > "$KATALOG_ROBOCZY/zablokowany-sha"; fi
   if [ -f "$KATALOG_ROBOCZY/poprzednia-sha" ]; then cp -f "$KATALOG_ROBOCZY/poprzednia-sha" "$KATALOG_ROBOCZY/wdrozony-sha"; else rm -f "$KATALOG_ROBOCZY/wdrozony-sha"; fi
@@ -400,6 +459,7 @@ sprawdz_siec || { blad "brak połączenia z GitHubem — strona bez zmian"; exit
 case "$TRYB" in
   przywroc) tryb_przywroc ;;
   pierwsze) pierwsze_uruchomienie; przebieg ;;
+  wymus) rm -f "$KATALOG_ROBOCZY/zablokowany-sha"; przebieg ;;
   *) przebieg ;;
 esac
 exit 0

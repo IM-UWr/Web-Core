@@ -8,7 +8,7 @@ wersja.txt (klucz: wartość, po jednym w linii):
   zbudowano      czas UTC, ISO 8601
   web-core       pełny SHA kodu (GITHUB_SHA albo git rev-parse HEAD)
   <repozytorium> pełny SHA main każdego repozytorium treści (z klonów; audyt 30.10: wersje treści przy każdej publikacji)
-  pliki, bajty   liczba i suma rozmiarów plików strony bez wersja.txt i pliki.sha256
+  pliki, bajty   liczba i suma rozmiarów plików strony bez wersja.txt, pliki.sha256 i podpis.sig
   skrot-tresci   skrót strony bez znaczników czasu budowy i indeksu wyszukiwarki (niżej) — do pomijania wersji bez zmian (A3)
 
 pliki.sha256: wynik w formacie sha256sum („<skrót>  ./<ścieżka>”) dla wszystkich plików strony poza tymi dwoma;
@@ -30,7 +30,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-POMIJANE = {'wersja.txt', 'pliki.sha256'}
+POMIJANE = {'wersja.txt', 'pliki.sha256', 'podpis.sig'}  # podpis.sig: podpis paczki (serwer.yml, audyt 7.12.2026)
 POZA_SKROTEM = 'pagefind/'  # indeks wyszukiwarki, opis na górze
 DTSTAMP = re.compile(rb'^DTSTAMP:[^\r\n]*\r?\n', re.M)
 WYGENEROWANO = re.compile(rb'"wygenerowano":\s*"[^"]*"')

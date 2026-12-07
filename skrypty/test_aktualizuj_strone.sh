@@ -5,7 +5,7 @@
 #                                                             przygotowanych w teście (adresy file:// i lokalny HTTP)
 #   bash skrypty/test_aktualizuj_strone.sh --prawdziwa-galaz  przebiegi na prawdziwej gałęzi serwer z GitHuba
 #
-# Linux: bash, curl, tar, gzip, rsync, flock, python3 (Ubuntu w GitHub Actions ma wszystko).
+# Linux: bash, curl, tar, gzip, rsync, flock, python3, ssh-keygen (Ubuntu w GitHub Actions ma wszystko).
 # Uruchamia go .github/workflows/test-skryptu-serwera.yml. Kod 0 = wszystkie warunki spełnione; każdy niespełniony
 # jako „::error” (adnotacja w GitHub Actions) z wyjściem skryptu i końcem jego logu.
 # Test leży poza serwer/, bo adminom idą tylko skrypt i instrukcja.
@@ -356,6 +356,70 @@ sprawdz 'KATALOG_ROBOCZY w katalogu strony: kod 2, komunikat, nic nie utworzone'
 cp "$E/conf-dobry" "$E/conf"
 uruchom --nieznana
 sprawdz 'nieznana opcja: kod 2' rowne "$WYNIK" 2
+
+# ---------------------------------------------------------------------------------------------------------------
+# Audyt 7.12.2026: kontrola zawartości paczki (A1), próg spadku liczby plików (A4) i podpis paczki (A2).
+scenariusz '10. Pliki wykonywane przez serwer, pliki ukryte i dowiązania w paczce: odmowa'
+srodowisko zawartosc
+wersja 1 a1.js
+uruchom
+for zly in php htaccess userini dowiazanie; do
+  przed=$(odcisk "$E/strona")
+  przygotuj 2 a2.js
+  case $zly in
+    php) echo '<?php echo 1; ?>' > "$BUDOWA/pliki/x.php" ;;
+    htaccess) printf 'SetHandler cgi-script\n' > "$BUDOWA/pliki/.htaccess" ;;
+    userini) echo 'auto_prepend_file=x' > "$BUDOWA/pliki/.user.ini" ;;
+    dowiazanie) ln -s ../index.html "$BUDOWA/pliki/skrot.html" ;;
+  esac
+  sumy; spakuj
+  uruchom
+  sprawdz "paczka z $zly: kod ≠ 0, strona bez zmian" \
+    test "$WYNIK" != 0 -a "$(odcisk "$E/strona")" = "$przed" -a ! -e "$E/strona/pliki/x.php" -a ! -e "$E/strona/pliki/.htaccess"
+  sprawdz "paczka z $zly: bez resztek w katalogu roboczym" bez_pozostalosci
+done
+
+scenariusz '11. Spadek liczby plików ponad próg: odmowa, --wymus wdraża'
+srodowisko spadek
+przygotuj 1 a1.js
+for i in $(seq 1 20); do echo "PDF $i" > "$BUDOWA/pliki/dodatkowy-$i.pdf"; done
+sumy; spakuj
+uruchom
+sprawdz 'wersja z 26 plikami wdrożona' rowne "$(na_stronie)" 1
+wersja 2 a2.js
+uruchom
+sprawdz 'wersja z 6 plikami (spadek > 20 %): kod ≠ 0, komunikat z --wymus, strona bez zmian' \
+  test "$WYNIK" != 0 -a "$(na_stronie)" = 1 -a "$(grep -c -e 'spadek ponad 20' "$E/stderr")" = 1
+uruchom --wymus
+sprawdz '--wymus wdraża wersję mimo spadku' test "$WYNIK" = 0 -a "$(na_stronie)" = 2
+
+scenariusz '12. Podpis paczki (KLUCZ_PODPISU)'
+srodowisko podpis
+ssh-keygen -q -t ed25519 -N '' -C publikacja -f "$E/klucz"
+ssh-keygen -q -t ed25519 -N '' -C obcy -f "$E/obcy"
+echo "KLUCZ_PODPISU=\"$(cat "$E/klucz.pub")\"" >> "$E/conf"
+podpisz() { # podpisz <klucz>: podpis.sig nad wersja.txt i pliki.sha256, jak w serwer.yml
+  cat "$BUDOWA/wersja.txt" "$BUDOWA/pliki.sha256" | ssh-keygen -q -Y sign -f "$1" -n im-uwr-strona > "$BUDOWA/podpis.sig"
+}
+wersja 1 a1.js
+uruchom
+sprawdz 'paczka bez podpisu: odmowa, katalog strony pusty' \
+  test "$WYNIK" != 0 -a ! -e "$E/strona/index.html" -a "$(grep -c 'bez podpisu' "$E/stderr")" = 1
+przygotuj 1 a1.js; podpisz "$E/klucz"; spakuj
+uruchom
+sprawdz 'paczka z dobrym podpisem: wdrożona' test "$WYNIK" = 0 -a "$(na_stronie)" = 1
+uruchom --pelna
+sprawdz '--pelna po wdrożeniu podpisanej wersji: bez uwag' test "$WYNIK" = 0
+sprawdz '--pelna: cisza' cisza
+przygotuj 2 a2.js; podpisz "$E/obcy"; spakuj
+uruchom
+sprawdz 'paczka podpisana obcym kluczem: odmowa, strona bez zmian' \
+  test "$WYNIK" != 0 -a "$(na_stronie)" = 1 -a "$(grep -c 'podpis paczki nieprawidłowy' "$E/stderr")" = 1
+przygotuj 3 a3.js; podpisz "$E/klucz"; echo 'zmiana: po podpisie' >> "$BUDOWA/wersja.txt"; spakuj
+uruchom
+sprawdz 'wersja.txt zmieniony po podpisie: odmowa, strona bez zmian' test "$WYNIK" != 0 -a "$(na_stronie)" = 1
+uruchom --sprawdz
+sprawdz '--sprawdz pokazuje, że podpis jest wymagany' test "$(grep -c '^Podpis paczki: wymagany' "$E/stdout")" = 1
 
 printf '\nWynik: spełnione %d, niespełnione %d.\n' "$UDANE" "$BLEDY"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
