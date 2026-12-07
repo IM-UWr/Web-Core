@@ -18,6 +18,15 @@
 //   Nasłuchy dotyku pasywne. Kółko: nasłuch niepasywny tylko na tej stronie (zatrzymuje przewijanie okładki).
 // - prefers-reduced-motion: przesunięcie za palcem zostaje, przejścia natychmiastowe.
 // Liczby nad strzałką (zalecenie 15): odjazd i krótkie (1,6 s) podświetlenie kolumny.
+// Pasek adresu przeglądarki (zlecenie 73, analiza: claude/pasek-adresu-okladka.md). Firefox na Androidzie chowa i wysuwa pasek poza stroną,
+// także gestem na okładce mimo touch-action, i nie wysuwa go przy przejeździe skryptem. Dlatego:
+// - A: z Szybkiego dostępu przy schowanym pasku link do strony głównej wczytuje stronę zwyczajnie, jak z podstrony (pasek wtedy wyjeżdża);
+//   przy wysuniętym pasku zostaje zjazd okładki;
+// - B: na telefonie „czy okładka się mieści” liczone z 100dvh (z tej wartości CSS układa okładkę), a nie z window.innerHeight, który Firefox
+//   zmienia skokowo w innej chwili; po zmianie wysokości okna i powrocie ze „wstecz” ta sama poprawka położenia co po przewinięciu;
+// - D: bez odświeżania gestem na okładce — overscroll-behavior w zalozyciele-strony.css (Chrome blokował je już przez touch-action).
+import { MQ_TELEFON } from '../../lib/media';
+
 const okladka = document.querySelector<HTMLElement>('.z-okladka');
 const obszar = document.getElementById('szybki-dostep');
 
@@ -45,8 +54,25 @@ if (okladka && obszar) {
   const prog = () => zmienna('--z-prog', 1 / 3) * window.innerHeight;
   // odległość od okładki do Szybkiego dostępu (obszar sam się nie przesuwa, przesuwa się jego treść)
   const y1 = () => Math.max(0, Math.round(obszar.getBoundingClientRect().top + window.scrollY - (naglowek?.offsetHeight || 0)));
+  // Wysokości okna z CSS (zlecenie 73): niewidoczne sondy 100dvh (okno teraz; z niej CSS telefonu układa okładkę, --z-nadmiar w zal-telefon.css)
+  // i 100svh (okno przy wysuniętym pasku przeglądarki). Przeglądarka bez tych jednostek: brak sondy, jak przed zleceniem 73.
+  const TELEFON = matchMedia(MQ_TELEFON);
+  const sonda = (wys: string) => {
+    if (!CSS.supports('height', wys)) return null;
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `position:fixed;top:0;left:0;width:0;height:${wys};visibility:hidden;pointer-events:none`;
+    document.body.appendChild(el);
+    return el;
+  };
+  const sondaDvh = sonda('100dvh');
+  const sondaSvh = sonda('100svh');
+  // na komputerze bez zmian: window.innerHeight (tam nie ma chowanego paska, a sonda nie znałaby powiększenia --z-k)
+  const wysokoscOkna = () => (TELEFON.matches && sondaDvh?.getBoundingClientRect().height) || window.innerHeight;
+  // pasek adresu przeglądarki schowany: okno wyraźnie wyższe niż przy wysuniętym pasku (Firefox i Chrome na Androidzie; na komputerze nigdy)
+  const pasekSchowany = () => !!sondaSvh && window.innerHeight - sondaSvh.getBoundingClientRect().height > 20;
   // okładka jest z założenia dłuższa niż okno (punkt 5) — liczy się dół bloku działów na górze strony
-  const miesci = () => !dzialy || dzialy.getBoundingClientRect().bottom + ciagPx + window.scrollY <= window.innerHeight + 1;
+  const miesci = () => !dzialy || dzialy.getBoundingClientRect().bottom + ciagPx + window.scrollY <= wysokoscOkna() + 1;
   const naOkladce = () => !schowana && miesci();
   const ustawProg = () => { html.classList.toggle('z-prog', naOkladce()); }; // touch-action działa tylko na dotyk
   // pasek (pasek.ts) przelicza kolor przy przewinięciu; schowanie okładki na górze strony nie przewija, więc dajemy znać osobnym zdarzeniem
@@ -217,6 +243,14 @@ if (okladka && obszar) {
     if (!a || (a.target && a.target !== '_self') || a.closest('.z-okladka')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || bezUkosnika(url.pathname) !== bezUkosnika(location.pathname) || url.search !== location.search || url.hash) return;
+    // zlecenie 73, A: z Szybkiego dostępu przy schowanym pasku przeglądarki — zwykłe wczytanie strony głównej, jak z podstrony, bo wtedy
+    // przeglądarka wysuwa pasek (Firefox przy przejeździe skryptem go nie wysuwał, a na okładce gest go nie przywraca). Bez preventDefault.
+    if (schowana && pasekSchowany()) {
+      znacznik(false); // nowa strona zaczyna od okładki (skrypt w linii w Okladka.astro)
+      // ten sam adres: wpis historii zostaje zastąpiony — bez odtwarzania położenia Szybkiego dostępu na okładce
+      if (bezUkosnika(url.href) === bezUkosnika(location.href)) history.scrollRestoration = 'manual';
+      return;
+    }
     e.preventDefault();
     document.querySelector<HTMLElement>('.z-menu.otwarte [data-z-menu-zamknij]')?.click();
     naOkladke();
@@ -240,7 +274,12 @@ if (okladka && obszar) {
     if (!mysz && y >= Y1 / 2) { if (y < Y1) window.scrollTo({ top: Y1, behavior: 'instant' }); schowaj(); }
     else window.scrollTo({ top: 0, behavior: BEZ_RUCHU.matches ? 'instant' : 'smooth' });
   };
-  window.addEventListener('scroll', () => { clearTimeout(czasSpokoju); czasSpokoju = window.setTimeout(wSpoczynku, 150); }, { passive: true });
+  const spokoj = () => { clearTimeout(czasSpokoju); czasSpokoju = window.setTimeout(wSpoczynku, 150); };
+  window.addEventListener('scroll', spokoj, { passive: true });
+  // zlecenie 73, B: zmiana wysokości okna (pasek przeglądarki wyjeżdża lub się chowa) i powrót ze „wstecz” — ta sama poprawka co po przewinięciu,
+  // bo strona mogła stanąć w połowie okładki bez kolejnego zdarzenia scroll. Wspólny zegar: w czasie przewijania czeka na jego koniec
+  window.addEventListener('resize', spokoj);
+  window.addEventListener('pageshow', spokoj);
   window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') wcisniety = true; }, { passive: true });
   window.addEventListener('pointerup', () => { if (wcisniety) { wcisniety = false; zMyszy = naOkladce() && window.scrollY > 1; wSpoczynku(); } }, { passive: true });
   window.addEventListener('pointercancel', () => { wcisniety = false; }, { passive: true });
