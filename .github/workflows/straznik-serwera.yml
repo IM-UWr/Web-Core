@@ -58,7 +58,7 @@ jobs:
             echo "adres=${ADRES_STRONY%/}" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: steps.wlaczony.outputs.adres != ''
         with:
           sparse-checkout: skrypty/straznik_serwera.py
