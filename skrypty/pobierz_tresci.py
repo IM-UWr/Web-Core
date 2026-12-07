@@ -19,6 +19,10 @@ i lokalnie przed `npm run dev`:  python3 skrypty/pobierz_tresci.py
 - --zrodlo Repo=katalog nakłada wskazany lokalny checkout zamiast kopii tego repozytorium.
 - --wymagaj Repo przerywa pobieranie, jeśli Repo nie ma gałęzi podanej przez --galaz (bez powrotu do main).
 - .tresci/zrodla.json zapisuje pełne SHA pobranych repozytoriów; lokalne nakładki są opisane jako lokalne.
+- Tylko bezpieczne pliki (audyt 7.12.2026, A1/A3): z repozytorium treści nakładane są wyłącznie pliki tekstowe treści
+  w src/content/ i src/data/ (.md, .yml, .yaml, .json) oraz dokumenty i zdjęcia w public/pliki/ (lista PLIKI_DOZWOLONE).
+  Inne pliki (np. .html, .svg, .php, .js, kod w src/pages/), pliki ukryte (.htaccess) i dowiązania są pomijane z ostrzeżeniem
+  (na GitHubie adnotacja „Plik pominięty”); strona buduje się dalej, tylko bez tego pliku.
 - Krótkie adresy plików (skrypty/adresy_plikow.py): w linkach i obrazkach Markdownu w plikach src/ redaktor może pisać
   sam plik z Media swojego repozytorium (nadzieja-seminarium.pdf) albo innego (Web-Nauka/publikacje/lista.pdf); przy
   nakładaniu zamieniają się na pełne /pliki/…. Brakujący plik to ostrzeżenie (na GitHubie adnotacja „Plik w treści”),
@@ -100,6 +104,29 @@ for baza in [ROOT] + [kat for _, kat, _ in wyniki if kat]:
         publiczne |= {os.path.relpath(os.path.join(dp, f), baza).replace(os.sep, '/') for f in pliki}
 adresy = Adresy({repo: foldery_media(kat) for repo, kat, _ in wyniki if kat}, publiczne)
 TEKSTOWE = ('.md', '.mdx', '.json', '.yml', '.yaml')
+# Audyt 7.12.2026 (A1, A3): co wolno nałożyć z repozytorium treści. Ta sama lista rozszerzeń jest w media (extensions)
+# każdego .pages.yml, więc CMS nie przyjmie innych plików; tu jest zabezpieczenie na wypadek zapisu z pominięciem CMS.
+TRESC_DOZWOLONA = ('.md', '.yml', '.yaml', '.json')
+PLIKI_DOZWOLONE = ('.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+                   '.odt', '.ods', '.odp', '.rtf', '.txt', '.csv', '.tex', '.bib', '.zip', '.ps', '.djvu', '.mp3', '.mp4')
+
+
+def powod_pominiecia(rel, sciezka):
+    """None, gdy plik z repozytorium treści wolno nałożyć; inaczej krótki powód (dla redaktora)."""
+    r = rel.replace(os.sep, '/')
+    nazwa = r.rsplit('/', 1)[-1]
+    if os.path.islink(sciezka):
+        return 'dowiązanie symboliczne'
+    if any(cz.startswith('.') for cz in r.split('/')) and nazwa != '.gitkeep':
+        return 'plik albo folder ukryty (nazwa od kropki)'
+    if nazwa == '.gitkeep':
+        return None if r.startswith(('src/content/', 'src/data/', 'public/pliki/')) else 'poza folderami treści'
+    ext = os.path.splitext(nazwa)[1].lower()
+    if r.startswith(('src/content/', 'src/data/')):
+        return None if ext in TRESC_DOZWOLONA else f'w treściach dozwolone są tylko {", ".join(TRESC_DOZWOLONA)}'
+    if r.startswith('public/pliki/'):
+        return None if ext in PLIKI_DOZWOLONE else f'typ pliku {ext or "(bez rozszerzenia)"} jest niedozwolony na stronie'
+    return 'poza folderami treści (src/content, src/data, public/pliki)'
 krotkie = []  # (repozytorium, plik, adres w treści, pełny adres, czy plik istnieje)
 
 
@@ -124,6 +151,7 @@ def naloz(zrodlowy, cel, repo, rel):
 # 3. nałóż src/ i public/
 zrodlo = {}
 bledy = []
+pominiete = []  # (repozytorium, plik, powód) — audyt 7.12.2026, A1/A3
 for repo, kat, wersja in wyniki:
     if not kat:
         print(f'  {repo}: puste repozytorium — pomijam')
@@ -133,6 +161,10 @@ for repo, kat, wersja in wyniki:
         for dp, _, pliki in os.walk(os.path.join(kat, gora)):
             for f in pliki:
                 rel = os.path.relpath(os.path.join(dp, f), kat)
+                powod = powod_pominiecia(rel, os.path.join(dp, f))
+                if powod:
+                    pominiete.append((repo, rel.replace(os.sep, '/'), powod))
+                    continue
                 cel = os.path.join(ROOT, rel)
                 if rel in zrodlo:
                     bledy.append((rel, zrodlo[rel], repo))
@@ -146,6 +178,15 @@ for repo, kat, wersja in wyniki:
                 n += 1
     print(f'  {repo} ({wersja}): {n} plików')
 
+if pominiete:
+    print(f'\nPliki pominięte (niedozwolone na stronie): {len(pominiete)}.')
+    for repo, plik, powod in pominiete:
+        print(f'  POMINIĘTY  {repo}: {plik} — {powod}')
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        for repo, plik, powod in pominiete[:10]:
+            gdzie = '/' + plik[len('public/'):] if plik.startswith('public/') else plik
+            print(f'::warning title=Plik pominięty::{repo}: {gdzie} nie trafi na stronę ({powod}). Usuń go w Media albo zapisz '
+                  f'jako PDF lub zdjęcie (dozwolone: {", ".join(e[1:] for e in PLIKI_DOZWOLONE)}).')
 json.dump(sorted(zrodlo), open(MANIFEST, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 # zlecenie 70, E1: adres e-mail jako cel linku dostaje mailto: (adresy_plikow.py) — osobno od krótkich adresów plików
 maile = [k for k in krotkie if k[3].startswith('mailto:')]
