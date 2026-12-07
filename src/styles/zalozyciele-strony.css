@@ -333,6 +333,9 @@ html.z-ciagnie .z-strzalka svg { animation: none; }
 .z-strzalka.z-za-progiem svg { rotate: 180deg; }
 /* okładka nie przewija się palcem (klasa z-prog ze skryptu — bez JS zwykłe przewijanie; także ekran dotykowy laptopa); szczypanie zostaje */
 html.z-prog:not(.bez-okladki) :is(.z-okladka, .hdr) { touch-action: pinch-zoom; }
+/* zdjęcie okładki (i jego rozmyta zastępcza wersja) jak inne warstwy ozdobne nie łapie dotyku ani myszy (zlecenie 74): Firefox na Androidzie
+   przewijał stronę palcem położonym na zdjęciu (przesunięty i maskowany obrazek nie dostawał touch-action okładki), więc dotyk idzie do samej okładki */
+.z-okladka .z-okl-foto { pointer-events: none; }
 /* telefon: pod przyklejonym nagłówkiem (Naglowek.astro) */
 @media (hover: none) and (pointer: coarse) and (max-width: 1023px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   html:has(.z-okladka) { scroll-padding-top: var(--hdr-h); }

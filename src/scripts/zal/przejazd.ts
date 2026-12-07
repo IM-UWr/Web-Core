@@ -24,7 +24,9 @@
 //   przy wysuniętym pasku zostaje zjazd okładki;
 // - B: na telefonie „czy okładka się mieści” liczone z 100dvh (z tej wartości CSS układa okładkę), a nie z window.innerHeight, który Firefox
 //   zmienia skokowo w innej chwili; po zmianie wysokości okna i powrocie ze „wstecz” ta sama poprawka położenia co po przewinięciu;
-// - D: bez odświeżania gestem na okładce — overscroll-behavior w zalozyciele-strony.css (Chrome blokował je już przez touch-action).
+// - D (bez odświeżania gestem na okładce) wycofane decyzją właściciela 7.12: odświeżanie gestem zostaje.
+// Zlecenie 74: palec na zdjęciu okładki przewijał w Firefoksie stronę (zdjęcie bez pointer-events, zalozyciele-strony.css), a poprawka położenia
+// odpuszczała, gdy trafiła na ciągnięcie albo powrót okładki — teraz ponawia się, aż ruch się skończy.
 import { MQ_TELEFON } from '../../lib/media';
 
 const okladka = document.querySelector<HTMLElement>('.z-okladka');
@@ -265,7 +267,10 @@ if (okladka && obszar) {
   });
   let czasSpokoju = 0;
   const wSpoczynku = () => {
-    if (schowana || ciag || animacja || wcisniety || menuOtwarte()) return;
+    if (schowana || menuOtwarte()) return;
+    // palec na ekranie, powrót okładki w toku albo wciśnięta mysz: sprawdzamy jeszcze raz za chwilę (zlecenie 74). Bez tego strona
+    // przewinięta w czasie ciągnięcia (Firefox) zostawała w połowie okładki, bo po końcu ciągnięcia nie było już zdarzenia scroll
+    if (ciag || animacja || wcisniety) { spokoj(); return; }
     const y = window.scrollY, Y1 = y1(), mysz = zMyszy;
     zMyszy = false;
     if (y <= 1) return;
