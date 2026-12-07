@@ -6,6 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeBase from '../plugins/rehype-base.mjs';
 import rehypeZewn from '../plugins/rehype-zewn.mjs';
+import rehypeBezpieczny from '../plugins/rehype-bezpieczny.mjs';
 import rehypeBloki from '../plugins/rehype-bloki.mjs';
 import rehypeLimity from '../plugins/rehype-limity.mjs';
 import remarkWzoryEdytora from '../plugins/remark-wzory-edytora.mjs';
@@ -41,7 +42,7 @@ export async function renderMarkdownZNaglowkami(src: string | undefined, lang: L
       // wzory zapisane edytorem (Treść EN, Koniec strony — rich-text od zlecenia 30) — src/plugins/remark-wzory-edytora.mjs
       remarkPlugins: [remarkMath, remarkWzoryEdytora, ...(jawne ? [remarkDirective, remarkJawneBloki] : [])],
       // linki poza stronę: klasa zew (↗ z CSS) i ukryty dopisek „(inna strona)” / „(external site)” — zlecenie 14, zalecenie 23
-      rehypePlugins: [rehypeKatex, [rehypeBloki, { lang, ...(format.limityLinii ? { site, base } : {}) }], ...(format.limityLinii ? [rehypeLimity] : []), [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }]],
+      rehypePlugins: [rehypeKatex, [rehypeBloki, { lang, ...(format.limityLinii ? { site, base } : {}) }], ...(format.limityLinii ? [rehypeLimity] : []), [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }], rehypeBezpieczny],
     } as any);
     procesory.set(key, processor);
   }
@@ -66,7 +67,7 @@ async function procesorSekcji(lang: Lang, jawne = false) {
       // wzory zapisane edytorem Pages CMS (ukośniki Markdownu we wzorze) — src/plugins/remark-wzory-edytora.mjs
       remarkPlugins: [remarkMath, remarkWzoryEdytora, ...(jawne ? [remarkDirective, remarkJawneBloki] : [])],
       // polski: tematy prac na stronie specjalności po angielsku — tytuł po polsku dostaje lang="pl" (jak langTekstu())
-      rehypePlugins: [rehypeKatex, [rehypeBloki, { lang, site, base, polski: wygladaNaPolski }], rehypeLimity, [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }]],
+      rehypePlugins: [rehypeKatex, [rehypeBloki, { lang, site, base, polski: wygladaNaPolski }], rehypeLimity, [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }], rehypeBezpieczny],
     } as any);
     procesoryKierunku.set(key, processor);
   }
@@ -137,7 +138,7 @@ export async function renderTytulZWzorami(src: string | undefined): Promise<stri
   if (!processorTytulow) {
     processorTytulow = await createMarkdownProcessor({
       remarkPlugins: [remarkMath, tylkoWzory],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeBezpieczny],
       gfm: false,
       smartypants: false,
       syntaxHighlight: false,

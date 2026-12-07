@@ -10,8 +10,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:bloki": "node --test src/plugins/rehype-bloki.test.mjs",
-    "test:jawne": "node --test src/plugins/rehype-bloki.test.mjs src/plugins/jawne-bloki.test.mjs src/plugins/proza-domyslna.test.mjs src/plugins/grafik.test.mjs src/plugins/ww.test.mjs",
-    "test:jawne-ui": "node skrypty/test-jawny-markdown-ui.mjs"
+    "test:jawne": "node --test src/plugins/rehype-bloki.test.mjs src/plugins/jawne-bloki.test.mjs src/plugins/proza-domyslna.test.mjs src/plugins/grafik.test.mjs src/plugins/ww.test.mjs src/plugins/rehype-bezpieczny.test.mjs",
+    "test:jawne-ui": "node skrypty/test-jawny-markdown-ui.mjs",
+    "test:bezpieczny": "node --test src/plugins/rehype-bezpieczny.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^6.0.0",
@@ -24,6 +25,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
     "remark-directive": "^4.0.0",
     "remark-math": "^6.0.0"
   },

@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeBase from './src/plugins/rehype-base.mjs';
 import rehypeZewn from './src/plugins/rehype-zewn.mjs';
+import rehypeBezpieczny from './src/plugins/rehype-bezpieczny.mjs';
 import rehypeBloki from './src/plugins/rehype-bloki.mjs';
 import rehypeLimity from './src/plugins/rehype-limity.mjs';
 import remarkWzoryEdytora from './src/plugins/remark-wzory-edytora.mjs';
@@ -30,7 +31,8 @@ export default defineConfig({
   markdown: {
     // wzory zapisane edytorem Pages CMS (Treść stron i wpisów, zlecenie 30) — src/plugins/remark-wzory-edytora.mjs
     remarkPlugins: [remarkMath, remarkWzoryEdytora],
-    rehypePlugins: [rehypeKatex, [rehypeBloki, { site, base }], rehypeLimity, [rehypeBase, { base }], [rehypeZewn, { site, base }]],
+    // rehypeBezpieczny na końcu: surowy HTML z treści bez skryptów, ramek i formularzy (audyt 7.12.2026, B1)
+    rehypePlugins: [rehypeKatex, [rehypeBloki, { site, base }], rehypeLimity, [rehypeBase, { base }], [rehypeZewn, { site, base }], rehypeBezpieczny],
   },
   build: {
     format: 'directory',
