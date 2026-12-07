@@ -1,11 +1,10 @@
 // Dane strony działu „Popularyzacja” (Popularyzacja.astro): liczby w banerze (lata tradycji), grupy z menu działu, tekst
-// „O popularyzacji” z „W skrócie” i karty „Dla kogo” (z nagłówków stron src/content/strony/popularyzacja/).
+// „O popularyzacji” z „W skrócie”. Karty „Dla kogo” usunięte 7.12.2026 (decyzja właściciela: dublowały kafelki w tekście „O popularyzacji”).
 // Zlecenie 29: dane w src/data/popularyzacja.md (Pages CMS, Web-Popularyzacja: „Strona działu Popularyzacja”) — treść „O popularyzacji”
 // to Markdown (body po polsku, tresc_en po angielsku; puste = polska), pozostałe pola w nagłówku pliku. Pole linki (ukryte w
 // formularzu) nie jest wyświetlane: grupy linków nad tekstem biorą się z menu działu.
-import { getCollection } from 'astro:content';
 import { wybierz } from '../i18n';
-import { widoczny, TYLKO_OPUBLIKOWANE } from '../tresci';
+import { TYLKO_OPUBLIKOWANE } from '../tresci';
 import { polaPlikuDzialu, szkicDzialu, wstPierwszemu } from '../tekstyStron';
 import type { Lang } from '../daty';
 import * as Strona from '../../data/popularyzacja.md';
@@ -57,19 +56,5 @@ export async function danePopularyzacji(lang: Lang) {
     .filter((f) => f?.wartosc?.trim())
     .map((f) => ({ w: ((en && f.wartosc_en?.trim()) || f.wartosc!).trim(), o: ((en && f.opis_en) || f.opis || '').replace(/(\d)–(\d)/g, '$1⁠–⁠$2'), a: f.adres?.trim() || undefined }));
 
-  // Karty „Dla kogo”: każda strona z katalogu popularyzacja/ (nazwa = tytuł strony, tytuł karty = hasło, opis = opis), więc
-  // nowa strona sama dostaje kartę. Kolejność: najpierw jak w menu działu, strony spoza menu (Organizatorzy) na końcu.
-  const wMenu = grupy.flatMap((g) => g.linki).map((l) => l.adres);
-  const pozycjaWMenu = (adres: string) => { const i = wMenu.indexOf(adres); return i < 0 ? wMenu.length : i; };
-  const karty = (await getCollection('strony'))
-    .filter((s) => s.id.startsWith('popularyzacja/') && widoczny(s))
-    .map((s) => ({
-      adres: `/${s.id}`,
-      nazwa: w(s.data, 'tytul'),
-      tytul: w(s.data, 'haslo') || w(s.data, 'tytul'),
-      opis: w(s.data, 'opis'),
-    }))
-    .sort((a, b) => pozycjaWMenu(a.adres) - pozycjaWMenu(b.adres) || a.adres.localeCompare(b.adres));
-
-  return { tytul, lead, haslo, liczby, grupy, html, fakty, karty, szkic: szkicDzialu(Strona.frontmatter) };
+  return { tytul, lead, haslo, liczby, grupy, html, fakty, szkic: szkicDzialu(Strona.frontmatter) };
 }
