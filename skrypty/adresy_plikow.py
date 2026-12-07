@@ -34,6 +34,13 @@ ROZSZERZENIE = re.compile(r'\.[A-Za-z0-9]{1,5}$')
 EMAIL = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
 
 
+# Typy plików, które z repozytoriów treści trafiają na stronę (audyt 7.12.2026, A1). Ta sama lista (bez kropek) jest w media
+# każdego .pages.yml jako „extensions”, więc CMS nie przyjmie innych; pilnuje tego skrypty/sprawdz_pola_cms.py, a
+# skrypty/pobierz_tresci.py pomija inne pliki przy nakładaniu.
+PLIKI_DOZWOLONE = ('.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+                   '.odt', '.ods', '.odp', '.rtf', '.txt', '.csv', '.tex', '.bib', '.zip', '.ps', '.djvu', '.mp3', '.mp4')
+
+
 def foldery_media(kat):
     """[(nazwa, folder pod public/pliki)] z .pages.yml repozytorium, w kolejności z pliku (pierwszy = domyślny)."""
     try:

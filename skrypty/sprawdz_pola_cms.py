@@ -22,6 +22,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from adresy_plikow import PLIKI_DOZWOLONE  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -106,6 +109,11 @@ def sprawdz_media(repo, kat, konfiguracja, zajete, zglos):
             continue
         if str(zrodlo.get('output') or '').rstrip('/') != '/' + wejscie[len('public/'):]:
             zglos(f'{repo}: folder Media „{nazwa}”: output ma być /{wejscie[len("public/"):]}')
+        # audyt 7.12.2026 (A1): w Media tylko dozwolone typy plików (ta sama lista co w pobierz_tresci.py)
+        oczekiwane = sorted(e[1:] for e in PLIKI_DOZWOLONE)
+        if sorted(str(e).lower().lstrip('.') for e in (zrodlo.get('extensions') or [])) != oczekiwane:
+            zglos(f'{repo}: folder Media „{nazwa}”: extensions ma być listą dozwolonych typów z skrypty/adresy_plikow.py '
+                  f'(PLIKI_DOZWOLONE): [{", ".join(e[1:] for e in PLIKI_DOZWOLONE)}]')
         for inne_repo, inny in zajete + [(repo, f) for f in foldery.values()]:
             if w_folderze(wejscie, inny) or w_folderze(inny, wejscie):
                 zglos(f'{repo}: folder Media {wejscie} pokrywa się z {inny} ({inne_repo})')

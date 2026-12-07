@@ -35,7 +35,7 @@ import shutil
 import subprocess
 import sys
 
-from adresy_plikow import Adresy, foldery_media
+from adresy_plikow import PLIKI_DOZWOLONE, Adresy, foldery_media
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, '.tresci')
@@ -107,8 +107,7 @@ TEKSTOWE = ('.md', '.mdx', '.json', '.yml', '.yaml')
 # Audyt 7.12.2026 (A1, A3): co wolno nałożyć z repozytorium treści. Ta sama lista rozszerzeń jest w media (extensions)
 # każdego .pages.yml, więc CMS nie przyjmie innych plików; tu jest zabezpieczenie na wypadek zapisu z pominięciem CMS.
 TRESC_DOZWOLONA = ('.md', '.yml', '.yaml', '.json')
-PLIKI_DOZWOLONE = ('.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
-                   '.odt', '.ods', '.odp', '.rtf', '.txt', '.csv', '.tex', '.bib', '.zip', '.ps', '.djvu', '.mp3', '.mp4')
+# PLIKI_DOZWOLONE (dokumenty i zdjęcia w public/pliki) — skrypty/adresy_plikow.py
 
 
 def powod_pominiecia(rel, sciezka):
