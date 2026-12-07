@@ -39,8 +39,17 @@ var KONFIG = {
   // Referaty starsze niż „teraz” nie są ogłaszane (np. dopisane po fakcie).
   // Ile minut przed wysyłką musi minąć od wykrycia referatu (czas na poprawki literówek po publikacji):
   ZWLOKA_MIN: 15,
-  // Ochrona przed nadużyciem formularza: maks. zgłoszeń na godzinę (wszystkie adresy razem):
-  LIMIT_ZGLOSZEN_NA_GODZINE: 120,
+  // Ochrona przed nadużyciem formularza (audyt 7.12.2026, B3):
+  //  - maks. zgłoszeń na godzinę (wszystkie adresy razem):
+  LIMIT_ZGLOSZEN_NA_GODZINE: 60,
+  //  - ten sam adres i seminarium dostaje link potwierdzający najwyżej raz na tyle godzin:
+  PONOWNE_POTWIERDZENIE_GODZ: 24,
+  //  - zapis nie wysyła maila, gdy z dziennego limitu konta zostało mniej niż tyle (zapas na powiadomienia o referatach):
+  REZERWA_WYSYLEK: 50,
+  // Okresy przechowywania (dni), funkcja porzadki() raz na dobę: niepotwierdzone zapisy, wypisani, dziennik wysyłek.
+  USUN_NIEPOTWIERDZONE_PO_DNIACH: 7,
+  USUN_WYPISANYCH_PO_DNIACH: 30,
+  USUN_WYSLANE_PO_DNIACH: 60,
 };
 
 var ARKUSZ_NAZWA = 'Powiadomienia seminaria IM UWr';
@@ -65,6 +74,10 @@ function ustaw() {
     if (t.getHandlerFunction() === 'sprawdzNoweReferaty') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('sprawdzNoweReferaty').timeBased().everyMinutes(10).create();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'porzadki') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('porzadki').timeBased().everyDays(1).atHour(3).create();
   Logger.log('Gotowe. Arkusz: ' + arkusz.getUrl());
   Logger.log('Seminaria w kanale: ' + dane.seminaria.map(function (s) { return s.id; }).join(', '));
   Logger.log('Dzienny limit wysyłki tego konta (pozostało dziś): ' + MailApp.getRemainingDailyQuota());
@@ -100,14 +113,18 @@ function zapisz_(p) {
   // to samo zgłoszenie w ciągu 10 minut — nie wysyłamy kolejnej wiadomości
   var cKey = 'z:' + sem.id + ':' + Utilities.base64EncodeWebSafe(k).slice(0, 200);
   if (cache.get(cKey)) return { ok: true };
-  var licznik = Number(cache.get('z:godzina') || 0);
-  if (licznik >= KONFIG.LIMIT_ZGLOSZEN_NA_GODZINE) return { ok: false, blad: 'limit' };
-  cache.put('z:godzina', String(licznik + 1), 3600);
   cache.put(cKey, '1', 600);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    // licznik godzinowy pod blokadą (równoległe zgłoszenia nie przekroczą limitu); okno liczone od pierwszego zgłoszenia
+    var licznik = Number(cache.get('z:godzina') || 0);
+    if (licznik >= KONFIG.LIMIT_ZGLOSZEN_NA_GODZINE) return { ok: false, blad: 'limit' };
+    if (licznik === 0) cache.put('z:godzina-start', String(Date.now()), 3600);
+    var pozostalo = Math.max(60, 3600 - Math.floor((Date.now() - Number(cache.get('z:godzina-start') || Date.now())) / 1000));
+    cache.put('z:godzina', String(licznik + 1), pozostalo);
+    if (MailApp.getRemainingDailyQuota() < KONFIG.REZERWA_WYSYLEK) return { ok: false, blad: 'limit' };
     var sh = arkuszDanych_().getSheetByName('Subskrypcje');
     var w = sh.getDataRange().getValues();
     var teraz = new Date();
@@ -116,6 +133,9 @@ function zapisz_(p) {
       if (w[i][1] === k && w[i][2] === sem.id) { wiersz = i; break; }
     }
     if (wiersz >= 0 && w[wiersz][3] === 'aktywny') return { ok: true }; // już na liście — nic nie wysyłamy
+    // ten sam adres czeka na potwierdzenie: link wysłany niedawno — nie wysyłamy kolejnego (ochrona cudzych skrzynek)
+    if (wiersz >= 0 && w[wiersz][3] === 'oczekuje' && w[wiersz][5]
+        && Date.now() - new Date(w[wiersz][5]).getTime() < KONFIG.PONOWNE_POTWIERDZENIE_GODZ * 3600000) return { ok: true };
     var nowyStatus = KONFIG.POTWIERDZENIE ? 'oczekuje' : 'aktywny';
     var token = wiersz >= 0 && w[wiersz][3] === 'oczekuje' ? String(w[wiersz][4]) : Utilities.getUuid();
     var jezyk = p.jezyk === 'pl' ? 'pl' : 'en';
@@ -229,6 +249,33 @@ function wyslijTest() {
   var tresc = wiadomoscOReferacie(r, sem, '00000000-0000-0000-0000-000000000000', kanal.strona, KONFIG);
   MailApp.sendEmail({ to: adres, subject: '[TEST] ' + tresc.temat, body: tresc.tekst, htmlBody: tresc.html, name: KONFIG.NADAWCA });
   Logger.log('Wysłano podgląd na ' + adres);
+}
+
+/**
+ * Porządki (wyzwalacz raz na dobę, ustawia go ustaw()): usuwa niepotwierdzone zapisy, wypisanych i stare wpisy dziennika
+ * wysyłek po okresach z KONFIG (polityka prywatności: okres przechowywania). Aktywnych subskrybentów nie rusza.
+ */
+function porzadki() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    var arkusz = arkuszDanych_();
+    var dzien = 24 * 3600000, teraz = Date.now();
+    var stary = function (data, dni) { return data && teraz - new Date(data).getTime() > dni * dzien; };
+    usunWiersze_(arkusz.getSheetByName('Subskrypcje'), function (x) {
+      return (x[3] === 'oczekuje' && stary(x[5], KONFIG.USUN_NIEPOTWIERDZONE_PO_DNIACH))
+        || (x[3] === 'wypisany' && stary(x[7] || x[5], KONFIG.USUN_WYPISANYCH_PO_DNIACH));
+    });
+    usunWiersze_(arkusz.getSheetByName('Wyslane'), function (x) { return stary(x[3], KONFIG.USUN_WYSLANE_PO_DNIACH); });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Usuwa wiersze (bez nagłówka), dla których warunek(wiersz) jest prawdziwy; od dołu, żeby nie przesuwać numerów. */
+function usunWiersze_(sh, warunek) {
+  var w = sh.getDataRange().getValues();
+  for (var i = w.length - 1; i >= 1; i--) if (warunek(w[i])) sh.deleteRow(i + 1);
 }
 
 /** Liczba aktywnych subskrybentów na seminarium (do dziennika). */

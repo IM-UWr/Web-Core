@@ -1,0 +1,20 @@
+# Aktualizacje zależności (audyt 7.12.2026, B4): raz w miesiącu jedna zbiorcza propozycja (PR) dla npm i jedna dla akcji GitHuba.
+# Alerty bezpieczeństwa Dependabota włącza się osobno: Settings → Code security → Dependabot alerts / security updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      npm:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      akcje:
+        patterns: ['*']

@@ -74,7 +74,9 @@ Wskazówki:
 - **Referaty** — dodawaj w folderze właściwego seminarium. Streszczenia piszemy w Markdown, wzory w `$...$`.
 - **Wersja angielska** — pola „EN: …”. Jeśli są puste, angielska wersja strony pokaże tekst polski z odpowiednią informacją.
 - **Linki wewnętrzne** zaczynaj od `/`, np. `/studia/matematyka` albo `/pliki/aktualnosci/plakat.pdf`.
-- **Pliki (PDF, zdjęcia)** wgrywaj w „Media” swojego repozytorium. Każde repozytorium ma jedno Media we własnym folderze
+- **Pliki (PDF, zdjęcia)** wgrywaj w „Media” swojego repozytorium. Dozwolone typy: PDF, JPG, PNG, WEBP, GIF, dokumenty Office
+  i OpenDocument, TXT, CSV, TEX, BIB, ZIP, PS, DJVU, MP3, MP4 (CMS nie przyjmie innych; HTML, SVG i skrypty nie trafią na stronę
+  — `skrypty/pobierz_tresci.py` pomija je z ostrzeżeniem „Plik pominięty”). Każde repozytorium ma jedno Media we własnym folderze
   (np. seminarium: `/pliki/seminaria/topologia/`), bo na stronie pliki ze wszystkich repozytoriów są we wspólnym `/pliki`,
   a ten sam plik w dwóch repozytoriach zatrzymuje budowę. Foldery w Media zakładasz sam. Po wgraniu sprawdź nazwę
   w Media: gdy taka już jest, CMS dopisuje `-1`.
@@ -159,6 +161,9 @@ Wszystko jest w Pages CMS, bez zaglądania do kodu. Każda informacja jest wpisa
 Na stronie każdego seminarium jest formularz „Powiadomienia e-mail”. Zapisani dostają elegancką wiadomość po angielsku o każdym nowym referacie, z linkiem do wypisania się. Obsługuje to skrypt Google Apps Script z katalogu `skrypty/powiadomienia/` (lista adresów w arkuszu Google, wysyłka z konta Google, które uruchomi skrypt).
 
 - Zapis z podwójnym potwierdzeniem: adres trafia na listę dopiero po kliknięciu linku w e-mailu (nikt nie zapisze cudzego adresu).
+- Ochrona przed nadużyciem: link potwierdzający na ten sam adres najwyżej raz na dobę, najwyżej 60 zapisów na godzinę, zapas
+  dziennego limitu wysyłki na powiadomienia o referatach. Funkcja `porzadki` (raz na dobę) usuwa niepotwierdzone zapisy po 7 dniach,
+  wypisanych po 30 dniach i dziennik wysyłek po 60 dniach. Po aktualizacji kodu uruchom raz `ustaw`, żeby dodać jej wyzwalacz.
 - Duplikaty: wielkość liter jest ignorowana zawsze; kropki i dopiski `+coś` — tylko w adresach Gmaila (`gmail.com`, `googlemail.com`), bo tylko Gmail je ignoruje. Ten sam adres w kilku wersjach dostanie wiadomość raz.
 - Wysyłka: skrypt co 10 minut czyta `/seminaria/powiadomienia.json` (generowany przez stronę). Nowy, przyszły i opublikowany referat → wiadomość do zapisanych (po 15 minutach od pojawienia się, żeby zdążyć poprawić literówki). Referaty dodane po fakcie nie są ogłaszane.
 - Linki z wiadomości prowadzą na stronę `/en/powiadomienia/` (potwierdzenie zapisu, wypisanie przyciskiem). Dwujęzyczna `/powiadomienia/` zostaje dla linków z wiadomości wysłanych wcześniej.
