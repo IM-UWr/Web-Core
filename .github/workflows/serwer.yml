@@ -57,7 +57,7 @@ jobs:
       cancel-in-progress: true
     steps:
       # bez tokenu w .git/config: budowa uruchamia treści z repozytoriów Web-* (audyt 7.12.2026)
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -71,7 +71,7 @@ jobs:
         run: python3 skrypty/wersja_strony.py dist "$RUNNER_TEMP/tresci" "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
 
       # .htaccess (z budowy) jest plikiem ukrytym — bez include-hidden-files upload-artifact by go pominął.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: strona-serwer
           path: dist
@@ -93,7 +93,7 @@ jobs:
       group: serwer-publikacja
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: strona-serwer
           path: strona
@@ -172,7 +172,7 @@ jobs:
       group: serwer-budowa-lustro
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -185,7 +185,7 @@ jobs:
       - name: wersja.txt i pliki.sha256
         run: python3 skrypty/wersja_strony.py dist "$RUNNER_TEMP/tresci" "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -206,4 +206,4 @@ jobs:
     steps:
       - name: Publikacja
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
