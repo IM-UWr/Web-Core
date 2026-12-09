@@ -2,7 +2,8 @@
 // i ukryty dopisek dla czytników ekranu „(inna strona)” / „(external site)”. Zewnętrzny = adres http(s) do innej strony
 // niż nasza (site + base z astro.config.mjs; po przejściu na domenę UWr nic nie trzeba zmieniać) — ta sama zasada
 // co isExternal() w src/lib/url.ts. Bez zmian: mailto:, tel:, kotwice, linki wewnętrzne i nasze pliki.
-// Od 9.12.2026 link poza stronę otwiera się w nowej karcie: target="_blank" rel="noopener" (wcześniej ta sama karta).
+// Od 9.12.2026 (zlecenie 14, uwagi testerów) link poza stronę otwiera się w nowej karcie: target="_blank" rel="noopener"
+// (wcześniej ta sama karta).
 // Opcje: site (np. 'https://im-uwr.github.io'), base (np. '/Web-Core'), lang ('pl' | 'en').
 export function zewnetrzny(href, site, base = '/') {
   if (typeof href !== 'string' || !/^https?:\/\//i.test(href)) return false;

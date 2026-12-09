@@ -1,4 +1,4 @@
-// Testy linków poza stronę (nowa karta od 9.12.2026):  node --test src/plugins/rehype-zewn.test.mjs
+// Testy linków poza stronę (nowa karta od 9.12.2026, zlecenie 14 — uwagi testerów):  node --test src/plugins/rehype-zewn.test.mjs
 // Markdown (rehypeZewn) i gotowy HTML strony (nowaKarta w middleware): link poza stronę otwiera się w nowej karcie,
 // linki wewnętrzne, mailto:, tel: i kotwice — bez zmian.
 import { test } from 'node:test';

@@ -7,7 +7,7 @@
 // Zlecenie 42: znacznik „nie przypisano osoby” (BrakOsoby.astro) ma ten sam styl — strona z nim dostaje styl i bez szkiców.
 // Audyt 7.12.2026 (B1): każda strona przechodzi przez bezpieczneAtrybuty() — atrybut href/src z adresem javascript:, data: (poza
 // obrazkami) itp. znika. Strona bez takich adresów zostaje bajt w bajt (src/plugins/rehype-bezpieczny.mjs).
-// 9.12.2026: każdy link poza stronę (isExternal) otwiera się w nowej karcie — nowaKarta() dopisuje target="_blank" rel="noopener"
+// 9.12.2026 (zlecenie 14, uwagi testerów): każdy link poza stronę (isExternal) otwiera się w nowej karcie — nowaKarta() dopisuje target="_blank" rel="noopener"
 // tam, gdzie nie zrobił tego już Link.astro ani wtyczka Markdown (src/plugins/rehype-zewn.mjs). Link z własnym target zostaje.
 // Poza tym, bez szkiców w danych middleware nie zmienia niczego. Styl etykiety idzie do <head> tylko tych
 // stron, które ją mają, więc nie trafia do wspólnego CSS (ani na stronę publiczną).

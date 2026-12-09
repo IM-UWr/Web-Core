@@ -2,8 +2,8 @@
 // Link z jedną zasadą dla linków poza stronę (zlecenie 14, zalecenie 23): gdy adres prowadzi do innej strony
 // (isExternal: inna domena niż `site` albo ścieżka spoza bazy), link dostaje klasę `zew` — strzałkę ↗ dopisuje CSS
 // (global.css, sklejoną twardą spacją z ostatnim słowem) — i ukryty dopisek dla czytników ekranu „(inna strona)” /
-// „(external site)”. Otwiera się w nowej karcie (target="_blank" rel="noopener", od 9.12.2026; własne target/rel
-// z propsów mają pierwszeństwo). Linki wewnętrzne, mailto:, tel: i kotwice — zwykły <a>.
+// „(external site)”. Otwiera się w nowej karcie (target="_blank" rel="noopener", od 9.12.2026, zlecenie 14 — uwagi
+// testerów; własne target/rel z propsów mają pierwszeństwo). Linki wewnętrzne, mailto:, tel: i kotwice — zwykły <a>.
 // Linki poza stronę spoza Link.astro i Markdownu dostają nową kartę w middleware (nowaKarta(), rehype-zewn.mjs).
 // Treści z CMS (Markdown) dostają to samo z wtyczki src/plugins/rehype-zewn.mjs.
 // Użycie: <Link href={href(adres)} class="…">etykieta</Link>; język dopisku z adresu strony (albo lang).
