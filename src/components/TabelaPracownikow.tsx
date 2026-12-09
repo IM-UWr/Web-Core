@@ -109,7 +109,7 @@ export default function TabelaPracownikow({ osoby, grupy, zaklady, napisy, lang 
       <li key={o.id} className={o.strona ? 'zp-w zp-klik' : 'zp-w'}>
         <div className="zp-n">
           {o.strona ? (isExternal(o.strona)
-            ? <a className="zp-imie zew" data-limit-linii="2" href={o.strona}>{nazwa}<span className="sr-only">{napisy.zewn}</span></a>
+            ? <a className="zp-imie zew" data-limit-linii="2" href={o.strona} target="_blank" rel="noopener">{nazwa}<span className="sr-only">{napisy.zewn}</span></a>
             : <a className="zp-imie" data-limit-linii="2" href={o.strona}>{nazwa}</a>) : <span className="zp-imie" data-limit-linii="2">{nazwa}</span>}
           {(o.funkcja || linkZakladu) && (
             <small>

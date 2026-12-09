@@ -293,7 +293,7 @@ Przy „Blokach” pierwszy akapit bezpośrednio po pierwszym `##` może otrzyma
 
 Kod dopisuje bazową ścieżkę publikacji. W treściach renderowanych po angielsku linki do stron mogą otrzymać `/en`. Nie dotyczy to m.in. plików, grafik, adresów z rozszerzeniami, adresów już z `/en`, samych kotwic, `mailto:` i `tel:`.
 
-Zewnętrzne HTTP/HTTPS otrzymują oznaczenie i dopisek dla czytników ekranu; reguła zachowuje otwieranie w tej samej karcie.
+Zewnętrzne HTTP/HTTPS otrzymują oznaczenie i dopisek dla czytników ekranu i otwierają się w nowej karcie (`target="_blank"`, `rel="noopener"`).
 
 ## 22. Wzory matematyczne
 

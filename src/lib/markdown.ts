@@ -41,7 +41,7 @@ export async function renderMarkdownZNaglowkami(src: string | undefined, lang: L
     processor = await createMarkdownProcessor({
       // wzory zapisane edytorem (Treść EN, Koniec strony — rich-text od zlecenia 30) — src/plugins/remark-wzory-edytora.mjs
       remarkPlugins: [remarkMath, remarkWzoryEdytora, ...(jawne ? [remarkDirective, remarkJawneBloki] : [])],
-      // linki poza stronę: klasa zew (↗ z CSS) i ukryty dopisek „(inna strona)” / „(external site)” — zlecenie 14, zalecenie 23
+      // linki poza stronę: klasa zew (↗ z CSS), ukryty dopisek „(inna strona)” / „(external site)” i nowa karta — zlecenie 14, zalecenie 23
       rehypePlugins: [rehypeKatex, [rehypeBloki, { lang, ...(format.limityLinii ? { site, base } : {}) }], ...(format.limityLinii ? [rehypeLimity] : []), [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }], rehypeBezpieczny],
     } as any);
     procesory.set(key, processor);
