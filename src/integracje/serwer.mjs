@@ -56,7 +56,7 @@ export function htaccess(base) {
 # HTML, wersja.txt, pliki.sha256, mapy, kanały i wyszukiwarka (Pagefind): przeglądarka zawsze pyta serwer o nowszą wersję.
 # Pliki w _astro/ mają skrót treści w nazwie, więc mogą być pamiętane rok (_astro/.htaccess).
 <IfModule mod_headers.c>
-  <FilesMatch "\\.(html|txt|sha256|sig|xml|json|ics|webmanifest)$|^pagefind|\\.pf_(fragment|index|meta)$">
+  <FilesMatch "\\.(html|txt|sha256|xml|json|ics|webmanifest)$|^pagefind|\\.pf_(fragment|index|meta)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

@@ -398,8 +398,9 @@ srodowisko podpis
 ssh-keygen -q -t ed25519 -N '' -C publikacja -f "$E/klucz"
 ssh-keygen -q -t ed25519 -N '' -C obcy -f "$E/obcy"
 echo "KLUCZ_PODPISU=\"$(cat "$E/klucz.pub")\"" >> "$E/conf"
-podpisz() { # podpisz <klucz>: podpis.sig nad wersja.txt i pliki.sha256, jak w serwer.yml
-  cat "$BUDOWA/wersja.txt" "$BUDOWA/pliki.sha256" | ssh-keygen -q -Y sign -f "$1" -n im-uwr-strona > "$BUDOWA/podpis.sig"
+podpisz() { # podpisz <klucz>: linia „podpis:” w wersja.txt nad wersja.txt i pliki.sha256, jak w serwer.yml
+  cat "$BUDOWA/wersja.txt" "$BUDOWA/pliki.sha256" | ssh-keygen -q -Y sign -f "$1" -n im-uwr-strona > "$E/podpis.sig"
+  printf 'podpis: %s\n' "$(base64 -w0 "$E/podpis.sig")" >> "$BUDOWA/wersja.txt"
 }
 wersja 1 a1.js
 uruchom
@@ -420,6 +421,18 @@ uruchom
 sprawdz 'wersja.txt zmieniony po podpisie: odmowa, strona bez zmian' test "$WYNIK" != 0 -a "$(na_stronie)" = 1
 uruchom --sprawdz
 sprawdz '--sprawdz pokazuje, że podpis jest wymagany' test "$(grep -c '^Podpis paczki: wymagany' "$E/stdout")" = 1
+przygotuj 4 a4.js; podpisz "$E/klucz"; sed -i 's/^\(podpis: .\{20\}\)./\1A/' "$BUDOWA/wersja.txt"; spakuj
+uruchom
+sprawdz 'uszkodzona linia podpisu: odmowa, strona bez zmian' test "$WYNIK" != 0 -a "$(na_stronie)" = 1
+
+scenariusz '13. Podpisana paczka bez KLUCZ_PODPISU: wdrażana jak dotąd (linia podpisu nie przeszkadza)'
+srodowisko podpis-bez-klucza
+ssh-keygen -q -t ed25519 -N '' -C publikacja -f "$E/klucz"
+przygotuj 1 a1.js; podpisz "$E/klucz"; spakuj
+uruchom
+sprawdz 'wdrożona, liczba plików zgodna' test "$WYNIK" = 0 -a "$(na_stronie)" = 1
+uruchom --pelna
+sprawdz '--pelna bez uwag' test "$WYNIK" = 0
 
 printf '\nWynik: spełnione %d, niespełnione %d.\n' "$UDANE" "$BLEDY"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then

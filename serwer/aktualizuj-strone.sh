@@ -92,12 +92,15 @@ sprawdz_narzedzia() {
   for n in bash curl tar gzip sha256sum flock rsync mktemp realpath find sort awk sed; do
     command -v "$n" >/dev/null 2>&1 || brak+=("$n")
   done
-  if [ -n "$KLUCZ_PODPISU" ] && ! command -v ssh-keygen >/dev/null 2>&1; then brak+=(ssh-keygen); fi
+  if [ -n "$KLUCZ_PODPISU" ]; then
+    command -v ssh-keygen >/dev/null 2>&1 || brak+=(ssh-keygen)
+    command -v base64 >/dev/null 2>&1 || brak+=(base64)
+  fi
   if [ "${#brak[@]}" -gt 0 ]; then
     for n in "${brak[@]}"; do
       case "$n" in
         flock) echo "aktualizuj-strone: brak flock — zainstaluj pakiet util-linux" >&2 ;;
-        sha256sum|mktemp|realpath|sort) echo "aktualizuj-strone: brak $n — zainstaluj pakiet coreutils" >&2 ;;
+        sha256sum|mktemp|realpath|sort|base64) echo "aktualizuj-strone: brak $n — zainstaluj pakiet coreutils" >&2 ;;
         find) echo "aktualizuj-strone: brak find — zainstaluj pakiet findutils" >&2 ;;
         awk) echo "aktualizuj-strone: brak awk — zainstaluj pakiet gawk albo mawk" >&2 ;;
         ssh-keygen) echo "aktualizuj-strone: brak ssh-keygen (potrzebny do sprawdzania podpisu, KLUCZ_PODPISU) — zainstaluj pakiet openssh-client" >&2 ;;
@@ -179,24 +182,30 @@ wersja_z_systemu() { # czy katalog ma wersja.txt wygenerowany przez budowę stro
   [ -f "$1/wersja.txt" ] && grep -q '^web-core: [0-9a-f]\{40\}' "$1/wersja.txt" && grep -q '^pliki: [0-9]' "$1/wersja.txt"
 }
 
-lista_plikow() { # lista plików strony (ścieżki ./…, bez wersja.txt, pliki.sha256 i podpis.sig), posortowana
-  (cd "$1" && find . -type f ! -path ./wersja.txt ! -path ./pliki.sha256 ! -path ./podpis.sig | sort)
+lista_plikow() { # lista plików strony (ścieżki ./…, bez wersja.txt i pliki.sha256), posortowana
+  (cd "$1" && find . -type f ! -path ./wersja.txt ! -path ./pliki.sha256 | sort)
 }
 
-sprawdz_podpis() { # sprawdz_podpis <katalog>: podpis.sig obejmuje wersja.txt i pliki.sha256 (gdy KLUCZ_PODPISU ustawiony)
-  local k=$1 zaufani
+sprawdz_podpis() { # sprawdz_podpis <katalog>: linia „podpis:” w wersja.txt (gdy KLUCZ_PODPISU ustawiony)
+  # Podpis (ssh-keygen -Y sign, base64 w jednej linii) obejmuje wersja.txt bez tej linii i pliki.sha256. Jest w wersja.txt,
+  # a nie w osobnym pliku, żeby starsza wersja skryptu (bez sprawdzania podpisu) dalej przyjmowała podpisane paczki.
+  local k=$1 zaufani podpis
   [ -n "$KLUCZ_PODPISU" ] || return 0
-  if [ ! -f "$k/podpis.sig" ]; then
-    blad "paczka bez podpisu (podpis.sig), a KLUCZ_PODPISU jest ustawiony — strona bez zmian"; return 1
+  podpis=$(wartosc "$k/wersja.txt" podpis)
+  if [ -z "$podpis" ]; then
+    blad "paczka bez podpisu (brak linii podpis: w wersja.txt), a KLUCZ_PODPISU jest ustawiony — strona bez zmian"; return 1
+  fi
+  if ! printf '%s' "$podpis" | base64 -d > "$KATALOG_ROBOCZY/podpis.sig" 2>/dev/null; then
+    blad "podpis paczki nieczytelny (base64) — strona bez zmian"; return 1
   fi
   zaufani="$KATALOG_ROBOCZY/zaufani-podpisujacy"
   printf 'publikacja namespaces="im-uwr-strona" %s\n' "$KLUCZ_PODPISU" > "$zaufani"
-  if ! cat "$k/wersja.txt" "$k/pliki.sha256" \
-       | ssh-keygen -Y verify -f "$zaufani" -I publikacja -n im-uwr-strona -s "$k/podpis.sig" > "$KATALOG_ROBOCZY/podpis.err" 2>&1; then
+  if ! { sed '/^podpis: /d' "$k/wersja.txt"; cat "$k/pliki.sha256"; } \
+       | ssh-keygen -Y verify -f "$zaufani" -I publikacja -n im-uwr-strona -s "$KATALOG_ROBOCZY/podpis.sig" > "$KATALOG_ROBOCZY/podpis.err" 2>&1; then
     blad "podpis paczki nieprawidłowy ($(head -c 200 "$KATALOG_ROBOCZY/podpis.err" | tr '\n' ' ')) — strona bez zmian. Paczka nie pochodzi z publikacji Web-Core albo klucz się zmienił (OpenSSH ≥ 8.1 wymagany)"
     return 1
   fi
-  rm -f "$KATALOG_ROBOCZY/podpis.err"
+  rm -f "$KATALOG_ROBOCZY/podpis.err" "$KATALOG_ROBOCZY/podpis.sig"
 }
 
 sprawdz_zawartosc() { # sprawdz_zawartosc <katalog>: tylko zwykłe pliki i katalogi, bez plików wykonywanych przez serwer

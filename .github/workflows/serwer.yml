@@ -5,10 +5,10 @@ name: Strona na serwer
 #  1. „serwer”: baza /, adres ze zmiennej repozytorium ADRES_STRONY (dziś https://dev.math.uni.wroc.pl). Gotowa strona
 #     trafia na gałąź „serwer” tego repozytorium (jeden commit bez historii, force-push, wszystkie pliki z PDF-ami),
 #     a serwer UWr sam ją pobiera co 10 minut (serwer/aktualizuj-strone.sh). Do serwera nic nie wypychamy.
-#     Obok strony: wersja.txt i pliki.sha256 (skrypty/wersja_strony.py) oraz podpis.sig (audyt 7.12.2026, A2): podpis
-#     wersja.txt + pliki.sha256 kluczem z sekretu PODPIS_STRONY środowiska „serwer” (tylko to zadanie, gałąź main). Serwer
-#     sprawdza go, gdy admini wpiszą klucz publiczny (KLUCZ_PODPISU, serwer/INSTRUKCJA-dla-administratorow.md). Bez sekretu
-#     paczka wychodzi bez podpisu, jak dotąd. Gdy strona się nie zmieniła (skrot-tresci
+#     Obok strony: wersja.txt i pliki.sha256 (skrypty/wersja_strony.py). Podpis (audyt 7.12.2026, A2): linia „podpis:”
+#     dopisana na końcu wersja.txt — podpis wersja.txt (bez tej linii) + pliki.sha256 kluczem z sekretu PODPIS_STRONY
+#     środowiska „serwer” (tylko to zadanie). Serwer sprawdza go, gdy admini wpiszą klucz publiczny (KLUCZ_PODPISU,
+#     serwer/INSTRUKCJA-dla-administratorow.md); starsza wersja skryptu tę linię pomija. Bez sekretu paczka jak dotąd. Gdy strona się nie zmieniła (skrot-tresci
 #     w wersja.txt, bez znaczników czasu budowy i indeksu wyszukiwarki), gałąź zostaje bez nowego commita i serwer niczego nie pobiera.
 #  2. „lustro”: ta sama strona pod https://im-uwr.github.io/Web-Core (GitHub Pages tego repozytorium, źródło „GitHub
 #     Actions”), kopia zapasowa i podgląd wersji publicznej. Zawsze noindex, canonical na ADRES_STRONY, bez sitemap.xml
@@ -107,9 +107,8 @@ jobs:
           nowy=$(sed -n 's/^skrot-tresci: //p' strona/wersja.txt)
           stara=$(gh api "repos/${GITHUB_REPOSITORY}/contents/wersja.txt?ref=serwer" -H 'Accept: application/vnd.github.raw' 2>/dev/null || true)
           stary=$(printf '%s\n' "$stara" | sed -n 's/^skrot-tresci: //p')
-          if [ -n "$nowy" ] && [ "$nowy" = "$stary" ] && [ "$PODPIS" = true ] \
-             && ! gh api "repos/${GITHUB_REPOSITORY}/contents/podpis.sig?ref=serwer" --silent 2>/dev/null; then
-            echo "::notice title=Podpis paczki::Strona bez zmian, ale na gałęzi serwer nie ma podpis.sig — publikuję tę samą wersję z podpisem."
+          if [ -n "$nowy" ] && [ "$nowy" = "$stary" ] && [ "$PODPIS" = true ] && ! printf '%s\n' "$stara" | grep -q '^podpis: '; then
+            echo "::notice title=Podpis paczki::Strona bez zmian, ale wersja na gałęzi serwer jest bez podpisu — publikuję tę samą wersję z podpisem."
             stary=""
           fi
           if [ -n "$nowy" ] && [ "$nowy" = "$stary" ]; then
@@ -140,9 +139,12 @@ jobs:
           fi
           umask 077
           printf '%s\n' "$KLUCZ" > "$RUNNER_TEMP/podpis-klucz"
-          cat strona/wersja.txt strona/pliki.sha256 | ssh-keygen -q -Y sign -f "$RUNNER_TEMP/podpis-klucz" -n im-uwr-strona > strona/podpis.sig
+          cat strona/wersja.txt strona/pliki.sha256 | ssh-keygen -q -Y sign -f "$RUNNER_TEMP/podpis-klucz" -n im-uwr-strona > "$RUNNER_TEMP/podpis.sig"
           rm -f "$RUNNER_TEMP/podpis-klucz"
-          echo "::notice title=Podpis paczki::podpis.sig dodany (wersja.txt + pliki.sha256)."
+          # podpis jako ostatnia linia wersja.txt (nie osobny plik): starsza wersja skryptu serwera liczyłaby osobny plik jako
+          # dodatkowy plik strony i odrzucała paczkę
+          printf 'podpis: %s\n' "$(base64 -w0 "$RUNNER_TEMP/podpis.sig")" >> strona/wersja.txt
+          echo "::notice title=Podpis paczki::Linia „podpis:” dopisana do wersja.txt (podpis wersja.txt + pliki.sha256)."
 
       - name: Publikacja na gałąź serwer
         if: steps.zmiana.outputs.zmiana == 'tak'

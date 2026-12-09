@@ -147,8 +147,12 @@ KLUCZ_PODPISU="ssh-ed25519 AAAAC3Nza… publikacja"   # treść pliku podpis-str
 ```
 
 Wtedy paczka bez podpisu albo z innym podpisem nie zostanie wdrożona („podpis paczki nieprawidłowy” w logu i mailu z crona).
-Wymaga `ssh-keygen` z OpenSSH ≥ 8.1 (`ssh -V`); `--sprawdz` pokazuje, czy podpis jest wymagany. Kolejność: najpierw właściciel
-strony ustawia sekret i na gałęzi `serwer` pojawia się `podpis.sig`, dopiero potem admini wpisują `KLUCZ_PODPISU`.
+Wymaga `ssh-keygen` z OpenSSH ≥ 8.1 (`ssh -V`) i `base64`; `--sprawdz` pokazuje, czy podpis jest wymagany.
+
+Podpis to ostatnia linia `podpis: …` w `wersja.txt` (nie osobny plik). Skrypt bez `KLUCZ_PODPISU`, także każda starsza wersja
+skryptu, tę linię pomija, więc sekret można ustawić w dowolnej chwili, a strona aktualizuje się dalej. Kolejność: właściciel
+strony ustawia sekret, w `wersja.txt` na gałęzi `serwer` (i na stronie) pojawia się linia `podpis:`, dopiero potem admini
+instalują aktualny `aktualizuj-strone.sh` (jeśli mają starszy) i wpisują `KLUCZ_PODPISU`.
 
 **nginx** (zamiast `.htaccess`, w bloku `server` strony):
 
