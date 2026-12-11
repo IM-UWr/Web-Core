@@ -89,22 +89,25 @@ const { nazwa, przed, po, sekcje, specjalnosci, nazwyZakladow, opis, lead, haslo
   /* zlecenie 79: kafelek z linkiem w tytule klikalny w całości, jak wiersze tabeli kont (zlecenie 78). Wzór dawnego .spec-link / .os-link
      (global.css do 446b8645): link tytułu rozciągnięty na kafelek, pozostałe linki (Zakład: …) leżą nad nim i działają osobno, po najechaniu
      tło w odcieniu działu (var(--d-t), w Studiach #e3f4fd; tryb ciemny z tokenów), tytuł w kolorze działu, strzałka lekko w prawo; fokus
-     z klawiatury — obrys całego kafelka. ::after linku to strzałka, więc pole kliknięcia daje ::before. Tło (li::before pod treścią) i pole
-     kliknięcia wychodzą 12 px poza tekst z obu stron, pod kreską nad kafelkiem — układ kafelków bez zmian. Kursor na innym linku: tło i kolor
-     tytułu gasną, podświetla się tylko ten link. Kafelek bez linku w tytule (np. wygaszany) — bez tych reguł, jak dotąd. */
+     z klawiatury — obrys całego kafelka. ::after linku to strzałka, więc pole kliknięcia daje ::before. Tło (li::before pod treścią) i obrys
+     wychodzą 12 px poza tekst z obu stron, pod kreską nad kafelkiem — układ kafelków bez zmian. To 12 px rysują cień (box-shadow) i ramka
+     border-image-outset, nie pudełko: nie wolno im zwiększyć scrollWidth kolumny treści, bo skrypt zasady treści (Podstrona.astro) uznałby to
+     za tekst, który się nie mieści, i przełączył stronę w wąski widok jak na telefonie. Kursor na innym linku: tło i kolor tytułu gasną,
+     podświetla się tylko ten link. Kafelek bez linku w tytule (np. wygaszany) — bez tych reguł, jak dotąd. */
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a)) { position: relative; isolation: isolate; cursor: pointer; }
-  :global(.tresc[data-kierunek] .kier-spec li:has(> b a)::before) { content: ''; position: absolute; z-index: -1; inset: 1px -12px 0;
-    transition: background-color var(--t-krotki) var(--rytm); }
-  :global(.tresc[data-kierunek] .kier-spec li > b a::before) { content: ''; position: absolute; inset: 1px -12px 0; }
+  :global(.tresc[data-kierunek] .kier-spec li:has(> b a)::before) { content: ''; position: absolute; z-index: -1; inset: 1px 0 0;
+    transition: background-color var(--t-krotki) var(--rytm), box-shadow var(--t-krotki) var(--rytm); }
+  :global(.tresc[data-kierunek] .kier-spec li > b a::before) { content: ''; position: absolute; inset: 1px 0 0; }
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a) a:not(b > a)) { position: relative; z-index: 1; }
-  :global(.tresc[data-kierunek] .kier-spec li:has(> b a):hover::before) { background: var(--d-t); }
+  :global(.tresc[data-kierunek] .kier-spec li:has(> b a):hover::before) { background: var(--d-t); box-shadow: -12px 0 0 var(--d-t), 12px 0 0 var(--d-t); }
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a):hover > b a) { color: var(--d-a); }
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a):hover > b a::after) { transform: translateX(3px); }
-  :global(.tresc[data-kierunek] .kier-spec li:has(> b a):has(a:not(b > a):hover)::before) { background: none; }
+  :global(.tresc[data-kierunek] .kier-spec li:has(> b a):has(a:not(b > a):hover)::before) { background: none; box-shadow: none; }
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a):has(a:not(b > a):hover) > b a) { color: inherit; }
   :global(.tresc[data-kierunek] .kier-spec li:has(> b a):has(a:not(b > a):hover) > b a::after) { transform: none; }
   :global(.tresc[data-kierunek] .kier-spec li > b a:focus-visible) { outline: none; }
-  :global(.tresc[data-kierunek] .kier-spec li:has(> b a:focus-visible)::before) { outline: 2px solid var(--d-a); outline-offset: -2px; }
+  :global(.tresc[data-kierunek] .kier-spec li:has(> b a:focus-visible)::before) { border: 2px solid var(--d-a);
+    border-image: linear-gradient(var(--d-a), var(--d-a)) 1; border-image-outset: 0 12px; }
   @media (prefers-reduced-motion: reduce) {
     :global(.tresc[data-kierunek] .kier-spec li::before), :global(.tresc[data-kierunek] .kier-spec li > b a::after) { transition: none; transform: none !important; }
   }

@@ -247,4 +247,6 @@ test('kafelki specjalności: tytuł z linkiem (b > a) i link zakładu osobno; ka
  assert.match(html,/<b>W ekonomii<\/b>/);assert.doesNotMatch(html,/<b><a[^>]*>W ekonomii/);
  const astro=await (await import('node:fs/promises')).readFile(new URL('../views/Kierunek.astro',import.meta.url),'utf8');
  for(const s of ['li:has(> b a)::before','li > b a::before','li:has(> b a) a:not(b > a)','li:has(> b a):has(a:not(b > a):hover)','li:has(> b a:focus-visible)::before']) assert.ok(astro.includes(s),s);
+ // pole kliknięcia i tło nie wystają pudełkiem poza kolumnę (scrollWidth treści → skrypt zasady treści włączyłby wąski widok); 12 px rysuje cień
+ assert.doesNotMatch(astro,/kier-spec[^{}]*\)\s*\{[^}]*inset:\s*[^;}]*-\d/);assert.match(astro,/box-shadow: -12px 0 0 var\(--d-t\), 12px 0 0 var\(--d-t\)/);
 });
