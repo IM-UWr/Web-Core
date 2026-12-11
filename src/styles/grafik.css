@@ -68,8 +68,9 @@ body .tresc .prose .tu-linia { position: absolute; z-index: 2; left: 0; right: 0
 body .tresc .prose .tu-linia::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--d-a); }
 body .tresc .prose .tu-linia-czas { position: absolute; z-index: 2; grid-column: 1 / 2; left: 0; right: 0; transform: translateY(-50%); padding: 2px 10px 2px 0; text-align: right; font-size: 12px; font-weight: 700; line-height: 1; color: var(--d-a); background: var(--bg); font-variant-numeric: tabular-nums; }
 body .tresc .prose .tu-pusto { color: var(--muted); }
-/* zdanie z treści pod siatką (akapit po bloku) */
-body .tresc .prose .tu-grafik + p { margin-top: 12px; font-size: 14px; color: var(--muted); max-width: 52em; }
+/* zdanie z treści pod siatką (akapit po bloku). Od Astro 6 <script> z Plan.astro stoi w HTML tuż za siatką
+   (kolejność ze źródła), więc akapit może być też za skryptem */
+body .tresc .prose :is(.tu-grafik, .tu-grafik + script) + p { margin-top: 12px; font-size: 14px; color: var(--muted); max-width: 52em; }
 :root[data-theme="dark"] .tu-linia-czas { background: var(--bg); }
 
 /* ---- telefon i wąskie okna: lista dni zamiast siatki ---- */

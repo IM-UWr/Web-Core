@@ -57,13 +57,11 @@ const linia = (g: Grant) => [RODZAJE_GRANTOW[g.data.rodzaj]?.[lang] ?? '', kiero
           <dd>
             {kierownicy.map((k, i) => {
               const z = zakladOsoby(k.osoba?.data.zaklad);
+              // fragment w jednej linii: kompilator Astro 7 zostawia spacje z podziału linii, a przed przecinkiem być ich nie może
               return (
-                <>
-                  {i > 0 && ', '}
-                  {k.osoba?.data.strona
+                <>{i > 0 && ', '}{k.osoba?.data.strona
                     ? <Link href={k.osoba.data.strona}>{k.nazwa}</Link>
-                    : z ? <a href={adresZakladu(z)}>{k.nazwa}</a> : k.nazwa}
-                </>
+                    : z ? <a href={adresZakladu(z)}>{k.nazwa}</a> : k.nazwa}</>
               );
             })}
           </dd>

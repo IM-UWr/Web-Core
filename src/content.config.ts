@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob, type Loader } from 'astro/loaders';
 import { relative } from 'node:path';
 
@@ -27,7 +28,7 @@ const strList = z.preprocess((v) => (v == null || v === '' ? [] : v), z.array(z.
 const published = z.preprocess((v) => (v == null || v === '' ? true : v), z.boolean());
 
 // lista z pola CMS (puste = brak pozycji)
-const lista = <T extends z.ZodTypeAny>(item: T) => z.preprocess((v) => (v == null || v === '' ? [] : v), z.array(item));
+const lista = <T extends z.ZodType>(item: T) => z.preprocess((v) => (v == null || v === '' ? [] : v), z.array(item));
 
 const plik = z.object({ nazwa: optStr, nazwa_en: optStr, plik: z.string() });
 const plikList = lista(plik);
