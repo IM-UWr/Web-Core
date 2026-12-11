@@ -7,6 +7,7 @@ import type { Lang } from '../daty';
 import { menuGlowne } from '../menu';
 import { zaklady, pracownicy, aktualnosci } from '../tresci';
 import { stronaDzialu } from '../tekstyStron';
+import { adresyMapy, kontaktInstytutu } from '../kontaktInstytutu.mjs';
 
 // Ramka „W skrócie” obok tekstu (komputer): lista {wartosc, opis, opis_en} z CMS; pozycje bez wartości pomijamy.
 // wartosc_en — etykieta w wersji angielskiej (puste = jak po polsku, np. liczby i lata)
@@ -39,11 +40,11 @@ export async function daneDzialuInstytut(lang: Lang) {
 
   const sukcesy = (await aktualnosci()).filter((a) => a.data.rodzaj === 'sukces').slice(0, 3);
 
-  const k = ustawienia.kontakt;
+  // kontakt i mapa: te same dane i adresy Google Maps co we wstawce ::kontakt-instytutu (zlecenie 82, src/lib/kontaktInstytutu.mjs);
+  // mapa Google osadzana dopiero po kliknięciu (bez cookies Google do czasu zgody — patrz Polityka prywatności)
+  const k = kontaktInstytutu(ustawienia.kontakt);
   const godziny = wybierz(dzial, 'kontakt_godziny', lang);
-  const mapa = k.adres ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Instytut Matematyczny Uniwersytetu Wrocławskiego, ${k.adres}`)}` : undefined;
-  // Mapa Google osadzana dopiero po kliknięciu (bez cookies Google do czasu zgody — patrz Polityka prywatności)
-  const mapaEmbed = k.adres ? `https://www.google.com/maps?q=${encodeURIComponent(`Instytut Matematyczny Uniwersytetu Wrocławskiego, ${k.adres}`)}&output=embed&hl=${lang}` : undefined;
+  const { mapa, mapaEmbed } = adresyMapy(k.adres, lang);
 
   const naglowek = tytul;
   const lead = wybierz(dzial, 'wstep', lang);

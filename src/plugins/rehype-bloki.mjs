@@ -105,7 +105,8 @@ const samLink = (linia) => (linia?.length === 1 && jest(linia[0], 'a') ? linia[0
 
 // punkt bloku :::pary (zlecenie 45): „**Etykieta:** treść” (także „**Etykieta**: treść”) → { etyk, tresc }; dalsze linie punktu
 // (Shift+Enter albo kolejne akapity) idą do tej samej treści, po <br>. Bez etykiety albo bez treści — undefined (błąd bloku).
-function paraPunktu(L) {
+// Zlecenie 82: pustaOk — sama etykieta („- **godziny:**”) to pusta para { etyk, tresc: [] } (znacznik na Podglądzie, parySWiersze).
+function paraPunktu(L, pustaOk = false) {
   const [a, ...r] = L[0]?.linia ?? [];
   if (!jest(a, 'strong')) return undefined;
   const t = tekstW(a).replace(/\s+/g, ' ').trim();
@@ -122,7 +123,7 @@ function paraPunktu(L) {
     if (x.blok) tresc.push(x.blok);
     else tresc.push(...(tresc.length ? [el('br')] : []), ...x.linia);
   }
-  return tresc.length ? { etyk: [tekst(etyk)], tresc } : undefined;
+  return tresc.length || pustaOk ? { etyk: [tekst(etyk)], tresc } : undefined;
 }
 
 // dalsze linie punktu: pary — dl.para (paryNaPoczatku: wszystkie w jednej liście zaraz po opisie, jak w kafelkach),
@@ -223,6 +224,98 @@ const naKontakty = (lista) => zBlokiem(el('div', 'kontakty', pozycje(lista).map(
   const k = kontakt(linie(li));
   return el('div', null, [el('span', 'etyk', k.rola), el('b', null, k.osoba), ...dalszeLinie(k.dalej)]);
 })));
+
+// ---------- karty kontaktu z osobami ze spisu i parami (zlecenie 82, :::kontakty{szerokie}; makieta „Kontakt i dojazd”) ----------
+// Pozycja bloku :::kontakty może mieć (w każdym wariancie; bloki bez tych zapisów renderują się jak dotąd, naKontakty):
+// - linię „ze spisu: Imię Nazwisko, Imię Nazwisko” — osoby z pola strony „Osoby ze spisu (kontakt)”, dopasowane po imieniu i nazwisku
+//   (opcje.spis(nazwa) → { nazwa, email, telefon, pokoj } albo undefined); dla każdej div.osoba: imię i nazwisko, e-mail, „tel. …”;
+// - listę par „- **etykieta:** treść” → dl.karta-pary (etykieta obok treści, bez kresek);
+// - pusta para („- **godziny:**”) i osoba bez dopasowania — opcje.braki({ rodzaj, opis }): true = znacznik na Podglądzie (i wiersz
+//   plakietki stanu budowy, src/lib/widoki/strona.ts), false = strona publiczna: wiersz albo osoba znika;
+// - pokój ze spisu: karta z osobami bez pary „pokój” dostaje go jako pierwszy wiersz par (ten sam u wszystkich), przy każdej osobie
+//   pod telefonem (różne) albo pustą parę (żadna osoba nie ma pokoju). Karta bez osób ze spisu — bez wiersza „pokój”.
+// Karta, której wszystkie dane zniknęły na stronie publicznej, znika; blok bez kart też.
+const ZE_SPISU = /^\s*ze spisu\s*:\s*/i;
+const POKOJ = /^(?:pokój|pokoj|room)$/i;
+const domyslneBraki = () => (typeof process === 'undefined' || process.env.TYLKO_OPUBLIKOWANE !== '1');
+// znacznik brakującej treści (tylko Podgląd; styl .do-uzup w zal-tresc.css): tekst wpisany wielkimi literami, nie przez CSS
+const znacznikDanych = (en) => el('span', 'do-uzup', [tekst(en ? 'TO BE COMPLETED' : 'DO UZUPEŁNIENIA')], {
+  dataDoUzupelnienia: '',
+  title: en ? 'Preview only: fill this in in the CMS (on the public site this line is hidden)' : 'Tylko na Podglądzie: uzupełnij w CMS (na stronie publicznej tego wiersza nie będzie)',
+});
+// znacznik osoby jak BrakOsoby.astro (zlecenie 42; styl etykiety „szkic” dopisuje src/middleware.ts)
+const znacznikOsoby = (en) => el('span', 'szkic-etykieta', [tekst(en ? 'no person assigned — fill in the CMS' : 'nie przypisano osoby — uzupełnij w CMS')], {
+  dataBrakOsoby: '',
+  title: en ? 'Preview only: choose the person from the staff list in the CMS (on the public site this line is hidden)' : 'Tylko na Podglądzie: wybierz osobę ze spisu pracowników w CMS (na stronie publicznej tego wiersza nie będzie)',
+});
+const zeSpisu = (x) => !x.blok && x.linia.every((n) => n.type === 'text') && ZE_SPISU.test(tekstW({ children: x.linia }));
+const listaPar = (x) => !!x.blok && jest(x.blok, 'ul') && pozycje(x.blok).length > 0 && pozycje(x.blok).every((li) => paraPunktu(linie(li), true));
+/** Czy pozycja kontaktu używa zapisów ze zlecenia 82 (osoby ze spisu, lista par). */
+const kartaZeSpisu = (dalej) => dalej.some((x) => zeSpisu(x) || listaPar(x));
+
+function kartaKontaktu(li, ctx, opcje) {
+  const { rola, osoba: tytul, dalej } = kontakt(linie(li));
+  if (!kartaZeSpisu(dalej) && !opcje.szerokie) return el('div', null, [el('span', 'etyk', rola), el('b', null, tytul), ...dalszeLinie(dalej)]);
+  const en = ctx.en;
+  const braki = opcje.braki ?? domyslneBraki;
+  const tytulT = tekstW({ children: tytul }).replace(/\s+/g, ' ').trim();
+  const slowoPokoj = en ? 'room' : 'pokój';
+  // osoby ze wszystkich linii „ze spisu:” (w kolejności), pary ze wszystkich list par
+  const nazwy = dalej.filter(zeSpisu).flatMap((x) => tekstW({ children: x.linia }).replace(ZE_SPISU, '').split(',').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean));
+  const listy = dalej.filter(listaPar);
+  const pary = listy.flatMap((x) => pozycje(x.blok).map((p) => paraPunktu(linie(p), true)));
+  const osoby = nazwy.map((nazwa) => ({ nazwa, o: opcje.spis?.(nazwa) }));
+  const znalezione = osoby.filter((x) => x.o).map((x) => x.o);
+  const pokojOd = (o) => String(o.pokoj ?? '').trim();
+  const pokoje = new Set(znalezione.map(pokojOd));
+  const pokojRedaktora = pary.some((p) => POKOJ.test(tekstW({ children: p.etyk }).trim()));
+  const pokojPrzyOsobie = znalezione.length > 0 && !pokojRedaktora && pokoje.size > 1;
+  if (znalezione.length && !pokojRedaktora && !pokojPrzyOsobie) pary.unshift({ etyk: [tekst(slowoPokoj)], tresc: [...pokoje][0] ? [tekst([...pokoje][0])] : [] });
+  // div.osoba: imię i nazwisko, e-mail, telefon, pokój (różne pokoje); osoba bez dopasowania: znacznik albo nic
+  const wOsobach = osoby.flatMap(({ nazwa, o }) => {
+    if (!o) return braki({ rodzaj: 'osoba', opis: `${tytulT}: ${nazwa}` }) ? [el('div', 'osoba', [znacznikOsoby(en)])] : [];
+    const p = pokojOd(o);
+    const pokoj = !pokojPrzyOsobie ? [] : p ? [el('span', null, [tekst(`${slowoPokoj} ${p}`)])]
+      : braki({ rodzaj: 'dane', opis: `${tytulT}: ${slowoPokoj} (${o.nazwa})` }) ? [el('span', null, [tekst(`${slowoPokoj} `), znacznikDanych(en)])] : [];
+    return [el('div', 'osoba', [
+      el('span', 'os-n', [tekst(o.nazwa)]),
+      ...(o.email ? [el('a', null, [tekst(o.email)], { href: `mailto:${o.email}` })] : []),
+      ...(o.telefon ? [el('span', null, [tekst(`${en ? 'phone' : 'tel.'} ${o.telefon}`)])] : []),
+      ...pokoj,
+    ])];
+  });
+  const wParach = pary.flatMap(({ etyk, tresc }) => {
+    if (tresc.length) return [el('dt', null, etyk), el('dd', null, tresc)];
+    return braki({ rodzaj: 'dane', opis: `${tytulT}: ${tekstW({ children: etyk }).trim()}` }) ? [el('dt', null, etyk), el('dd', null, [znacznikDanych(en)])] : [];
+  });
+  // kolejność jak w tekście: osoby w miejscu pierwszej linii „ze spisu:”, pary w miejscu pierwszej listy (bez listy — zaraz po osobach)
+  const blokOsob = wOsobach.length ? [el('div', 'osoby', wOsobach)] : [];
+  const blokPar = wParach.length ? [el('dl', 'karta-pary', wParach)] : [];
+  const reszta = [];
+  let osobyWstawione = false, paryWstawione = false;
+  const wstawOsoby = () => { if (!osobyWstawione) { reszta.push(...blokOsob); osobyWstawione = true; } };
+  const wstawPary = () => { if (!paryWstawione) { reszta.push(...blokPar); paryWstawione = true; } };
+  const inne = [];
+  for (const x of dalej) {
+    if (zeSpisu(x)) { wstawOsoby(); if (!listy.length) wstawPary(); continue; }
+    if (listaPar(x)) { wstawPary(); continue; }
+    const r = dalszeLinie([x]);
+    inne.push(...r);
+    reszta.push(...r);
+  }
+  wstawOsoby();
+  wstawPary();
+  const mialaDane = nazwy.length > 0 || pary.length > 0;
+  if (mialaDane && !inne.length && !wOsobach.length && !wParach.length) return undefined;
+  return el('div', null, [el('span', 'etyk', rola), el('b', null, tytul), ...reszta]);
+}
+
+// blok :::kontakty z kartami (zlecenie 82): wariant {szerokie} albo zwykły blok z osobami ze spisu lub listą par w pozycji
+function naKartyKontaktu(lista, ctx, opcje) {
+  const karty = pozycje(lista).map((li) => kartaKontaktu(li, ctx, opcje)).filter(Boolean);
+  if (!karty.length) return undefined;
+  return zBlokiem(el('div', null, karty, { className: opcje.szerokie ? ['kontakty', 'szerokie'] : ['kontakty'] }));
+}
 
 // punkt bloku :::kafelek (zlecenie 76): pierwsza linia „*Etykieta* **Tytuł**” jak w kontaktach (bez etykiety: sam „**Tytuł**”, także
 // „**Tytuł** — opis”, jak w zleceniu 75), dalej zdania opisu, jedna lista usług (każdy punkt „**Nazwa** — opis”) i najwyżej dwie linie
@@ -551,12 +644,17 @@ const ZAMIENIA_NAGLOWEK = new Set(['opiekun']);
 // Wstawki spoza specjalności (zlecenie 75): kontakt — zwykła strona (Strony), osoby z pola „Osoby ze spisu (kontakt)”.
 // Miejsce w HTML jak przy specjalności: komentarz <!--wstaw:kontakt-->, blok wstawia widok Strona.astro. opcje.wstawki.kontakt:
 // czy są dane — wartość albo funkcja, wołana dopiero, gdy wstawka jest w tekście (bez wstawki nic się nie liczy ani nie ostrzega).
-const TYP_WSTAWKI = { kontakt: 'strona' };
+// Zlecenie 82: kontakt-instytutu (blok „Kontakt i dojazd” ze strony /instytut: dane z Web-Ustawienia, godziny działu i mapa) i w-sieci
+// (Facebook, YouTube i portal usług z Web-Ustawienia) — też tylko zwykłe Strony, w HTML <!--wstaw:kontakt-instytutu--> i <!--wstaw:w-sieci-->,
+// bloki wstawia TrescZKontaktem.astro. Bez danych w ustawieniach wstawka znika (a sekcja ## z samą wstawką razem z nią).
+const TYP_WSTAWKI = { kontakt: 'strona', 'kontakt-instytutu': 'strona', 'w-sieci': 'strona' };
 
 // Jawne strony nie odgadują bloków ani wstawek z nazw nagłówków.
 function jawnaSekcja(tree, ctx, opcje, typ, file) {
   const usedIds = new Set(), usedInserts = new Set();
   let tabGroups = 0;
+  // nazwa bieżącej sekcji ## (opis pustej pary w :::pary na plakietce stanu budowy)
+  let sekcja = '';
   const fail = (message, node) => file.fail(message, node);
   const listIn = (node, tag) => {
     const b = bloki(node);
@@ -630,7 +728,11 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
     if (kind === 'kontakty') {
       const ul = listIn(n, 'ul');
       if (!pozycje(ul).every((li) => kontakt(linie(li)))) fail('Kontakt wymaga *roli* i **osoby**.', n);
-      return [naKontakty(ul)];
+      // zlecenie 82: {szerokie} albo pozycja z „ze spisu:” lub listą par — karty (kartaKontaktu); inne bloki jak dotąd
+      const szerokie = n.properties.dataSzerokie !== undefined;
+      if (!szerokie && !pozycje(ul).some((li) => kartaZeSpisu(kontakt(linie(li)).dalej))) return [naKontakty(ul)];
+      const karty = naKartyKontaktu(ul, ctx, { szerokie, spis: opcje.spis, braki: opcje.braki });
+      return karty ? [karty] : [];
     }
     if (kind === 'linki' || kind === 'pliki') {
       const ul = listIn(n, 'ul');
@@ -640,10 +742,17 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
     if (kind === 'kreski' || kind === 'tematy') return [naKreski(listIn(n, 'ul'), { ...ctx, opisPo: kind === 'tematy' })];
     if (kind === 'pary') {
       // zlecenie 45: „- **Etykieta:** treść” → dl.pary (etykieta obok treści, linie między parami); dalsze linie punktu w tej samej treści
+      // zlecenie 82: pusta para („- **REGON:**”) — na Podglądzie znacznik w miejscu treści (opcje.braki), na stronie publicznej wiersz znika
       const ul = listIn(n, 'ul');
-      const pary = pozycje(ul).map((li) => paraPunktu(linie(li)));
+      const pary = pozycje(ul).map((li) => paraPunktu(linie(li), true));
       if (!pary.every(Boolean)) fail('Każdy punkt bloku pary zaczyna się od **Etykiety:** i treści, np. - **Gdzie:** sala 202.', n);
-      return [zBlokiem(el('dl', 'pary', pary.flatMap(({ etyk, tresc }) => [el('dt', null, etyk), el('dd', null, tresc)])))];
+      const braki = opcje.braki ?? domyslneBraki;
+      const wiersze = pary.flatMap(({ etyk, tresc }) => {
+        if (tresc.length) return [el('dt', null, etyk), el('dd', null, tresc)];
+        const opis = `${sekcja ? `${sekcja}: ` : ''}${tekstW({ children: etyk }).trim()}`;
+        return braki({ rodzaj: 'dane', opis }) ? [el('dt', null, etyk), el('dd', null, [znacznikDanych(ctx.en)])] : [];
+      });
+      return wiersze.length ? [zBlokiem(el('dl', 'pary', wiersze))] : [];
     }
     if (kind === 'grafik') {
       // zlecenie 45: grafik dyżurów. Błędy linii nie zatrzymują budowy (grafik zmieniają też studenci-redaktorzy): parser je zbiera,
@@ -702,6 +811,7 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
   for (const n of children) {
     if (jest(n, 'h2')) {
       const label = tekstW(n).trim();
+      sekcja = label;
       const id = n.properties?.dataSekcjaId || slug(label) || 'sekcja';
       if (usedIds.has(id)) fail(`Powtórzony identyfikator sekcji ${id}.`, n);
       usedIds.add(id); n.properties = { id: `${id}-h` };

@@ -27,7 +27,10 @@ export default function rehypeZewn(options = {}) {
       const rel = node.properties.rel;
       const rele = Array.isArray(rel) ? rel.map(String) : typeof rel === 'string' ? rel.split(/\s+/).filter(Boolean) : [];
       node.properties.rel = rele.includes('noopener') ? rele : [...rele, 'noopener'];
-      node.children = [...(node.children || []), { type: 'element', tagName: 'span', properties: { className: ['sr-only'] }, children: [{ type: 'text', value: dopisek }] }];
+      // strzałka ↗ wpisana na końcu tekstu linku (np. „[Otwórz na mapie ↗](…)”, zlecenie 82) — znika, bo dopisuje ją CSS (jedna strzałka)
+      const ost = node.children?.at(-1);
+      if (ost?.type === 'text' && /\S\s*↗\s*$/.test(ost.value)) ost.value = ost.value.replace(/\s*↗\s*$/, '');
+      node.children = [...(node.children || []),{ type: 'element', tagName: 'span', properties: { className: ['sr-only'] }, children: [{ type: 'text', value: dopisek }] }];
     }
     if (node.children) node.children.forEach(walk);
   };

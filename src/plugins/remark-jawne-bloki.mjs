@@ -24,8 +24,11 @@ function sprawdzLinieWW(node, zrodlo) {
   });
   return bledy;
 }
-// opiekun, seminaria, wybor — specjalność; kontakt — zwykła strona (zlecenie 75). Typ strony sprawdza rehype-bloki.mjs.
-const WSTAWKI = new Set(['opiekun', 'seminaria', 'wybor', 'kontakt']);
+// opiekun, seminaria, wybor — specjalność; kontakt — zwykła strona (zlecenie 75); kontakt-instytutu i w-sieci — zwykła strona
+// (zlecenie 82). Typ strony sprawdza rehype-bloki.mjs.
+const WSTAWKI = new Set(['opiekun', 'seminaria', 'wybor', 'kontakt', 'kontakt-instytutu', 'w-sieci']);
+// Opcje bloków w klamrze (bez wartości): :::tabela{klikalne} (zlecenie 78), :::kontakty{szerokie} (zlecenie 82).
+const OPCJE = { klikalne: 'tabela', szerokie: 'kontakty' };
 
 // {#id} na końcu nagłówka (zlecenie 53, punkt 2): także bez spacji przed klamrą („## Tytuł{#id}”) i przy każdym poziomie.
 const ID_NAGLOWKA = /\s*\{#([\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*)\}\s*$/u;
@@ -116,8 +119,12 @@ export default function remarkJawneBloki() {
           ...(node.attributes?.tytul ? { dataTytul: node.attributes.tytul } : {}),
           // :::tabela{klikalne} (zlecenie 78): wiersze z linkiem w pierwszej komórce klikalne w całości, pytanie ### pod tabelą
           ...(node.attributes && Object.hasOwn(node.attributes, 'klikalne') ? { dataKlikalne: '' } : {}),
+          // :::kontakty{szerokie} (zlecenie 82): karty w dwóch kolumnach, osoby ze spisu i pary w pozycji
+          ...(node.attributes && Object.hasOwn(node.attributes, 'szerokie') ? { dataSzerokie: '' } : {}),
         } };
-        if (node.data.hProperties.dataKlikalne !== undefined && node.name !== 'tabela') file.fail(`Opcja {klikalne} działa tylko w bloku :::tabela (tu: ${node.name}).`, node);
+        for (const [opcja, blok] of Object.entries(OPCJE)) {
+          if (node.attributes && Object.hasOwn(node.attributes, opcja) && node.name !== blok) file.fail(`Opcja {${opcja}} działa tylko w bloku :::${blok} (tu: ${node.name}).`, node);
+        }
         // Grafik (zlecenie 45): linie bloku czytamy z tekstu źródłowego, bo Markdown w środku nie ma znaczenia; dalej
         // (rehype-bloki.mjs) parser z src/lib/grafik.mjs. Wnętrze nie idzie do drzewa, więc nic w nim nie zatrzyma budowy.
         if (block && node.name === 'grafik') {

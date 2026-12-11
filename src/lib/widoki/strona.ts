@@ -8,7 +8,14 @@ import { wybierzGrafik, liczbyBaneraGrafiku } from '../grafikStrony';
 import { wszyscyPracownicy, aktywny, osobaPoId, idy, brakOsoby } from '../osobySpisu';
 import { zTytulem } from '../osoby';
 import { wybierz } from '../i18n';
+import { portalUslug } from '../menu';
+import { polaDzialu } from '../tekstyStron';
+import { adresyMapy, kontaktInstytutu, linkiWSieci } from '../kontaktInstytutu.mjs';
+import ustawienia from '../../data/ustawienia.json';
 import type { Lang } from '../daty';
+
+// linia karty kontaktu z osobami ze spisu (zlecenie 82; ten sam zapis co ZE_SPISU w src/plugins/rehype-bloki.mjs)
+const ZE_SPISU = /^\s*(?:[-*+]\s+)?ze spisu\s*:/im;
 
 type Link = { etykieta: string; etykieta_en?: string; adres: string };
 
@@ -44,6 +51,36 @@ function kontaktStrony(strona: CollectionEntry<'strony'>, wszyscy: Pracownik[], 
   return brak() ? [znacznik] : [];
 }
 
+// Zlecenie 82: osoby ze spisu w kartach :::kontakty (linia „ze spisu: Imię Nazwisko, …”, src/plugins/rehype-bloki.mjs). Dopasowanie
+// po imieniu i nazwisku wśród osób z pola „Osoby ze spisu (kontakt)”, które pracują w Instytucie (bez wielkości liter, podwójnych spacji
+// i — gdy dokładne się nie uda — polskich znaków). Osoba spoza pola, spoza spisu albo z „Pracuje w Instytucie” odznaczonym: undefined
+// (karta pokazuje znacznik na Podglądzie, na stronie publicznej osoba znika). E-mail, telefon i pokój są z aktualnego spisu.
+export interface OsobaKarty { nazwa: string; email?: string; telefon?: string; pokoj?: string }
+const doPorownania = (s: string) => s.normalize('NFC').toLocaleLowerCase('pl').replace(/\s+/g, ' ').trim();
+const bezZnakow = (s: string) => doPorownania(s).normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
+function osobyKart(strona: CollectionEntry<'strony'>, wszyscy: Pracownik[], lang: Lang): (nazwa: string) => OsobaKarty | undefined {
+  const zPola = idy(strona.data.osoby_ze_spisu)
+    .map((id) => osobaPoId(id, wszyscy, `Strona ${strona.id}: Osoby ze spisu (kontakt)`))
+    .filter((p): p is Pracownik => !!p && aktywny(p));
+  return (nazwa) => {
+    const p = zPola.find((o) => doPorownania(o.data.imie_nazwisko) === doPorownania(nazwa))
+      ?? zPola.find((o) => bezZnakow(o.data.imie_nazwisko) === bezZnakow(nazwa));
+    return p && {
+      nazwa: zTytulem(p.data.stopien, p.data.imie_nazwisko, lang),
+      email: p.data.email || undefined, telefon: p.data.telefon || undefined, pokoj: p.data.pokoj || undefined,
+    };
+  };
+}
+
+// Zlecenie 82: „Kontakt i dojazd” Instytutu we wstawce ::kontakt-instytutu (TrescZKontaktem.astro → zal/dzial/Kontakt.astro w trybie
+// strony kontaktu): te same dane co na stronie działu /instytut — kontakt z Web-Ustawienia (z drugim numerem telefon_2), godziny
+// z pola kontakt_godziny strony działu Instytut i adresy Google Maps z jednej funkcji (src/lib/kontaktInstytutu.mjs).
+export interface KontaktInstytutuStrony { k: ReturnType<typeof kontaktInstytutu>; godziny?: string; mapa?: string; mapaEmbed?: string }
+function kontaktInstytutuStrony(lang: Lang): KontaktInstytutuStrony {
+  const k = kontaktInstytutu(ustawienia.kontakt);
+  return { k, godziny: wybierz(polaDzialu('instytut'), 'kontakt_godziny', lang) || undefined, ...adresyMapy(k.adres, lang) };
+}
+
 export async function daneStrony(strona: CollectionEntry<'strony'>, lang: Lang) {
   const d = strona.data;
   const tytul = (lang === 'en' && d.tytul_en) || d.tytul;
@@ -63,13 +100,23 @@ export async function daneStrony(strona: CollectionEntry<'strony'>, lang: Lang) 
   // Strony Studiów są w jawnym formacie bez nich od jego wprowadzenia — tak zostaje (zlecenie 40: wygląd bez zmian).
   const limityLinii = langTekstu === 'pl' && !strona.id.startsWith('studia/');
   // Kontakt ze spisu: liczony dopiero, gdy parser trafi na wstawkę ::kontakt (wtedy też ostrzeżenie o braku osoby); spis czytamy
-  // tylko dla tekstu, w którym wstawka może być.
+  // tylko dla tekstu, w którym wstawka (albo karta z linią „ze spisu:”, zlecenie 82) może być.
   const zrodlo = (lang === 'en' && d.tresc_en) || strona.body;
-  const spis = jawne && zrodlo?.includes('::kontakt') ? await wszyscyPracownicy() : [];
+  const spis = jawne && (zrodlo?.includes('::kontakt') || ZE_SPISU.test(zrodlo ?? '')) ? await wszyscyPracownicy() : [];
   let kontakt: PozycjaKontaktu[] = [];
-  const wstawki = { kontakt: () => (kontakt = kontaktStrony(strona, spis, langTekstu)).length > 0 };
+  // zlecenie 82: „Kontakt i dojazd” Instytutu i „w sieci” — wstawka znika, gdy w Web-Ustawienia nie ma danych
+  let instytut: KontaktInstytutuStrony | undefined;
+  const wstawki = {
+    kontakt: () => (kontakt = kontaktStrony(strona, spis, langTekstu)).length > 0,
+    'kontakt-instytutu': () => (instytut = kontaktInstytutuStrony(langTekstu)).k.jest,
+    'w-sieci': () => linkiWSieci(ustawienia as { facebook?: string; youtube?: string }, portalUslug(langTekstu), langTekstu).length > 0,
+  };
+  // zlecenie 82: karty :::kontakty z osobami ze spisu i puste pary — znacznik na Podglądzie z wierszem na plakietce stanu budowy
+  // (brakOsoby: rodzaj „osoba” albo „dane”, w języku tekstu), na stronie publicznej (TYLKO_OPUBLIKOWANE=1) wiersz znika
+  const braki = (b: { rodzaj: 'osoba' | 'dane'; opis: string }) =>
+    brakOsoby({ adres: `/${strona.id}`, funkcja: b.opis, kolekcja: 'strony', plik: strona.filePath, rodzaj: b.rodzaj, lang: lang === 'en' ? 'en' : 'pl' });
   const en = jawne
-    ? await renderMarkdownZNaglowkami(zrodlo, langTekstu, false, { wstepPoH2: popularyzacja, limityLinii, wstawki })
+    ? await renderMarkdownZNaglowkami(zrodlo, langTekstu, false, { wstepPoH2: popularyzacja, limityLinii, wstawki, spis: osobyKart(strona, spis, langTekstu), braki })
     : lang === 'en' && d.tresc_en ? await renderMarkdownZNaglowkami(d.tresc_en, lang, d.bloki === true) : undefined;
   const htmlEn = en?.html ?? '';
   const naglowki = en ? en.naglowki : headings;
@@ -95,5 +142,5 @@ export async function daneStrony(strona: CollectionEntry<'strony'>, lang: Lang) 
   // komputer (kierunek „Założyciele”): dział strony (boczna nawigacja) i spis „Na tej stronie” z nagłówków drugiego stopnia
   const dzialZ = dzialZeSciezki('/' + strona.id.replace(/\.md$/, ''));
   const spisZ = naglowki.filter((h: { depth: number }) => h.depth === 2).map((h: { slug: string; text: string }) => ({ id: h.slug, etykieta: h.text }));
-  return { d, tytul, opis, haslo, liczby, Content, htmlEn, naglowki, tylkoPolski, adres, dzial, linkiDzialu, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik, kontakt };
+  return { d, tytul, opis, haslo, liczby, Content, htmlEn, naglowki, tylkoPolski, adres, dzial, linkiDzialu, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik, kontakt, instytut };
 }

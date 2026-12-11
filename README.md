@@ -140,6 +140,19 @@ Bez opcji `skrypty/pobierz_tresci.py` bierze treści z gałęzi `main`. Na czas 
 python3 skrypty/pobierz_tresci.py --galaz wyglad/zlecenie-16
 ```
 
+Po zmianie wyglądu treści (style w `src/styles/`, komponenty podstron, bloki jawnego Markdownu) sprawdź, czy zasada treści
+nie przełączyła stron w węższy układ (bez pola bocznego albo z treścią jak na telefonie, zlecenia 79 i 82). Skrypt otwiera
+każdą stronę z `dist/` w Edge przy 1440 i 1100 px. Zapis stanu trzymaj poza repozytorium:
+
+```bash
+npm run build && node skrypty/sprawdz-uklad-podstron.mjs --zapisz ../uklad-przed.json    # przed zmianą
+npm run build && node skrypty/sprawdz-uklad-podstron.mjs --porownaj ../uklad-przed.json  # po zmianie
+```
+
+Kod wyjścia 1: strona w węższym układzie przy 1440 px, poziome przewijanie, strona, która się nie otwiera, albo różnica
+względem zapisu. Opcje: `--szerokosci 1440,1100`, `--strony instytut/kontakt,en/instytut/kontakt` (bez ukośnika na początku),
+`--kanal chrome`. Cała strona to około 950 podstron przy każdej szerokości, kilka minut.
+
 ## Kalendarz
 
 - `/kalendarz/wszystko.ics` — wydarzenia, obrony i referaty

@@ -66,3 +66,12 @@ test('HTML: &amp; i $ w adresie nie psują znacznika; drugie przejście nic nie 
   assert.equal(raz, '<a href="https://example.com/?a=1&amp;b=$&amp;c" target="_blank" rel="noopener">x</a>');
   assert.equal(nowaKarta(raz, zew), raz);
 });
+
+// Zlecenie 82: strzałkę „↗” przy linku poza stronę rysuje CSS (a.zew::after), więc wpisana na końcu tekstu linku („Otwórz na mapie ↗”
+// w karcie Dziekanatu) jest zdejmowana — bez podwójnej strzałki. Strzałka w środku tekstu i linki wewnętrzne zostają bez zmian.
+test('Markdown: wpisana na końcu strzałka ↗ przy linku poza stronę nie podwaja się', async () => {
+  const html = await render('[Otwórz na mapie ↗](https://www.google.com/maps/search/?api=1&query=x) [a ↗ b](https://example.org/) [Mapa ↗](/instytut/kontakt)');
+  assert.match(html, /class="zew" target="_blank" rel="noopener">Otwórz na mapie<span class="sr-only">/);
+  assert.match(html, />a ↗ b<span class="sr-only">/);
+  assert.match(html, /<a href="\/instytut\/kontakt">Mapa ↗<\/a>/);
+});

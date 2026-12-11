@@ -79,7 +79,8 @@ test('pary: etykieta i treść w dl.pary, dalsze linie w tej samej treści, bł�
  const html=await render('## Gdzie {#gdzie}\n\n:::pary\n- **Gdzie:** sala 202.\n- **Kto**: starsi studenci\n  i tutorzy.\n:::','strona');
  assert.match(html,/<dl class="pary"><dt>Gdzie<\/dt><dd>sala 202\.<\/dd><dt>Kto<\/dt><dd>starsi studenci\s*i tutorzy\.<\/dd><\/dl>/);
  await assert.rejects(render(':::pary\n- Gdzie: sala 202\n:::','strona'),/Etykiety:/);
- await assert.rejects(render(':::pary\n- **Gdzie:**\n:::','strona'),/Etykiety:/);
+ // zlecenie 82: pusta para nie jest już błędem — to dane do uzupełnienia (znacznik na Podglądzie, testy „pusta para” niżej)
+ assert.match(await render(':::pary\n- **Gdzie:**\n:::','strona'),/<dt>Gdzie<\/dt><dd><span class="do-uzup"/);
 });
 
 test('grafik: znacznik w miejscu bloku, wynik parsera w opcjach, błędne linie nie zatrzymują budowy',async()=>{
@@ -249,4 +250,138 @@ test('kafelki specjalności: tytuł z linkiem (b > a) i link zakładu osobno; ka
  for(const s of ['li:has(> b a)::before','li > b a::before','li:has(> b a) a:not(b > a)','li:has(> b a):has(a:not(b > a):hover)','li:has(> b a:focus-visible)::before']) assert.ok(astro.includes(s),s);
  // pole kliknięcia i tło nie wystają pudełkiem poza kolumnę (scrollWidth treści → skrypt zasady treści włączyłby wąski widok); 12 px rysuje cień
  assert.doesNotMatch(astro,/kier-spec[^{}]*\)\s*\{[^}]*inset:\s*[^;}]*-\d/);assert.match(astro,/box-shadow: -12px 0 0 var\(--d-t\), 12px 0 0 var\(--d-t\)/);
+});
+
+// Zlecenie 82: :::kontakty{szerokie} — karty kontaktu z osobami ze spisu (linia „ze spisu:”), parami „- **etykieta:** treść”, pokojem
+// ze spisu i pustą parą (znacznik „DO UZUPEŁNIENIA” na Podglądzie, wiersz znika na stronie publicznej). opcje.spis i opcje.braki
+// podaje widok (src/lib/widoki/strona.ts); dane osób w testach są zmyślone.
+import { adresyMapy, kontaktInstytutu, linkiWSieci, telHref } from '../lib/kontaktInstytutu.mjs';
+const pEn=await createMarkdownProcessor({remarkPlugins:[directive,jawne],rehypePlugins:[[bloki,{lang:'en'}]]});
+const SPIS82={
+ 'Anna Nowak':{nazwa:'Anna Nowak',email:'anna.nowak@example.org',telefon:'71 000 0001',pokoj:'101'},
+ 'Jan Kowalski':{nazwa:'Jan Kowalski',email:'jan.kowalski@example.org',telefon:'71 000 0002',pokoj:'101'},
+ 'Ewa Wiśniewska':{nazwa:'Ewa Wiśniewska',email:'ewa.wisniewska@example.org',telefon:'71 000 0003',pokoj:'205'},
+ 'Piotr Zieliński':{nazwa:'Piotr Zieliński',email:'piotr.zielinski@example.org',telefon:'71 000 0004'},
+ 'Olga Wójcik':{nazwa:'Olga Wójcik',email:'olga.wojcik@example.org'},
+};
+// podglad: true = Podgląd (znaczniki), false = budowa publiczna; braki zbiera wiersze plakietki stanu budowy
+const karty82=async(md,{podglad=true,en=false,wstawki={}}={})=>{
+ const braki=[];
+ const fm={strona:{jawne:true,wstawki,spis:(n)=>SPIS82[n],braki:(b)=>{braki.push(b);return podglad;}}};
+ const html=(await (en?pEn:p).render(md,{frontmatter:fm})).code;
+ return {html,braki};
+};
+const karta82=(tytul,reszta)=>`:::kontakty{szerokie}\n\n- *Etykieta* **${tytul}**\n\n${reszta}\n\n:::`;
+
+test('karty kontaktu: jedna osoba ze spisu — imię i nazwisko, e-mail, telefon, pokój jako pierwsza para, pary i link akcji',async()=>{
+ const {html,braki}=await karty82(karta82('Sekretariat dydaktyczny','  ze spisu: Ewa Wiśniewska\n\n  - **sprawy:** plan zajęć\n\n  [Plan zajęć →](/studia/plan-zajec)'));
+ assert.equal(html,'<div class="kontakty szerokie"><div><span class="etyk">Etykieta</span><b>Sekretariat dydaktyczny</b>'
+  +'<div class="osoby"><div class="osoba"><span class="os-n">Ewa Wiśniewska</span><a href="mailto:ewa.wisniewska@example.org">ewa.wisniewska@example.org</a><span>tel. 71 000 0003</span></div></div>'
+  +'<dl class="karta-pary"><dt>pokój</dt><dd>205</dd><dt>sprawy</dt><dd>plan zajęć</dd></dl><p class="akcja"><a href="/studia/plan-zajec">Plan zajęć →</a></p></div></div>');
+ assert.deepEqual(braki,[]);
+});
+
+test('karty kontaktu: dwie osoby — wspólny pokój to jeden wiersz, różne pokoje stoją przy osobach pod telefonem',async()=>{
+ const wspolny=(await karty82(karta82('Sekretariat Instytutu','  ze spisu: Anna Nowak, Jan Kowalski'))).html;
+ assert.equal((wspolny.match(/class="osoba"/g)||[]).length,2);
+ assert.match(wspolny,/<span class="os-n">Anna Nowak<\/span>[\s\S]*<span class="os-n">Jan Kowalski<\/span>/);
+ assert.match(wspolny,/<dl class="karta-pary"><dt>pokój<\/dt><dd>101<\/dd><\/dl>/);
+ const rozne=(await karty82(karta82('Sekretariat','  ze spisu: Anna Nowak, Ewa Wiśniewska\n\n  - **sprawy:** wszystkie'))).html;
+ assert.match(rozne,/<span>tel\. 71 000 0001<\/span><span>pokój 101<\/span><\/div><div class="osoba"><span class="os-n">Ewa Wiśniewska<\/span>[^]*<span>tel\. 71 000 0003<\/span><span>pokój 205<\/span>/);
+ assert.doesNotMatch(rozne,/<dt>pokój<\/dt>/);assert.match(rozne,/<dl class="karta-pary"><dt>sprawy<\/dt><dd>wszystkie<\/dd><\/dl>/);
+ // różne pokoje, jednej osobie brak pokoju: przy niej „pokój” ze znacznikiem (Podgląd) albo nic (publiczna)
+ const brakJednego=await karty82(karta82('Sekretariat','  ze spisu: Anna Nowak, Piotr Zieliński'));
+ assert.match(brakJednego.html,/<span>tel\. 71 000 0004<\/span><span>pokój <span class="do-uzup"[^>]*>DO UZUPEŁNIENIA<\/span><\/span>/);
+ assert.deepEqual(brakJednego.braki,[{rodzaj:'dane',opis:'Sekretariat: pokój (Piotr Zieliński)'}]);
+ const brakJednegoPubl=(await karty82(karta82('Sekretariat','  ze spisu: Anna Nowak, Piotr Zieliński'),{podglad:false})).html;
+ assert.match(brakJednegoPubl,/<span>tel\. 71 000 0004<\/span><\/div><\/div>/);assert.doesNotMatch(brakJednegoPubl,/do-uzup|DO UZUPEŁNIENIA/);
+});
+
+test('karty kontaktu: brak pokoju u wszystkich — pusta para „pokój”; pokój wpisany przez redaktora ma pierwszeństwo; karta bez osób bez pokoju',async()=>{
+ const brak=await karty82(karta82('Sekretariat Instytutu','  ze spisu: Piotr Zieliński, Olga Wójcik\n\n  - **godziny:**'));
+ assert.match(brak.html,/<dl class="karta-pary"><dt>pokój<\/dt><dd><span class="do-uzup" data-do-uzupelnienia=""[^>]*>DO UZUPEŁNIENIA<\/span><\/dd><dt>godziny<\/dt><dd><span class="do-uzup"/);
+ assert.deepEqual(brak.braki,[{rodzaj:'dane',opis:'Sekretariat Instytutu: pokój'},{rodzaj:'dane',opis:'Sekretariat Instytutu: godziny'}]);
+ const publ=(await karty82(karta82('Sekretariat Instytutu','  ze spisu: Piotr Zieliński, Olga Wójcik\n\n  - **godziny:**'),{podglad:false})).html;
+ assert.doesNotMatch(publ,/<dl|pokój|godziny|do-uzup/);assert.match(publ,/<span class="os-n">Olga Wójcik<\/span><a href="mailto:olga\.wojcik@example\.org">/);
+ const redaktor=(await karty82(karta82('Sekretariat','  ze spisu: Anna Nowak, Ewa Wiśniewska\n\n  - **pokój:** 300'))).html;
+ assert.equal((redaktor.match(/pokój/g)||[]).length,1);assert.match(redaktor,/<dt>pokój<\/dt><dd>300<\/dd>/);
+ const bezOsob=(await karty82(karta82('Dziekanat WMI','  - **adres:** ul. Przykładowa 1\n  - **godziny:** pon.–czw. 11:00–14:00'))).html;
+ assert.doesNotMatch(bezOsob,/pokój|class="osoby"/);assert.match(bezOsob,/<dl class="karta-pary"><dt>adres<\/dt><dd>ul\. Przykładowa 1<\/dd><dt>godziny<\/dt>/);
+});
+
+test('karty kontaktu: osoba, która odeszła albo jej nie ma w spisie — znacznik na Podglądzie, na stronie publicznej znika',async()=>{
+ const md=karta82('Laboratorium komputerowe','  ze spisu: Tomasz Nieobecny, Anna Nowak\n\n  - **sprawy:** konta');
+ const podglad=await karty82(md);
+ assert.match(podglad.html,/<div class="osoby"><div class="osoba"><span class="szkic-etykieta" data-brak-osoby=""[^>]*>nie przypisano osoby — uzupełnij w CMS<\/span><\/div><div class="osoba"><span class="os-n">Anna Nowak/);
+ assert.deepEqual(podglad.braki,[{rodzaj:'osoba',opis:'Laboratorium komputerowe: Tomasz Nieobecny'}]);
+ const publ=(await karty82(md,{podglad:false})).html;
+ assert.doesNotMatch(publ,/szkic-etykieta|Nieobecny/);assert.match(publ,/<div class="osoby"><div class="osoba"><span class="os-n">Anna Nowak/);
+ // tylko osoba, która odeszła, i pusta para: na stronie publicznej karta znika, z nią cały blok, a sekcja ## bez treści razem z nim
+ // (jak ::kontakt), następna sekcja zostaje
+ const sama=karta82('Sekretariat','  ze spisu: Tomasz Nieobecny\n\n  - **godziny:**');
+ assert.match((await karty82('## Sekretariaty {#sekretariaty}\n\n'+sama+'\n\n## Dalej\n\nTekst.',{podglad:false})).html.trim(),/^<h2 id="dalej">Dalej<\/h2>\s*<p>Tekst\.<\/p>$/);
+ // karta zostaje, gdy ma link
+ assert.match((await karty82(karta82('Sekretariat','  ze spisu: Tomasz Nieobecny\n\n  [Więcej →](/instytut)'),{podglad:false})).html,/<b>Sekretariat<\/b><p class="akcja">/);
+});
+
+test('karty kontaktu: wersja angielska — „ze spisu:” bez tłumaczenia, „phone”, „room”, znacznik TO BE COMPLETED',async()=>{
+ const {html,braki}=await karty82(':::kontakty{szerokie}\n\n- *Office* **Institute Office**\n\n  ze spisu: Anna Nowak, Jan Kowalski\n\n  - **hours:**\n\n:::',{en:true});
+ assert.match(html,/<span>phone 71 000 0001<\/span>/);assert.match(html,/<dt>room<\/dt><dd>101<\/dd><dt>hours<\/dt><dd><span class="do-uzup"[^>]*>TO BE COMPLETED<\/span>/);
+ assert.deepEqual(braki,[{rodzaj:'dane',opis:'Institute Office: hours'}]);
+});
+
+test('karty kontaktu: zwykły :::kontakty bez nowych zapisów jak dotąd; {szerokie} tylko przy kontaktach',async()=>{
+ const html=(await karty82(':::kontakty\n\n- *Rola* **Osoba**\n  e-mail: [a@example.org](mailto:a@example.org)\n  pokój: 12\n\n:::')).html;
+ assert.equal(html,'<div class="kontakty"><div><span class="etyk">Rola</span><b>Osoba</b><dl class="para"><dt>e-mail</dt><dd><a href="mailto:a@example.org">a@example.org</a></dd><dt>pokój</dt><dd>12</dd></dl></div></div>');
+ // zwykły blok z linią „ze spisu:” dostaje karty bez wariantu szerokiego
+ assert.match((await karty82(':::kontakty\n\n- *Rola* **Sekretariat**\n\n  ze spisu: Anna Nowak\n\n:::')).html,/^<div class="kontakty"><div>[^]*class="osoba"/);
+ await assert.rejects(render(':::pary{szerokie}\n\n- **A:** b\n\n:::','strona'),/Opcja \{szerokie\} działa tylko w bloku :::kontakty \(tu: pary\)/);
+});
+
+test('pusta para w :::pary: znacznik na Podglądzie z nazwą sekcji na plakietce, na stronie publicznej wiersz znika',async()=>{
+ const md='## Dane formalne {#dane-formalne}\n\n:::pary\n\n- **NIP:** 896-000-54-08\n- **REGON:**\n\n:::';
+ const podglad=await karty82(md);
+ assert.match(podglad.html,/<dt>NIP<\/dt><dd>896-000-54-08<\/dd><dt>REGON<\/dt><dd><span class="do-uzup" data-do-uzupelnienia=""[^>]*>DO UZUPEŁNIENIA<\/span><\/dd>/);
+ assert.deepEqual(podglad.braki,[{rodzaj:'dane',opis:'Dane formalne: REGON'}]);
+ const publ=(await karty82(md,{podglad:false})).html;
+ assert.match(publ,/<dl class="pary"><dt>NIP<\/dt><dd>896-000-54-08<\/dd><\/dl>/);assert.doesNotMatch(publ,/REGON|do-uzup/);
+ // same puste pary: blok znika
+ assert.equal((await karty82(':::pary\n\n- **REGON:**\n\n:::',{podglad:false})).html.trim(),'');
+});
+
+test('pusta para: bez opcji braki decyduje TYLKO_OPUBLIKOWANE (budowa publiczna bez znaczników)',async()=>{
+ const md=':::pary\n\n- **A:** b\n- **REGON:**\n\n:::';
+ const przed=process.env.TYLKO_OPUBLIKOWANE;
+ try{
+  delete process.env.TYLKO_OPUBLIKOWANE;assert.match(await render(md,'strona'),/DO UZUPEŁNIENIA/);
+  process.env.TYLKO_OPUBLIKOWANE='1';const publ=await render(md,'strona');assert.doesNotMatch(publ,/DO UZUPEŁNIENIA|TO BE COMPLETED|REGON/);
+ }finally{ if(przed===undefined) delete process.env.TYLKO_OPUBLIKOWANE; else process.env.TYLKO_OPUBLIKOWANE=przed; }
+});
+
+test('::kontakt-instytutu i ::w-sieci: miejsce w tekście, raz na stronę, tylko zwykłe Strony; bez danych znikają razem z sekcją',async()=>{
+ const md='::kontakt-instytutu\n\n## Sekretariaty {#sekretariaty}\n\nTekst.\n\n## Instytut w sieci {#w-sieci}\n\n::w-sieci';
+ const html=await render(md,'strona',{wstawki:{'kontakt-instytutu':true,'w-sieci':()=>true}});
+ assert.match(html,/^<!--wstaw:kontakt-instytutu-->\s*<h2 id="sekretariaty">/);assert.match(html,/<h2 id="w-sieci">Instytut w sieci<\/h2>\s*<!--wstaw:w-sieci-->/);
+ const bez=await render(md,'strona',{wstawki:{'kontakt-instytutu':false,'w-sieci':false}});
+ assert.doesNotMatch(bez,/wstaw:|w-sieci/);assert.match(bez,/^<h2 id="sekretariaty">/);
+ await assert.rejects(render('::w-sieci\n\n::w-sieci','strona',{wstawki:{'w-sieci':true}}),/Powtórzona wstawka w-sieci/);
+ await assert.rejects(render('::kontakt-instytutu','specjalnosc'),/dla zwykłych stron/);
+ await assert.rejects(render('::w-sieci','kierunek'),/dla zwykłych stron/);
+});
+
+test('dane wstawek: kontakt Instytutu z drugim telefonem, adresy mapy, linki w sieci — puste pola znikają',()=>{
+ assert.deepEqual(kontaktInstytutu({adres:' pl. Grunwaldzki 2 ',telefon:'+48 71 375 74 01',telefon_2:'+48 71 328 07 17',email:''}),
+  {adres:'pl. Grunwaldzki 2',telefon:'+48 71 375 74 01',telefon_2:'+48 71 328 07 17',email:undefined,jest:true});
+ assert.equal(kontaktInstytutu(undefined).jest,false);assert.equal(kontaktInstytutu({telefon:'  '}).jest,false);
+ assert.equal(telHref('+48 71 328 07 17'),'tel:+48713280717');
+ assert.deepEqual(adresyMapy('',  'pl'),{});
+ const m=adresyMapy('pl. Grunwaldzki 2, 50-384 Wrocław','en');
+ assert.match(m.mapa,/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Instytut%20Matematyczny/);assert.match(m.mapaEmbed,/&output=embed&hl=en$/);
+ const portal={adres:'https://example.org',etykieta:'IM Home',opis:'Portal usług Instytutu'};
+ assert.deepEqual(linkiWSieci({facebook:'https://facebook.example/x',youtube:'https://youtube.example/y'},portal,'pl'),[
+  {adres:'https://facebook.example/x',etykieta:'Facebook',ikona:'facebook'},{adres:'https://youtube.example/y',etykieta:'YouTube',ikona:'youtube'},
+  {adres:'https://example.org',etykieta:'IM Home: portal usług Instytutu'}]);
+ assert.deepEqual(linkiWSieci({},{...portal,opis:'Institute services portal'},'en'),[{adres:'https://example.org',etykieta:'IM Home: Institute services portal'}]);
+ assert.deepEqual(linkiWSieci({facebook:' '},undefined,'pl'),[]);
+ assert.deepEqual(linkiWSieci({},{adres:'',etykieta:'IM Home'},'pl'),[]);
 });

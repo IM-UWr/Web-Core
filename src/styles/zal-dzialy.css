@@ -112,26 +112,7 @@
   .z-dz-suk-kr { display: none; }
   .z-dz-suk-tr { display: contents; }
 
-  /* Instytut: kontakt i dojazd — podpisy zamiast ikon, mapa po kliknięciu */
-  .z-dz-kont { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 48px; margin-top: 22px; }
-  .z-dz-kont .nazwa { margin: 0 0 10px; font-family: var(--f-display); font-weight: 500; font-size: 22px; color: var(--ink); }
-  .z-dz-kont dl { margin: 0; }
-  .z-dz-kont dl > div { display: grid; grid-template-columns: 90px 1fr; padding: 11px 0; border-bottom: 1px solid var(--line); }
-  .z-dz-kont dt { font-size: 13px; font-weight: 700; color: var(--muted); }
-  .z-dz-kont dd { margin: 0; font-size: 17px; color: var(--ink); }
-  .z-dz-kont dd a { color: inherit; text-decoration-color: color-mix(in srgb, var(--d-a) 50%, transparent); text-underline-offset: 3px; }
-  .z-dz-kont dd a:hover { color: var(--d-a); text-decoration-line: underline; }
-  .z-dz-mapa { position: relative; display: grid; place-items: center; min-height: 250px; overflow: hidden; border: 1px solid var(--line); background:
-    repeating-linear-gradient(28deg, transparent 0 38px, color-mix(in srgb, var(--d-a) 12%, transparent) 38px 39px),
-    repeating-linear-gradient(-62deg, transparent 0 54px, color-mix(in srgb, var(--d-a) 9%, transparent) 54px 55px), var(--d-t); }
-  .z-dz-mapa button { display: grid; justify-items: center; gap: 4px; max-width: 360px; padding: 18px 26px; border: 0; background: var(--bg);
-    box-shadow: 0 0 0 1px var(--line); font: inherit; color: var(--ink); cursor: pointer; text-align: center; }
-  .z-dz-mapa button:hover { box-shadow: 0 0 0 1px var(--d-a); }
-  .z-dz-mapa button:hover .t { color: var(--d-a); }
-  .z-dz-mapa button svg { width: 26px; height: 26px; fill: none; stroke: var(--d-a); stroke-width: 1.8; }
-  .z-dz-mapa .t { font-weight: 700; font-size: 15.5px; }
-  .z-dz-mapa .s { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-  .z-dz-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* Instytut: kontakt i dojazd — reguły bloku (także na stronie /instytut/kontakt, zlecenie 82) w src/styles/zal-kontakt.css */
 
   /* Nauka: karty projektów */
   .z-dz-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(220px, 22%), 1fr)); gap: 36px; margin-top: 4px; }
