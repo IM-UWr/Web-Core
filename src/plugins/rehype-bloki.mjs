@@ -378,6 +378,45 @@ function pytania(nodes) {
   return out;
 }
 
+// ---------- tabela z klikalnymi wierszami (:::tabela{klikalne}, zlecenie 78, makieta Infrastruktury informatycznej) ----------
+// Wiersz, którego pierwsza komórka to jeden link, dostaje tr.klik, a link a.cel (CSS rozciąga go na cały wiersz, bez zagnieżdżania
+// linków; inne linki w wierszu leżą nad nim). Pod tabelą, w tym samym bloku, najwyżej jedno pytanie ### z odpowiedzią — jak w :::pytania;
+// staje się ostatnim wierszem tabeli tr.pyt z jedną komórką na wszystkie kolumny: details > summary (pytanie i strzałka) + div (odpowiedź).
+const STRZALKA_PYTANIA = '<svg class="znak" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const ZAPIS_KLIKALNEJ = 'Zapis: :::tabela{klikalne}, tabela Markdown, pod nią nieobowiązkowo jedno pytanie ### z odpowiedzią, :::.';
+function naKlikalna(b, n, fail, transform) {
+  const [tab, ...reszta] = b;
+  if (!jest(tab, 'table')) fail(`Blok tabela{klikalne} zaczyna się od tabeli Markdown${b.some((x) => jest(x, 'h3')) ? ' (pytanie ### stoi pod tabelą)' : ''}. ${ZAPIS_KLIKALNEJ}`, n);
+  if (reszta.some((x) => jest(x, 'table'))) fail(`Blok tabela{klikalne} ma jedną tabelę. ${ZAPIS_KLIKALNEJ}`, n);
+  if (reszta.length && !jest(reszta[0], 'h3')) fail(`Pod tabelą w bloku tabela{klikalne} może stać tylko pytanie ### z odpowiedzią. ${ZAPIS_KLIKALNEJ}`, n);
+  const naglowki = reszta.filter(jestNaglowkiem);
+  if (naglowki.length > 1) fail(`Blok tabela{klikalne} ma najwyżej jedno pytanie ###. ${ZAPIS_KLIKALNEJ}`, n);
+  if (naglowki.length === 1 && reszta.length === 1) fail(`Pytanie ### w bloku tabela{klikalne} wymaga odpowiedzi pod nim. ${ZAPIS_KLIKALNEJ}`, n);
+  tab.properties = { ...tab.properties, className: ['tab', 'klikalne'] };
+  const czesci = bloki(tab);
+  const wiersze = (cz) => (cz ? bloki(cz).filter((x) => jest(x, 'tr')) : []);
+  let tbody = czesci.find((x) => jest(x, 'tbody'));
+  for (const tr of wiersze(tbody)) {
+    const td = bloki(tr)[0];
+    const d = td ? bloki(td) : [];
+    if (d.length !== 1 || !jest(d[0], 'a')) continue;
+    tr.properties = { ...tr.properties, className: ['klik'] };
+    const kl = d[0].properties.className;
+    d[0].properties.className = [...(Array.isArray(kl) ? kl : kl ? [kl] : []), 'cel'];
+  }
+  if (naglowki.length) {
+    const [h, ...odp] = reszta;
+    const kolumn = Math.max(1, ...czesci.flatMap(wiersze).map((tr) => bloki(tr).filter((c) => jest(c, 'td') || jest(c, 'th')).length));
+    const pyt = el('tr', 'pyt', [el('td', null, [el('details', null, [
+      el('summary', null, [el('span', null, h.children), { type: 'raw', value: STRZALKA_PYTANIA }]),
+      el('div', null, transform(odp)),
+    ])], { colSpan: kolumn })]);
+    if (!tbody) { tbody = el('tbody'); tab.children.push(tbody); }
+    tbody.children.push(pyt);
+  }
+  return tab;
+}
+
 // ---------- lista z kreskami (specjalność: „Co będziesz umieć”, „Przykładowe tematy prac”) ----------
 // Punkt w jednej linii: sam tekst (bez <p>, także z listy „luźnej”, jaką bywa zapis edytora). opisPo: „Tytuł — opis” →
 // tytuł i span.sp-opis „ — opis”; tytuł wyglądający na polski na stronie EN (ctx.polski) w <span lang="pl">.
@@ -626,7 +665,8 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
     }
     if (kind === 'tabela') {
       const b = bloki(n);
-      if (b.length !== 1 || !jest(b[0], 'table')) fail('Blok tabela wymaga jednej tabeli Markdown.', n);
+      if (n.properties.dataKlikalne !== undefined) return [naKlikalna(b, n, fail, transform)];
+      if (b.length !== 1 || !jest(b[0], 'table')) fail(`Blok tabela wymaga jednej tabeli Markdown.${b.some((x) => jest(x, 'h3')) ? ' Pytanie ### pod tabelą działa w bloku :::tabela{klikalne}.' : ''}`, n);
       b[0].properties = { ...b[0].properties, className: ['tab'] };
       return b;
     }

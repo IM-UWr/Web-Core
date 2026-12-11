@@ -156,6 +156,28 @@ Do:
 - w Treści EN wystarczy pusty blok (`:::grafik` i `:::`) — grafik przyjdzie z wersji polskiej;
 - linia, której strona nie rozumie, nie psuje budowy: nie ma jej w planie, a na Podglądzie nad planem stoi czerwona ramka z numerem linii i powodem.
 
+Tabela z klikalnymi wierszami (zlecenie 78). Gdy pierwsza komórka wiersza to sam link, cały wiersz prowadzi pod ten adres. Pod tabelą może stać jedno pytanie `###` z odpowiedzią: strona pokaże je jako ostatni, rozwijany wiersz:
+
+```markdown
+:::tabela{klikalne}
+
+| Konto | Do czego | Logowanie |
+| --- | --- | --- |
+| [Konto w sieci Instytutu](https://im-math.pl) | komputery w pracowniach i portal IM Home | login i hasło z sieci Instytutu |
+| [Konto `@math.uni.wroc.pl` (Google)](https://accounts.google.com) | Gmail, Google Drive | adres `@math.uni.wroc.pl` |
+
+### Masz w przeglądarce prywatne konto Google albo Microsoft?
+
+Konto Instytutu lub uczelni można dodać obok prywatnego.
+
+:::
+```
+
+- najwyżej jedno pytanie, zawsze pod tabelą i zawsze z odpowiedzią;
+- wiersz bez linku w pierwszej komórce zostaje zwykły (nieklikalny).
+
+Powrót do strony nadrzędnej jest w banerze, nie dopisuj go na końcu treści (zlecenie 79).
+
 Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::specjalnosci`, wstawki `::opiekun`, `::seminaria`, `::wybor`) opisuje `dok/jawny-markdown.md`.
 
 ## Strony z listą, sekcje przenoszone, karty

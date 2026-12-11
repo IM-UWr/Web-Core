@@ -40,6 +40,7 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `:::linki` | Lista odnośników `- [Nazwa](adres)`, opcjonalny opis po `—`. Na komputerze dwie kolumny; przy dokładnie trzech odnośnikach trzy, jeśli kolumna treści jest dość szeroka. |
 | `:::pliki` | Lista dokumentów w tym samym zapisie, z typem pliku i ikoną. |
 | `:::tabela` | Jedna tabela Markdown z wyglądem tabeli blokowej. Zwykła tabela wewnątrz `proza` pozostaje tabelą opisową. |
+| `:::tabela{klikalne}` | Zlecenie 78. Tabela jak w `:::tabela`, ale wiersz, którego pierwsza komórka to sam link (`[Nazwa](adres)`), jest klikalny w całości: nazwa pogrubiona, po najechaniu tło w odcieniu działu i nazwa w kolorze działu, fokus z klawiatury na całym wierszu. Wiersze bez linku zostają zwykłe. Pod tabelą, w tym samym bloku, można dodać jedno pytanie: nagłówek `###` i odpowiedź pod nim (akapity, lista). Strona pokazuje je jako ostatni, rozwijany wiersz tabeli na całą szerokość. Błąd budowy: dwa pytania, pytanie bez odpowiedzi, pytanie bez tabeli, inny nagłówek lub akapit pod tabelą, druga tabela, `{klikalne}` przy innym bloku. Wzór: strona „Infrastruktura informatyczna”, sekcja `#konta`. |
 | `:::kreski` | Zwykła lista z kreskami. |
 | `:::tematy` | Lista tematów; opis po `—` jest przygaszony. |
 | `:::pytania` | Każdy nagłówek `###` tworzy rozwijany punkt, odpowiedź znajduje się pod nim. Znak zapytania nie jest wymagany. |
@@ -53,6 +54,8 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `::seminaria` | Tylko specjalność: wstawia odnośniki do seminariów wybranych w formularzu. |
 | `::wybor` | Tylko specjalność: wstawia ramkę z odnośnikiem do terminów i formularzy na stronie kierunku. |
 | `::kontakt` | Tylko zwykłe Strony (Treść i Treść EN): wstawia blok kontaktu z osobami wybranymi w polu „Osoby ze spisu (kontakt)” — funkcja ze spisu, imię i nazwisko, e-mail, telefon i pokój. Dane są z aktualnego spisu pracowników, więc zmieniają się same. |
+
+**Bez podwójnych kresek (zlecenie 78).** Blok z własną dolną linią (tabela, `:::pytania`, `:::pary`, `:::pliki`, `:::linki`) stojący na samym końcu sekcji, tuż przed następnym `##`, nie ma tej linii: sekcję zamyka kreska nad nagłówkiem. To samo robią listy w szablonach (referaty seminarium, prace w Publikacjach, daty zakładu, wpisy „Warto wiedzieć”, spis pracowników, pliki w programie kierunku i w kalendarzu). Nic nie trzeba wpisywać, robi to styl strony (`src/styles/zal-tresc.css`).
 
 Każdy blok otwarty `:::nazwa` zamknij osobną linią `:::`. Przed i po znacznikiem zostaw pustą linię. Wstawki `::opiekun`, `::seminaria`, `::wybor`, `::kontakt` nie mają zamknięcia i mogą wystąpić tylko raz na stronę. Jeśli nie ma danych opiekunów lub seminariów, odpowiednia wstawka jest pomijana. Nic nie jest dopisywane bez wstawki.
 

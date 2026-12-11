@@ -114,7 +114,10 @@ export default function remarkJawneBloki() {
         node.data = { ...node.data, hName: 'div', hProperties: {
           ...(block ? { dataBlok: node.name } : { dataWstawka: node.name }),
           ...(node.attributes?.tytul ? { dataTytul: node.attributes.tytul } : {}),
+          // :::tabela{klikalne} (zlecenie 78): wiersze z linkiem w pierwszej komórce klikalne w całości, pytanie ### pod tabelą
+          ...(node.attributes && Object.hasOwn(node.attributes, 'klikalne') ? { dataKlikalne: '' } : {}),
         } };
+        if (node.data.hProperties.dataKlikalne !== undefined && node.name !== 'tabela') file.fail(`Opcja {klikalne} działa tylko w bloku :::tabela (tu: ${node.name}).`, node);
         // Grafik (zlecenie 45): linie bloku czytamy z tekstu źródłowego, bo Markdown w środku nie ma znaczenia; dalej
         // (rehype-bloki.mjs) parser z src/lib/grafik.mjs. Wnętrze nie idzie do drzewa, więc nic w nim nie zatrzyma budowy.
         if (block && node.name === 'grafik') {

@@ -107,6 +107,44 @@ body .tresc .kafelek-akcje .akcja.dalej a:not(.zew)::after { content: '\00a0→'
 .tresc table.tab td { padding: 11px 18px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tresc table.tab td:first-child { color: var(--ink); }
 .tresc table.tab td:last-child { white-space: normal; min-width: 14em; }
+/* tabela z klikalnymi wierszami (:::tabela{klikalne}, zlecenie 78, makieta Infrastruktury informatycznej; HTML: naKlikalna w rehype-bloki.mjs).
+   Wiersz tr.klik (pierwsza komórka to sam link a.cel) klikalny w całości: link rozciągnięty na wiersz pseudoelementem ::before (::after linku
+   poza stronę to strzałka ↗ z global.css); po najechaniu tło w odcieniu działu (var(--d-t), w Instytucie #FAEFE1; tryb ciemny z tokenów) i nazwa
+   w kolorze działu; nazwa pogrubiona (600) w kolorze nagłówków; pierwsza kolumna z wcięciem 12 px, żeby tło nie zaczynało się równo z tekstem.
+   Ostatni wiersz tr.pyt: pytanie na całą szerokość (details/summary) w stylu nazw, strzałka w kolorze tekstu obraca się po rozwinięciu,
+   odpowiedź zwykłym tekstem; bez dolnej kreski (zamyka kreska sekcji). Fokus z klawiatury: obrys całego wiersza. */
+body .tresc table.tab.klikalne :is(th, td):first-child { padding-left: 12px; }
+body .tresc table.tab.klikalne tr:is(.klik, .pyt) { transition: background-color var(--t-krotki) var(--rytm); }
+body .tresc table.tab.klikalne tr.klik { position: relative; cursor: pointer; }
+body .tresc table.tab.klikalne tr.klik:hover, body .tresc table.tab.klikalne tr.pyt:has(summary:hover) { background: var(--d-t); }
+body .tresc table.tab.klikalne a.cel { font-weight: 600; color: var(--ink); text-decoration: none; }
+body .tresc table.tab.klikalne a.cel::before { content: ''; position: absolute; inset: 0; }
+body .tresc table.tab.klikalne tr.klik:hover a.cel { color: var(--d-a); }
+body .tresc table.tab.klikalne a.cel:focus-visible { outline: none; }
+body .tresc table.tab.klikalne a.cel:focus-visible::before { outline: 2px solid var(--d-a); outline-offset: -2px; }
+body .tresc table.tab.klikalne tr.klik a:not(.cel) { position: relative; z-index: 1; }
+body .tresc table.tab.klikalne tr.pyt > td { padding: 0; border-bottom: 0; color: var(--text); font-weight: 400; }
+body .tresc table.tab.klikalne tr.pyt summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; box-sizing: border-box;
+  padding: 4px 18px 4px 12px; list-style: none; cursor: pointer; font-weight: 600; color: var(--ink); transition: color var(--t-krotki) var(--rytm); }
+body .tresc table.tab.klikalne tr.pyt summary::-webkit-details-marker { display: none; }
+body .tresc table.tab.klikalne tr.pyt summary:hover { color: var(--d-a); }
+body .tresc table.tab.klikalne tr.pyt summary:focus-visible { outline: 2px solid var(--d-a); outline-offset: -2px; }
+body .tresc table.tab.klikalne tr.pyt .znak { flex: none; transition: transform var(--t-krotki) var(--rytm); }
+body .tresc table.tab.klikalne tr.pyt details[open] .znak { transform: rotate(180deg); }
+body .tresc table.tab.klikalne tr.pyt details > div { max-width: 42.7em; padding: 2px 18px 10px 12px; line-height: 1.6; }
+body .tresc table.tab.klikalne tr.pyt details > div > :is(p, ul, ol) { margin: 0 0 10px; }
+body .tresc table.tab.klikalne tr.pyt details > div > :last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  body .tresc table.tab.klikalne :is(tr, summary, .znak) { transition: none; }
+}
+/* telefon: tabela w bloki jak każda tabela treści (wiersz pod wierszem); wcięcie 12 px na całym wierszu, pytanie zawija tekst */
+@media (max-width: 1023px), (max-height: 500px) and (pointer: coarse) {
+  body .tresc table.tab.klikalne tr { padding-left: 12px; padding-right: 12px; }
+  body .tresc table.tab.klikalne :is(th, td):first-child { padding-left: 0; }
+  body .tresc table.tab.klikalne tr.pyt { padding: 0; border-bottom: 0; }
+  body .tresc table.tab.klikalne tr.pyt summary { padding-right: 12px; }
+  body .tresc table.tab.klikalne tr.pyt details > div { padding-right: 12px; }
+}
 /* przełącznik wariantów (np. roczniki programu): pasek przycisków jak na Planie zajęć, pod nim panel */
 .tresc .tresc-taby { display: inline-flex; flex-wrap: wrap; margin: 4px 0 16px; border: 1px solid var(--line-ui); }
 .tresc .tresc-taby button { margin: 0; padding: 7px 12px; border: 0; border-radius: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.6;
@@ -278,6 +316,32 @@ body .tresc .prose dl.pary > :nth-last-child(-n+2) { border-bottom: 1px solid va
   body .tresc .prose tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
   body .tresc .prose td { padding: 0; border: 0; }
   body .tresc .prose td:first-child { font-weight: 700; }
+}
+
+/* ---------- bez podwójnych kresek (zlecenie 78, A2; decyzja właściciela 11.12.2026) ----------
+   Blok z własną dolną linią stojący na samym końcu sekcji, tuż nad kreską oddzielającą sekcje, traci tę linię: zamyka go kreska sekcji.
+   Linia robi się przezroczysta (bez zmiany wysokości, układ się nie przesuwa). Koniec sekcji to:
+   - w treści z Markdownu (.prose): element tuż przed ## (h2 z kreską nad sobą);
+   - w szablonie podstrony: ostatni element sekcji z kreską pod spodem (.z-pd-tresc.tresc > section, poza ostatnią), także w jednej
+     albo dwóch otoczkach (div.prose, div.ww2-tresc > div.prose), a przy przełączanych panelach (program kierunku div.kier-prog,
+     semestr section.kd-sem) ostatni element każdego panelu, za którym stoją już tylko panele (widoczny bywa pierwszy z nich);
+   - w spisie pracowników: ostatni element grupy z kreską pod spodem (.zp-sek, poza ostatnią).
+   Bloki: tabela (ostatni wiersz), pytania (ostatnie pytanie), pary (ostatnia para), pliki, lista linków (ostatni rząd: na komputerze
+   dwie ostatnie pozycje, przy dokładnie trzech w trzech kolumnach — wszystkie, na telefonie ostatnia), listy wierszy z kreską pod każdym
+   (referaty seminarium .ref, prace w Publikacjach ol.prace, daty zakładu ul.zk-daty, wpisy Warto wiedzieć ul.ww-lista i ul.ww2-l,
+   pracownicy ul.zp-lista). Miejsca w dist: raport zlecenia 78 w dzienniku. */
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child):is(table) > tbody > tr:last-child,
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child):is(table) > tbody > tr:last-child > td,
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).faq > details:last-child,
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).pary > :nth-last-child(-n+2),
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child):is(ul.pliki, ol.prace, ul.zk-daty, ul.ww-lista, ul.ww2-l, ul.zp-lista) > li:last-child,
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).linki > li:nth-last-child(-n+2) > a,
+:is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child > :last-child, .z-prac .zp-sek:not(:last-child) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).ref { border-bottom-color: transparent; }
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  :is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).linki:has(> li:nth-child(3):last-child) > li > a { border-bottom-color: transparent; }
+}
+@media (max-width: 1023px), (max-height: 500px) and (pointer: coarse) {
+  :is(body .tresc .prose > :has(+ h2), .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :last-child > :last-child, .z-pd-tresc.tresc > section:not(:last-of-type) > :is([role=tabpanel], [data-ps-panel]):not(:has(~ :not([role=tabpanel], [data-ps-panel]))) > :last-child).linki > li:nth-last-child(2) > a { border-bottom-color: var(--line); }
 }
 
 /* Lista wyboru (zlecenie 11, zalecenie 4): jak pole szukania na Planie zajęć — ramka 1 px, bez zaokrągleń, 15 px, 8 px 12 px,

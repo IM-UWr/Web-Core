@@ -190,3 +190,52 @@ test('zlecenie 53: {#id} bez spacji przy ## i przy ### (bez trybu ww)',async()=>
  assert.doesNotMatch(html,/\{#/);
  const s=await render('## Tytuł{#a}\n\nA.','strona');assert.match(s,/<h2 id="a">Tytuł<\/h2>/);assert.doesNotMatch(s,/\{#/);
 });
+
+// Zlecenie 78 (A1): :::tabela{klikalne}. Wiersz, którego pierwsza komórka to sam link, dostaje tr.klik, a link klasę cel (CSS rozciąga go
+// na wiersz). Jedno pytanie ### pod tabelą staje się ostatnim wierszem tr.pyt na całą szerokość (details/summary).
+const TAB_KONT='| Konto | Do czego |\n| --- | --- |\n| [Sieć](https://im-math.pl) | pracownie |\n| [UWr](https://www.microsoft365.com) | eduroam |\n| Bez linku | opis |\n| [A](/a) i [B](/b) | dwa linki |';
+test('tabela{klikalne}: wiersze z jednym linkiem w pierwszej komórce klikalne, pozostałe zwykłe, bez pytania',async()=>{
+ const html=await render(`:::tabela{klikalne}\n\n${TAB_KONT}\n\n:::`,'strona');
+ assert.match(html,/<table class="tab klikalne">/);
+ assert.equal((html.match(/<tr class="klik">/g)||[]).length,2);
+ assert.match(html,/<tr class="klik">\s*<td><a href="https:\/\/im-math\.pl" class="cel">Sieć<\/a><\/td>/);
+ assert.match(html,/<tr>\s*<td>Bez linku<\/td>/);assert.match(html,/<tr>\s*<td><a href="\/a">A<\/a> i <a href="\/b">B<\/a><\/td>/);
+ assert.doesNotMatch(html,/class="pyt"|<details/);
+});
+test('tabela{klikalne}: bez linków to zwykła tabela .tab.klikalne, bez wierszy klikalnych',async()=>{
+ const html=await render(':::tabela{klikalne}\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n:::','strona');
+ assert.match(html,/<table class="tab klikalne">/);assert.doesNotMatch(html,/class="klik"|class="pyt"/);
+});
+test('tabela{klikalne}: pytanie ### pod tabelą to ostatni wiersz z colspan, odpowiedź z akapitami i listą',async()=>{
+ const html=await render(`:::tabela{klikalne}\n\n${TAB_KONT}\n\n### Masz prywatne konto?\n\nOdpowiedź:\n\n- **Google:** jedno\n- **Microsoft 365:** drugie\n\nKoniec.\n\n:::`,'strona');
+ assert.match(html,/<tr class="pyt"><td colspan="2"><details><summary><span>Masz prywatne konto\?<\/span><svg class="znak"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/summary><div>\s*<p>Odpowiedź:<\/p>\s*<ul>[\s\S]*<strong>Google:<\/strong>[\s\S]*<\/ul>\s*<p>Koniec\.<\/p>\s*<\/div><\/details><\/td><\/tr><\/tbody>\s*<\/table>/);
+ assert.doesNotMatch(html,/<h3/);
+ assert.equal((html.match(/<table/g)||[]).length,1);
+});
+test('tabela{klikalne}: błędy zapisu — dwa pytania, pytanie bez tabeli, pytanie bez odpowiedzi, inny nagłówek, druga tabela, opcja przy innym bloku',async()=>{
+ const t='| a | b |\n| --- | --- |\n| [x](/x) | 2 |';
+ await assert.rejects(render(`:::tabela{klikalne}\n\n${t}\n\n### Jedno?\n\nA.\n\n### Drugie?\n\nB.\n\n:::`,'strona'),/najwyżej jedno pytanie/);
+ await assert.rejects(render(':::tabela{klikalne}\n\n### Pytanie?\n\nOdpowiedź.\n\n:::','strona'),/zaczyna się od tabeli Markdown \(pytanie ### stoi pod tabelą\)/);
+ await assert.rejects(render(`:::tabela{klikalne}\n\n${t}\n\n### Pytanie?\n\n:::`,'strona'),/wymaga odpowiedzi/);
+ await assert.rejects(render(`:::tabela{klikalne}\n\n${t}\n\n#### Pytanie?\n\nA.\n\n:::`,'strona'),/może stać tylko pytanie ###/);
+ await assert.rejects(render(`:::tabela{klikalne}\n\n${t}\n\nAkapit.\n\n:::`,'strona'),/może stać tylko pytanie ###/);
+ await assert.rejects(render(`:::tabela{klikalne}\n\n${t}\n\n${t}\n\n:::`,'strona'),/jedną tabelę/);
+ await assert.rejects(render(':::pytania{klikalne}\n\n### P?\n\nO.\n\n:::','strona'),/tylko w bloku :::tabela/);
+ await assert.rejects(render(`:::tabela\n\n${t}\n\n### Pytanie?\n\nO.\n\n:::`,'strona'),/działa w bloku :::tabela\{klikalne\}/);
+});
+// Zlecenie 78 (A2): blok z własną dolną linią na końcu sekcji traci ją, bo sekcję zamyka kreska nad ## (CSS w zal-tresc.css). Reguła działa,
+// gdy blok jest bezpośrednio przed <h2> w tej samej .prose — to sprawdza HTML; a reguła CSS obejmuje wszystkie bloki z dolną linią.
+test('bez podwójnych kresek: blok na końcu sekcji stoi tuż przed ## i reguła CSS obejmuje bloki z dolną linią',async()=>{
+ const md=(blok)=>`## Pierwsza\n\n${blok}\n\n## Druga\n\nTekst.`;
+ for(const [blok,znak] of [
+  [':::tabela{klikalne}\n\n| a | b |\n| --- | --- |\n| [x](/x) | 2 |\n\n### P?\n\nO.\n\n:::',/<\/table>\s*<h2/],
+  [':::tabela\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n:::',/<\/table>\s*<h2/],
+  [':::pytania\n\n### P?\n\nO.\n\n:::',/<\/details><\/div>\s*<h2/],
+  [':::pary\n\n- **A:** 1\n- **B:** 2\n\n:::',/<\/dl>\s*<h2/],
+ ]) assert.match(await render(md(blok),'strona'),znak,blok);
+ const css=await (await import('node:fs/promises')).readFile(new URL('../styles/zal-tresc.css',import.meta.url),'utf8');
+ const a2=css.slice(css.indexOf('bez podwójnych kresek'),css.indexOf('/* Lista wyboru'));
+ assert.match(a2,/body \.tresc \.prose > :has\(\+ h2\)/);
+ for(const s of [':is(table) > tbody > tr:last-child > td','.faq > details:last-child','.pary > :nth-last-child(-n+2)','ul.pliki','.linki > li','.ref ','ol.prace','ul.zk-daty','ul.ww-lista','ul.ww2-l','ul.zp-lista']) assert.ok(a2.includes(s),s);
+ assert.match(a2,/border-bottom-color: transparent/);
+});
