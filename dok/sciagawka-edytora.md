@@ -13,7 +13,7 @@ Strony i strony działów (jawny Markdown):
 
 > Jawny Markdown: ## rozpoczyna sekcję i pozycję spisu; {#id} zachowuje adres sekcji. Zwykły tekst jest prozą domyślnie; nie wymaga otaczających znaczników. Specjalne układy wymagają znaczników, np. :::kafelki, :::etapy, :::zakladki. Komentarze <!-- … --> objaśniają bloki; na stronie ich nie widać. Zachowaj pasujące końcowe dwukropki. Plik PDF: wgraj w „Media” i w linku wpisz, gdzie leży w Media: [tekst](nazwa.pdf), w folderze: [tekst](folder/nazwa.pdf); z innego repozytorium: [tekst](Web-Nauka/nazwa.pdf). Po wgraniu sprawdź nazwę w Media: gdy taka już jest, CMS dopisze -1. Wygląd sprawdzaj po przebudowaniu strony (Podgląd).
 
-W „Stronach studiów” (Web-Studia) lista przykładowych bloków ma też `:::pary` (zlecenie 45). `:::grafik` opisuje formularz „Tutornia” w osobnym repozytorium Web-Tutornia (od 22.11.2026, zlecenie 64; w Treści EN pusty blok wstawia plan z wersji polskiej). Formularz dopisuje do tego, co dotyczy danej strony, np. na stronie działu Instytut: „Zdanie nad ostatnimi sukcesami: na końcu, pod „## Ostatnie sukcesy {#sukcesy}””; na stronie Pracownicy: „tekst stoi nad listą osób”. Kierunki i specjalności mają własny, dłuższy opis (Web-Studia).
+W „Stronach studiów” (Web-Studia) lista przykładowych bloków ma też `:::pary` (zlecenie 45). `:::grafik` opisuje formularz „Tutornia” w osobnym repozytorium Web-Tutornia (od 22.11.2026, zlecenie 64; w Treści EN pusty blok wstawia plan z wersji polskiej). Formularz dopisuje do tego, co dotyczy danej strony, np. na stronie działu Instytut: „Zdanie nad ostatnimi sukcesami: na końcu, pod „## Ostatnie sukcesy {#sukcesy}””; na stronie Pracownicy: „tekst stoi nad listą osób”. Kierunki i specjalności mają własny, dłuższy opis (Web-Studia). W Stronach w Web-Instytut, Web-Nauka i Web-Studia opis ma też zdanie o wstawce `::kontakt` (zlecenie 75).
 
 Wpisy (zwykły Markdown):
 
@@ -38,6 +38,20 @@ Kafelki:
 
 - **Kategoria A+** — Najwyższa ocena naukowa dyscypliny w Polsce.
 - **Pomoc na starcie** — Kurs wyrównawczy i tutornia.
+
+:::
+```
+
+Jeden wyróżniony kafelek na środku Strony (zlecenie 75; np. portal usług). Jeden punkt: tytuł, pod nim opis, a link w osobnej linii staje się przyciskiem. Kilka kafelków obok siebie to `:::kafelki`.
+
+```markdown
+:::kafelek
+
+- **IM Home**
+
+  Portal usług Instytutu, w tym zdalnego dostępu do pracowni.
+
+  [im-math.pl](https://im-math.pl)
 
 :::
 ```
@@ -77,6 +91,17 @@ Kontakt:
 
 :::
 ```
+
+Kontakt ze spisu pracowników (zlecenie 75; tylko zwykłe Strony w Web-Instytut, Web-Nauka i Web-Studia, raz na stronę). Osoby wybierasz w polu „Osoby ze spisu (kontakt)” pod Treścią EN, a w Treści i w Treści EN stawiasz w osobnej linii:
+
+```markdown
+::kontakt
+```
+
+- strona pokaże w tym miejscu funkcję ze spisu, imię i nazwisko, e-mail, telefon i pokój każdej wybranej osoby; po zmianie w spisie pracowników dane zmienią się same;
+- wstawka nie ma zamknięcia `:::`; bez wstawki osoby z pola się nie pokażą;
+- puste pole albo osoba, która odeszła: na Podglądzie w tym miejscu stoi znacznik „nie przypisano osoby — uzupełnij w CMS”, na stronie publicznej pozycja znika;
+- dane, których nie ma w spisie (np. wspólny adres zespołu), wpisz zwykłym zdaniem obok albo blokiem `:::kontakty`.
 
 Lista plików (opis po myślniku opcjonalny; `:::linki` = lista zwykłych linków):
 
@@ -209,12 +234,12 @@ Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::
 
 > **Osoby wybieraj z listy; ręcznie tylko osoby spoza Instytutu. Po odejściu pracownika odznacz »Pracuje w Instytucie«, nie usuwaj.**
 
-- **Pola „… ze spisu”:** kierownik zakładu (Web-Instytut → Zakłady → Karta → Kierownik), dyrekcja i władze Wydziału („Osoba ze spisu”), osoby sekretariatu (Web-Instytut → Władze), kierownik grantu (Web-Nauka → Projekty i granty), koordynatorzy seminarium (Web-Sem-… → opis seminarium) i opiekunowie specjalności (Web-Studia). Wpisz kilka liter nazwiska (z polskimi literami albo bez) i wybierz osobę z listy. Tytuł, e-mail, pokój, link i zakład strona weźmie ze spisu pracowników, także po zmianie nazwiska albo tytułu.
+- **Pola „… ze spisu”:** kierownik zakładu (Web-Instytut → Zakłady → Karta → Kierownik), dyrekcja i władze Wydziału („Osoba ze spisu”), osoby sekretariatu (Web-Instytut → Władze), kierownik grantu (Web-Nauka → Projekty i granty), koordynatorzy seminarium (Web-Sem-… → opis seminarium), opiekunowie specjalności (Web-Studia) i kontakt na zwykłej Stronie (Web-Instytut, Web-Nauka, Web-Studia → Strony → „Osoby ze spisu (kontakt)”; w tekście pokazuje go wstawka `::kontakt`). Wpisz kilka liter nazwiska (z polskimi literami albo bez) i wybierz osobę z listy. Tytuł, e-mail, pokój, link i zakład strona weźmie ze spisu pracowników, także po zmianie nazwiska albo tytułu.
 - **Pola „… spoza spisu”** (kierownik grantu, koordynatorzy seminarium; przy władzach Wydziału „Osoba spoza spisu”): tylko osoby, których nie ma w spisie, wpisane z tytułem, np. „prof. dr hab. Jan Kowalski”. Na stronie najpierw stoją osoby ze spisu, potem spoza.
 - **Władze:** grupa „Inne dane niż w spisie (zwykle puste)” na dole pozycji. Wypełnij ją tylko wtedy, gdy na stronie władz ma być coś innego niż w spisie (np. wydziałowy e-mail dziekana).
 - **Lista wyboru** to „Katalog pracowników (tylko odczyt)” w każdym z tych repozytoriów. Nie edytuj go: aktualizuje się sam po zmianie spisu (do czasu włączenia automatu robi to administrator skryptem). Nowa osoba pojawia się na liście po tej aktualizacji.
 - **Odejście:** Web-Pracownicy → Pracownicy → osoba → odznacz „Pracuje w Instytucie” (opcjonalnie „Data odejścia”). Usuwanie osób w CMS jest wyłączone. Osoba znika ze spisu pracowników i ze składu zakładu, a przy dawnych grantach zostaje jej nazwisko, bez linku. Na liście wyboru ma dopisek „(były pracownik)”.
-- **Funkcja bez osoby** (puste pole albo osoba, która odeszła: kierownik zakładu, koordynator, opiekun, władze, sekretariat): na Podglądzie w miejscu osoby jest znacznik „nie przypisano osoby — uzupełnij w CMS”, a plakietka stanu budowy ma wiersz „Nie przypisano osoby: … Popraw w CMS →”. Na stronie publicznej ten wiersz znika.
+- **Funkcja bez osoby** (puste pole albo osoba, która odeszła: kierownik zakładu, koordynator, opiekun, władze, sekretariat, kontakt na Stronie): na Podglądzie w miejscu osoby jest znacznik „nie przypisano osoby — uzupełnij w CMS”, a plakietka stanu budowy ma wiersz „Nie przypisano osoby: … Popraw w CMS →”. Na stronie publicznej ten wiersz znika.
 
 ## Gdzie co jest
 
@@ -239,6 +264,7 @@ Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::
 | Deklaracja dostępności, Polityka prywatności, O stronie (linki w stopce) | Web-Ustawienia → formularze o tych nazwach (jawny Markdown; tylko administrator) |
 | Zdjęcia i kadry nagłówków działów, ikony Facebooka i YouTube w stopce | Web-Ustawienia → Strona główna i kontakt → Nagłówki działów; Facebook; YouTube (tylko administrator) |
 | Grafik dyżurów Tutorni (plan, ramka „Teraz”, liczby w banerze, podpis kafelka w Szybkim dostępie) | Web-Tutornia → Tutornia → Treść, blok `:::grafik` (Treść EN: pusty blok) |
+| Blok kontaktu z danymi ze spisu pracowników na zwykłej Stronie (np. Infrastruktura informatyczna) | Web-Instytut / Web-Nauka / Web-Studia → Strony → „Osoby ze spisu (kontakt)” i wstawka `::kontakt` w Treści i Treści EN |
 | Link przy pozycji „W skrócie” (np. „Tutornia →”) | Web-Studia / Web-Instytut / Web-Nauka / Web-Popularyzacja → Strona działu … → „W skrócie” → „Link (opcjonalnie)” |
 | Kafelki „Szybki dostęp” na stronie głównej (pierwsze pięć) | Web-Ustawienia → Kafelki „Na skróty” (tylko właściciel); kafelek z adresem strony z grafikiem dyżurów ma podpis na żywo |
 
