@@ -44,6 +44,18 @@ body .tresc.z-proza .prose > p:first-child { color: inherit; }
 .tresc ul.dwa li { padding: 14px 0 16px; border-top: 1px solid var(--line); }
 .tresc ul.dwa b { display: block; margin-bottom: 4px; font-family: var(--f-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--ink); }
 .tresc ul.dwa li > span:not(.etyk) { display: block; font-size: 15.5px; line-height: 1.55; }
+/* jeden wyróżniony kafelek na środku (blok :::kafelek, zlecenie 75): tło w odcieniu działu, tytuł Brygadą, opis, link jako główny przycisk
+   (selektor z .prose: mocniejszy niż „link pod pozycją” niżej, który z .akcja w treści robi zwykły link) */
+.tresc .kafelek { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; max-width: 480px; margin: 22px auto 26px; padding: 26px 28px 28px;
+  border-radius: 5px; background: var(--d-t); text-align: center; }
+.tresc .kafelek b { font-family: var(--f-display); font-weight: 500; font-size: 30px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+.tresc .kafelek > span, .tresc .kafelek > p:not(.akcja) { max-width: none; margin: 0; font-size: 15.5px; line-height: 1.55; text-wrap: balance; }
+.tresc .kafelek dl.para { margin: 6px 0 0; text-align: left; }
+body .tresc .prose .kafelek .akcja { margin: 12px 0 0; max-width: none; }
+body .tresc .prose .kafelek .akcja a { display: inline-flex; align-items: center; gap: 0; padding: 8px 20px; border: 1px solid var(--d-a); background: var(--d-a); color: var(--bg);
+  font-size: 15px; font-weight: 600; line-height: 1.6; text-decoration: none; transition: border-color var(--t-krotki) var(--rytm), background-color var(--t-krotki) var(--rytm); }
+body .tresc .prose .kafelek .akcja a:hover { border-color: color-mix(in srgb, var(--d-a) 85%, #000); background: color-mix(in srgb, var(--d-a) 85%, #000); color: var(--bg); }
+body .tresc .prose .kafelek .akcja a:focus-visible { outline: 2px solid var(--d-a); outline-offset: 2px; }
 .tresc ul.linki a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line);
   font-family: var(--f-display); font-size: 21px; line-height: 1.3; text-decoration: none; }
 .tresc ul.linki a::after { content: '→'; font-family: var(--f-text); font-size: 15px; color: var(--muted); }
@@ -131,7 +143,7 @@ body .tresc.z-proza .prose > p:first-child { color: inherit; }
 .tresc .kontakty > div { padding-top: 12px; border-top: 2px solid var(--rule); }
 .tresc .kontakty b { display: block; margin: 2px 0 8px; font-family: var(--f-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
-  .tresc a, .tresc .akcja a, .tresc a.przycisk { transition: none; }
+  .tresc a, .tresc .akcja a, .tresc a.przycisk, body .tresc .prose .kafelek .akcja a { transition: none; }
 }
 
 /* ---------- telefon (≤ 1023 px) ---------- */

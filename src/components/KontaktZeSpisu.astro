@@ -1,0 +1,30 @@
+---
+// Zlecenie 75: blok kontaktu ze spisu pracowników w miejscu wstawki ::kontakt (Strony w jawnym Markdownie; dane: kontaktStrony
+// w src/lib/widoki/strona.ts). Wygląd .kontakty jak blok :::kontakty i kierownik zakładu (src/styles/zal-tresc.css): funkcja ze
+// spisu, imię i nazwisko (link, gdy osoba ma stronę domową), e-mail, telefon, pokój. Pozycja bez osoby (tylko Podgląd): znacznik
+// „nie przypisano osoby” (BrakOsoby.astro).
+import Link from './Link.astro';
+import BrakOsoby from './BrakOsoby.astro';
+import { mailHtml } from '../lib/limity.mjs';
+import type { Lang } from '../lib/daty';
+import type { PozycjaKontaktu } from '../lib/widoki/strona';
+
+interface Props { pozycje: PozycjaKontaktu[]; lang: Lang }
+const { pozycje, lang } = Astro.props;
+const T = (pl: string, en: string) => (lang === 'en' ? en : pl);
+---
+<div class="kontakty">
+  {pozycje.map((o) => (
+    <div>
+      {o.funkcja && <span class="etyk">{o.funkcja}</span>}
+      <b data-limit-linii="2">{o.brak ? <BrakOsoby lang={lang} /> : o.strona ? <Link href={o.strona}>{o.nazwa}</Link> : o.nazwa}</b>
+      {(o.email || o.telefon || o.pokoj) && (
+        <dl class="para">
+          {o.email && <><dt>e-mail</dt><dd><a href={`mailto:${o.email}`} data-limit-linii="2" set:html={mailHtml(o.email)} /></dd></>}
+          {o.telefon && <><dt>{T('tel.', 'phone')}</dt><dd>{o.telefon}</dd></>}
+          {o.pokoj && <><dt>{T('pokój', 'room')}</dt><dd>{o.pokoj}</dd></>}
+        </dl>
+      )}
+    </div>
+  ))}
+</div>

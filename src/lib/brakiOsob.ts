@@ -1,11 +1,14 @@
 // Zlecenie 42: funkcje bez osoby na danej stronie — dla plakietki stanu budowy na Podglądzie (StanBudowy.astro, wiersz z linkiem
 // „Popraw w CMS”). Liczy je od nowa z danych tymi samymi funkcjami co widoki (osobySpisu.ts), raz na budowę, więc wynik nie zależy
-// od tego, czy plakietka renderuje się przed treścią strony, czy po niej.
+// od tego, czy plakietka renderuje się przed treścią strony, czy po niej. Zlecenie 75: także kontakt ze spisu na Stronach (::kontakt).
+import { getCollection } from 'astro:content';
 import { zaklady, seminaria, widoczny } from './tresci';
 import { specjalnosci } from './specjalnosci';
+import { jestTekstemListy } from './tekstyStron';
 import { wszyscyPracownicy, kierownikZakladu, koordynatorzySeminarium, zebraneBraki, wszystkieBraki, type BrakOsoby } from './osobySpisu';
 import { daneWladz } from './widoki/wladze';
 import { daneSpecjalnosci } from './widoki/specjalnosc';
+import { daneStrony } from './widoki/strona';
 
 let policzone: Promise<void> | undefined;
 async function policz() {
@@ -14,6 +17,12 @@ async function policz() {
   for (const s of await seminaria()) koordynatorzySeminarium(s, wszyscy, 'pl');
   await daneWladz('pl');
   for (const s of await specjalnosci()) if (widoczny(s) && !s.data.bez_podstrony && s.data.opiekunowie.some((o) => o.osoba)) await daneSpecjalnosci(s, 'pl');
+  // zlecenie 75: kontakt ze spisu na Stronach — tylko strony, w których tekście (polskim albo angielskim) może być wstawka ::kontakt
+  for (const s of await getCollection('strony')) {
+    if (!widoczny(s) || jestTekstemListy(s.id) || s.data.format_tresci !== 'jawne') continue;
+    if (s.body?.includes('::kontakt')) await daneStrony(s, 'pl');
+    if (s.data.tresc_en?.includes('::kontakt')) await daneStrony(s, 'en');
+  }
 }
 
 /** Braki osób na stronie o adresie `adres` (bez /en i bazy). Lista zakładów i lista seminariów pokazują braki swoich podstron. */

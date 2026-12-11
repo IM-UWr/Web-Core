@@ -107,6 +107,47 @@ test('jawna podstrona Popularyzacji zachowuje wyróżniony wstęp i wygląd ramk
  assert.match(html,/<p class="wst">Wstęp\.<\/p>/);
  assert.match(html,/<blockquote><span class="etyk">Uwaga<\/span><p>Opis\.<\/p><\/blockquote>/);
 });
+// Zlecenie 75: wstawka ::kontakt na zwykłej stronie (Strony). W HTML treści zostaje znacznik <!--wstaw:kontakt-->; blok z osobami
+// ze spisu wstawia widok (Strona.astro), a o tym, czy są dane, mówi opcja wstawki.kontakt (wartość albo funkcja).
+test('kontakt: wstawka z osobą ma dokładnie wskazane miejsce; dane liczone tylko raz',async()=>{
+ let ile=0;
+ const html=await render('## Kontakt {#kontakt}\n\nPrzed.\n\n::kontakt\n\nPo.','strona',{wstawki:{kontakt:()=>{ile++;return true;}}});
+ assert.match(html,/<h2 id="kontakt">Kontakt<\/h2>\s*<p>Przed\.<\/p>\s*<!--wstaw:kontakt-->\s*<p>Po\.<\/p>/);assert.equal(ile,1);
+ const pierwszy=await render('::kontakt\n\nSprawy techniczne.','strona',{wstawki:{kontakt:true}});
+ assert.match(pierwszy,/^<!--wstaw:kontakt-->\s*<p>Sprawy techniczne\.<\/p>/);
+});
+test('kontakt: osoba, która odeszła (brak danych na stronie publicznej) — wstawka znika, a sekcja z samą wstawką razem z nią',async()=>{
+ const html=await render('Przed.\n\n::kontakt\n\nPo.','strona',{wstawki:{kontakt:()=>false}});
+ assert.doesNotMatch(html,/wstaw:|kontakt/);assert.match(html,/<p>Przed\.<\/p>\s*<p>Po\.<\/p>/);
+ const sekcja=await render('## Kontakt {#kontakt}\n\n::kontakt\n\n## Dalej\n\nTekst.','strona',{wstawki:{kontakt:false}});
+ assert.doesNotMatch(sekcja,/>Kontakt<|wstaw:/);assert.match(sekcja,/<h2 id="dalej">Dalej<\/h2>/);
+ const zostaje=await render('## Kontakt {#kontakt}\n\n::kontakt','strona',{wstawki:{kontakt:true}});
+ assert.match(zostaje,/<h2 id="kontakt">Kontakt<\/h2>\s*<!--wstaw:kontakt-->/);
+});
+test('kontakt: bez wstawki nic się nie dopisuje i dane nie są liczone',async()=>{
+ let ile=0;
+ const html=await render('## Kontakt\n\nTekst o kontakcie, bez wstawki.','strona',{wstawki:{kontakt:()=>{ile++;return true;}}});
+ assert.doesNotMatch(html,/wstaw:/);assert.equal(ile,0);
+});
+test('kontakt: raz na stronę i tylko na zwykłej stronie; wstawki specjalności nie działają na zwykłej stronie',async()=>{
+ await assert.rejects(render('::kontakt\n\nTekst.\n\n::kontakt','strona',{wstawki:{kontakt:true}}),/Powtórzona wstawka kontakt/);
+ await assert.rejects(render('::kontakt','specjalnosc'),/dla zwykłych stron/);
+ await assert.rejects(render('::kontakt','kierunek'),/dla zwykłych stron/);
+ await assert.rejects(render('::opiekun','strona'),/dla specjalności/);
+});
+test('kafelek: jeden wyróżniony kafelek — tytuł, opis i link jako przycisk; kilka punktów albo brak tytułu to błąd',async()=>{
+ const md=':::kafelek\n\n- **IM Home**\n\n  Portal usług Instytutu.\n\n  [im-math.pl](https://im-math.pl)\n\n:::';
+ for(const typ of ['strona','kierunek','specjalnosc']){
+  const html=await render(md,typ);
+  assert.match(html,/<div class="kafelek"><b>IM Home<\/b><span>Portal usług Instytutu\.<\/span><p class="akcja"><a href="https:\/\/im-math\.pl">im-math\.pl<\/a><\/p><\/div>/);
+  assert.doesNotMatch(html,/class="prose"|class="dwa"/);
+ }
+ const wLinii=await render(':::kafelek\n\n- **IM Home** — portal usług.\n\n:::','strona');
+ assert.match(wLinii,/<div class="kafelek"><b>IM Home<\/b><span>portal usług\.<\/span><\/div>/);
+ await assert.rejects(render(':::kafelek\n\n- **A** — opis\n- **B** — opis\n\n:::','strona'),/jeden punkt/);
+ await assert.rejects(render(':::kafelek\n\n- Bez tytułu\n\n:::','strona'),/jeden punkt/);
+ await assert.rejects(render(':::kafelek\n\nSam akapit.\n\n:::','strona'),/jednej listy ul/);
+});
 test('zlecenie 53: {#id} bez spacji przy ## i przy ### (bez trybu ww)',async()=>{
  const html=await render('## Tytuł{#id-sekcji}\n\nA.\n\n### Pod{#pod}\n\nB.\n\n#### Głębiej {#glebiej}\n\nC.');
  assert.match(html,/<section id="id-sekcji" aria-labelledby="id-sekcji-h"><h2 id="id-sekcji-h">Tytuł<\/h2>/);

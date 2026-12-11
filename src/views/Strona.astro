@@ -11,12 +11,15 @@ import type { Lang } from '../lib/daty';
 import { daneStrony } from '../lib/widoki/strona';
 import GrafikTeraz from '../components/grafik/Teraz.astro';
 import GrafikPlan from '../components/grafik/Plan.astro';
+import TrescZKontaktem from '../components/TrescZKontaktem.astro';
 
 interface Props { strona: CollectionEntry<'strony'>; lang: Lang }
 const { strona, lang } = Astro.props;
-const { d, tytul, opis, haslo, liczby, Content, htmlEn, tylkoPolski, dzial, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik } = await daneStrony(strona, lang);
+const { d, tytul, opis, haslo, liczby, Content, htmlEn, tylkoPolski, dzial, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik, kontakt } = await daneStrony(strona, lang);
 // grafik dyżurów (zlecenie 45): ramka „Teraz” nad treścią, plan w miejscu bloku :::grafik (znacznik <!--wstaw:grafik--> z rehype-bloki.mjs)
 const [przedGrafikiem, poGrafiku] = grafik ? htmlEn.split('<!--wstaw:grafik-->') : [htmlEn];
+// kontakt ze spisu pracowników (zlecenie 75): blok w miejscu wstawki ::kontakt, w języku tekstu (TrescZKontaktem.astro)
+const k = { kontakt, lang: (tylkoPolski ? 'pl' : lang) as Lang };
 const okruszki = [...(dzial ? [{ etykieta: wybierz(dzial, 'etykieta', lang) as string, adres: dzial.adres }] : []), ...(rodzic ? [{ etykieta: wybierz(rodzic, 'etykieta', lang) as string, adres: rodzic.adres }] : []), { etykieta: tytul }];
 ---
 <Podstrona lang={lang} tytul={tytul} tytulLang={langPola(d, 'tytul', lang)} opis={opis} opublikowany={d.opublikowany} uklad={wygladPortalZwarta ? 'zwarta portal-baner' : undefined}
@@ -27,7 +30,7 @@ const okruszki = [...(dzial ? [{ etykieta: wybierz(dzial, 'etykieta', lang) as s
   <div class="prose" lang={tylkoPolski ? 'pl' : undefined}>
     {grafik && <GrafikTeraz grafik={grafik} />}
     {htmlEn ? (poGrafiku !== undefined
-      ? <><Fragment set:html={przedGrafikiem} /><GrafikPlan grafik={grafik!} /><Fragment set:html={poGrafiku} /></>
-      : <Fragment set:html={htmlEn} />) : <Content />}
+      ? <><TrescZKontaktem html={przedGrafikiem} {...k} /><GrafikPlan grafik={grafik!} /><TrescZKontaktem html={poGrafiku} {...k} /></>
+      : <TrescZKontaktem html={htmlEn} {...k} />) : <Content />}
   </div>
 </Podstrona>

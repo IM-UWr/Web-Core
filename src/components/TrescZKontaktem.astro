@@ -1,0 +1,12 @@
+---
+// Zlecenie 75: kawałek HTML treści Strony. W miejscu znacznika <!--wstaw:kontakt--> (wstawka ::kontakt, rehype-bloki.mjs)
+// stoi blok kontaktu ze spisu pracowników (KontaktZeSpisu.astro). Bez znacznika: sam HTML, bez zmian.
+import KontaktZeSpisu from './KontaktZeSpisu.astro';
+import type { Lang } from '../lib/daty';
+import type { PozycjaKontaktu } from '../lib/widoki/strona';
+
+interface Props { html: string; kontakt: PozycjaKontaktu[]; lang: Lang }
+const { html, kontakt, lang } = Astro.props;
+const [przed, po] = html.split('<!--wstaw:kontakt-->');
+---
+<Fragment set:html={przed} />{po !== undefined && <><KontaktZeSpisu pozycje={kontakt} lang={lang} /><Fragment set:html={po} /></>}

@@ -1,7 +1,7 @@
 // Jawna składnia układu; remark-directive odpowiada za standardową gramatykę.
 import { liniaWSkrocie, liniaLaureata, POWODY_WW } from '../lib/ww.mjs';
 
-const BLOKI = new Set(['proza', 'kafelki', 'etapy', 'kontakty', 'linki', 'pliki', 'pytania', 'ramka', 'zakladki', 'tabela', 'kreski', 'tematy', 'specjalnosci', 'pary', 'grafik', 'w-skrocie', 'laureaci']);
+const BLOKI = new Set(['proza', 'kafelki', 'kafelek', 'etapy', 'kontakty', 'linki', 'pliki', 'pytania', 'ramka', 'zakladki', 'tabela', 'kreski', 'tematy', 'specjalnosci', 'pary', 'grafik', 'w-skrocie', 'laureaci']);
 // Bloki „Warto wiedzieć” (zlecenie 47): zła linia nie zatrzymuje budowy (bloki zmieniają redaktorzy, „strona bezobsługowa”) —
 // punkt, który nie pasuje do wzoru (linia w tekście źródłowym), wypada z bloku, a błąd (numer linii Treści, linia, powód) idzie
 // w data-bledy do rehype-bloki.mjs (ramka na Podglądzie i ostrzeżenie w logu: src/lib/wartoWiedziec.ts).
@@ -24,7 +24,8 @@ function sprawdzLinieWW(node, zrodlo) {
   });
   return bledy;
 }
-const WSTAWKI = new Set(['opiekun', 'seminaria', 'wybor']);
+// opiekun, seminaria, wybor — specjalność; kontakt — zwykła strona (zlecenie 75). Typ strony sprawdza rehype-bloki.mjs.
+const WSTAWKI = new Set(['opiekun', 'seminaria', 'wybor', 'kontakt']);
 
 // {#id} na końcu nagłówka (zlecenie 53, punkt 2): także bez spacji przed klamrą („## Tytuł{#id}”) i przy każdym poziomie.
 const ID_NAGLOWKA = /\s*\{#([\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*)\}\s*$/u;

@@ -406,7 +406,8 @@ const slug = (s) => s.toLocaleLowerCase('pl').normalize('NFD').replace(/[̀-ͯ]/
 //     naglowki — { seminaria, opiekun: tekst nagłówka sekcji dopisanej przez stronę; opiekun zastępuje też tekst edytora
 //     (liczba pojedyncza albo mnoga zależy od liczby opiekunów) }, klasaRamki — klasa tekstu w ramce uwagi („Dla kogo”);
 //     dane (wynik) — { etapy: [{ etyk, t }], grupy: [{ nazwa, n }] } z sekcji „Jak przebiega” i „Czego się uczysz”
-//     (liczby banera specjalności).
+//     (liczby banera specjalności);
+//   zwykła strona: wstawki — { kontakt } (zlecenie 75, TYP_WSTAWKI niżej).
 const wstaw = (nazwa) => ({ type: 'comment', value: `wstaw:${nazwa}` });
 
 // ---------- bloki „Warto wiedzieć” (zlecenie 47) ----------
@@ -461,6 +462,10 @@ function naLaureatow(lis, ww) {
   return ul.children.length ? [zBlokiem(ul)] : [];
 }
 const ZAMIENIA_NAGLOWEK = new Set(['opiekun']);
+// Wstawki spoza specjalności (zlecenie 75): kontakt — zwykła strona (Strony), osoby z pola „Osoby ze spisu (kontakt)”.
+// Miejsce w HTML jak przy specjalności: komentarz <!--wstaw:kontakt-->, blok wstawia widok Strona.astro. opcje.wstawki.kontakt:
+// czy są dane — wartość albo funkcja, wołana dopiero, gdy wstawka jest w tekście (bez wstawki nic się nie liczy ani nie ostrzega).
+const TYP_WSTAWKI = { kontakt: 'strona' };
 
 // Jawne strony nie odgadują bloków ani wstawek z nazw nagłówków.
 function jawnaSekcja(tree, ctx, opcje, typ, file) {
@@ -478,7 +483,7 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
     const out = []; let group;
     for (const child of nodes) {
       const special = jestBlokiem(child) || jest(child, 'section') || jest(child, 'h2') || child.type === 'comment'
-        || ['prose', 'dwa', 'etapy', 'kontakty', 'linki', 'pliki', 'faq', 'uwaga', 'tresc-taby', 'kier-prog', 'tab', 'kreski', 'pary', 'ww2-skrot', 'ww2-l'].some((c) => child.properties?.className?.includes(c));
+        || ['prose', 'dwa', 'kafelek', 'etapy', 'kontakty', 'linki', 'pliki', 'faq', 'uwaga', 'tresc-taby', 'kier-prog', 'tab', 'kreski', 'pary', 'ww2-skrot', 'ww2-l'].some((c) => child.properties?.className?.includes(c));
       if (special) { out.push(child); group = undefined; }
       else { if (!group) { group = el('div', 'prose', [], implicit ? { dataProzaDomyslna: '' } : {}); out.push(group); } group.children.push(child); }
     }
@@ -487,10 +492,12 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
   const transform = (nodes) => nodes.flatMap((n) => {
     const insert = n.properties?.dataWstawka;
     if (insert) {
-      if (typ !== 'specjalnosc') fail(`Wstawka ${insert} jest przeznaczona dla specjalności.`, n);
+      const dla = TYP_WSTAWKI[insert] ?? 'specjalnosc';
+      if (typ !== dla) fail(dla === 'strona' ? `Wstawka ${insert} jest przeznaczona dla zwykłych stron (Strony).` : `Wstawka ${insert} jest przeznaczona dla specjalności.`, n);
       if (usedInserts.has(insert)) fail(`Powtórzona wstawka ${insert}.`, n);
       usedInserts.add(insert);
-      return opcje.wstawki?.[insert] ? [wstaw(insert)] : [];
+      const dane = opcje.wstawki?.[insert];
+      return (typeof dane === 'function' ? dane() : dane) ? [wstaw(insert)] : [];
     }
     const kind = n.properties?.dataBlok;
     if (!kind) return [n];
@@ -520,6 +527,13 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
       const ul = listIn(n, 'ul');
       if (!pozycje(ul).every((li) => pogrubiony(linie(li)[0]?.linia))) fail('Każdy kafelek wymaga **Tytułu**; opis oddziel przez —.', n);
       return [naDwa(ul)];
+    }
+    if (kind === 'kafelek') {
+      // zlecenie 75: jeden wyróżniony kafelek na środku (np. portal usług): punkt „**Tytuł** — opis” jak w kafelkach, linia z samym
+      // linkiem to przycisk. Ta sama budowa punktu co w :::kafelki (naDwa), w HTML div.kafelek zamiast listy z jedną pozycją.
+      const li = pozycje(listIn(n, 'ul'));
+      if (li.length !== 1 || !pogrubiony(linie(li[0])[0]?.linia)) fail('Blok kafelek to jeden punkt: **Tytuł**, opis i w osobnej linii link. Kilka kafelków: blok kafelki.', n);
+      return [zBlokiem(el('div', 'kafelek', pozycje(naDwa(listIn(n, 'ul')))[0].children))];
     }
     if (kind === 'etapy') {
       const ol = listIn(n, 'ol');

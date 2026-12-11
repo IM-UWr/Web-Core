@@ -33,6 +33,7 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 |-|-|
 | `:::proza` | Opcjonalny zapis zgodności: akapity, zwykłe listy i tabele są prozą również bez tej otoczki. |
 | `:::kafelki` | Lista `- **Tytuł** — opis`, dalsze linie mogą zawierać pary i przyciski. |
+| `:::kafelek` | Jeden wyróżniony kafelek na środku strony (np. portal usług): jeden punkt `- **Tytuł**`, pod nim opis i w osobnej linii link, który staje się przyciskiem. Kilka kafelków obok siebie to `:::kafelki`. |
 | `:::specjalnosci` | Kafelki specjalności w treści kierunku. Taka sama budowa jak kafelków; opcjonalna para `Etykieta: AD` tworzy mały podpis. |
 | `:::etapy` | Oś: lista `1. **Semestry 1–2: Tytuł** — opis`, dalsze linie w obrębie punktu. |
 | `:::kontakty` | Lista `- *Rola* **Osoba**`, poniżej pary `e-mail:`, `pokój:` itp. |
@@ -51,8 +52,11 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `::opiekun` | Tylko specjalność: wstawia opiekunów wybranych w formularzu, ich aktualne kontakty i przypisany zakład. |
 | `::seminaria` | Tylko specjalność: wstawia odnośniki do seminariów wybranych w formularzu. |
 | `::wybor` | Tylko specjalność: wstawia ramkę z odnośnikiem do terminów i formularzy na stronie kierunku. |
+| `::kontakt` | Tylko zwykłe Strony (Treść i Treść EN): wstawia blok kontaktu z osobami wybranymi w polu „Osoby ze spisu (kontakt)” — funkcja ze spisu, imię i nazwisko, e-mail, telefon i pokój. Dane są z aktualnego spisu pracowników, więc zmieniają się same. |
 
-Każdy blok otwarty `:::nazwa` zamknij osobną linią `:::`. Przed i po znacznikiem zostaw pustą linię. Wstawki `::opiekun`, `::seminaria`, `::wybor` nie mają zamknięcia i mogą wystąpić tylko raz na stronę. Jeśli nie ma danych opiekunów lub seminariów, odpowiednia wstawka jest pomijana. Nic nie jest dopisywane bez wstawki.
+Każdy blok otwarty `:::nazwa` zamknij osobną linią `:::`. Przed i po znacznikiem zostaw pustą linię. Wstawki `::opiekun`, `::seminaria`, `::wybor`, `::kontakt` nie mają zamknięcia i mogą wystąpić tylko raz na stronę. Jeśli nie ma danych opiekunów lub seminariów, odpowiednia wstawka jest pomijana. Nic nie jest dopisywane bez wstawki.
+
+`::kontakt` bez osoby (puste pole „Osoby ze spisu (kontakt)” albo osoba z odznaczonym „Pracuje w Instytucie”): na Podglądzie w miejscu osoby stoi znacznik „nie przypisano osoby — uzupełnij w CMS”, a plakietka stanu budowy ma wiersz z linkiem do formularza; na stronie publicznej ta pozycja znika (gdy nie zostaje nikt, znika cały blok, a sekcja `##` z samą wstawką razem z nim). Wstawka działa na zwykłych Stronach; w tekście nad listą (np. Seminaria, Konferencje) i na stronie działu jest pomijana.
 
 Jeżeli blok zawiera inne bloki, użyj na zewnątrz **czterech** dwukropków (`::::proza` … `::::`), a wewnątrz trzech. Liczba dwukropków zamknięcia musi odpowiadać otwarciu. Nagłówki sekcji `##` umieszczaj poza blokami.
 

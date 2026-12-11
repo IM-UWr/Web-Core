@@ -209,6 +209,9 @@ const strony = defineCollection({
     haslo_podstron: optStr,
     haslo_podstron_en: optStr,
     liczby: liczbyBanera,
+    // zlecenie 75: osoby ze spisu do bloku kontaktu (reference → id osoby, zapis jak sekretariat.osoby_ze_spisu we władzach);
+    // blok stoi w miejscu wstawki ::kontakt w treści (src/lib/widoki/strona.ts), bez wstawki pole nic nie zmienia
+    osoby_ze_spisu: idList,
     opublikowany: published,
   }),
 });
