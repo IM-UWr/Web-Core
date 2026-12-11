@@ -15,8 +15,7 @@ import WartoWiedziec from '../components/WartoWiedziec.astro';
 import SiatkaSylwetek from '../components/ww/SiatkaSylwetek.astro';
 import RamkiWW from '../components/ww/RamkiWW.astro';
 import LiczbyBanera from '../components/LiczbyBanera.astro';
-import { u } from '../lib/url';
-import { wJezyku, langTekstu } from '../lib/i18n';
+import { langTekstu } from '../lib/i18n';
 import { zrodlaLicz } from '../lib/ww.mjs';
 import { ADRES_WW, portretHtml, liczbyBaneraWW, type WW } from '../lib/wartoWiedziec';
 import { zrodlaJs } from '../lib/wwSkrypty';
@@ -82,7 +81,6 @@ const spis = [
     <section id="inne-sylwetki" aria-labelledby="inne-sylwetki-h" data-pagefind-ignore>
       <h2 id="inne-sylwetki-h">{T('Inne sylwetki', 'Other profiles')}</h2>
       <SiatkaSylwetek wpisy={inne} lang={lang} mala losuj={4} pokaz={inneStart} />
-      <p class="ww2-inne-wszystkie"><a href={u(wJezyku(`${ADRES_WW}#sylwetki`, lang))}>{T('Wszystkie sylwetki', 'All profiles')} <span aria-hidden="true">→</span></a></p>
     </section>
   )}
 </Podstrona>

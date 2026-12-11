@@ -578,10 +578,9 @@
   .z-pd-tresc .wst { margin: 0 0 26px; font-size: 17px; color: var(--text); }
   .z-pd-tresc :is(p, li) { font-size: 16.5px; line-height: 1.65; color: var(--text); max-width: 43.92em; }
   .z-pd-tresc a { color: var(--d-a); }
-  .z-nast { --marg: max(var(--marg-min), calc((100% - var(--kol)) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 24px;
+  /* pasek „Zgłoś błąd na tej stronie” pod treścią podstrony (NastepnaStrona.astro; bez „Następnej strony w dziale” od zlecenia 79) */
+  .z-nast { --marg: max(var(--marg-min), calc((100% - var(--kol)) / 2)); display: flex; align-items: center; gap: 24px;
     margin: 32px var(--marg) 40px; padding-top: 18px; border-top: 2px solid var(--rule); }
-  .z-nast-link { font-family: var(--f-display); font-size: 22px; color: var(--ink); text-decoration: none; }
-  .z-nast-link small { display: block; font-family: var(--f-text); font-size: 12.5px; font-weight: 700; color: var(--d-a); }
   .z-nast-meta { margin: 0; font-size: 13.5px; color: var(--muted); }
   .z-nast-meta a { color: var(--d-a); }
 

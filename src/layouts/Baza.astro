@@ -59,7 +59,7 @@ interface Props {
   // portal-baner — baner jak w Portal (src/styles/uklad-portal.css). Np. uklad="zwarta portal-baner". Bez propu — jak dotąd.
   uklad?: string;
   // Dział strony spoza adresu (zlecenie 37: wpis w Aktualnościach, dzialWpisu): ma pierwszeństwo przed działem z adresu w pasku menu
-  // i w hamburgerze (podświetlony dział zamiast Aktualności). <body data-dzial> i „Następna strona w dziale” zostają z adresu:
+  // i w hamburgerze (podświetlony dział zamiast Aktualności). <body data-dzial> i pasek „Zgłoś błąd” zostają z adresu:
   // [data-dzial] przestawia --accent całej treści (zalozyciele.css, zal-telefon.css), a wpis ma mieć kolory treści jak dotąd.
   dzial?: Dzial;
 }
@@ -157,7 +157,7 @@ const dzialStrony = dzialZeSciezki(sciezka);
     <main id="tresc" {...(wIndeksie && szukaj ? { 'data-pagefind-body': '' } : {})}>
       <slot />
     </main>
-    {/* komputer: „Następna strona w dziale” i „Zgłoś błąd” pod treścią podstron z menu działu */}
+    {/* „Zgłoś błąd na tej stronie” pod treścią podstron z menu działu (NastepnaStrona.astro) */}
     {dzialStrony && <NastepnaStrona dzial={dzialStrony} lang={lang} tytul={tytul} />}
     <StopkaZ lang={lang} /><StanBudowy lang={lang} sciezka={sciezka} />
   </body>

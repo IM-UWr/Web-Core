@@ -54,8 +54,6 @@ body .tresc .ww2-siatka-mala b { font-size: 15.5px; }
 .ww2-siatka-mala .ww2-tba-k { right: 4px; }
 /* „Inne sylwetki”: 4 losowe */
 body .tresc .ww2-siatka.ww2-inne { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 680px; }
-body .tresc p.ww2-inne-wszystkie { margin: 18px 0 0; font-size: 15px; }
-body .tresc p.ww2-inne-wszystkie a { font-weight: 600; }
 
 /* ---------- oś czasu historii ---------- */
 .ww2-ol { margin: 6px 0 10px; }

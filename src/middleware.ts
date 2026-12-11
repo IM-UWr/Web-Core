@@ -1,6 +1,6 @@
 // Zlecenie 33: odnośniki do szkiców (opublikowany: false), w jednym miejscu dla całej strony.
 // - Podgląd: przy każdym linku do strony-szkicu (także podstrony szkicu, src/lib/szkice.ts) mała etykieta „szkic” / „draft” (menu, panel hamburgera, listy, kafelki,
-//   „Następna strona w dziale”, linki w treści). Etykieta stoi po pierwszym <b> w linku (nazwa w menu), inaczej na końcu.
+//   linki w treści). Etykieta stoi po pierwszym <b> w linku (nazwa w menu), inaczej na końcu.
 // - Flaga TYLKO_OPUBLIKOWANE=1 (przyszła strona publiczna): stron-szkiców nie ma; menu i listy pomijają je same
 //   (widoczny(), menu.ts, kierunki.ts), a pozostałe linki do nich zamieniamy na sam tekst, z ostrzeżeniem w logu budowy.
 // Zlecenie 48: także linki do referatów-szkiców (kotwica #<plik> na stronie seminarium, src/lib/szkice.ts).

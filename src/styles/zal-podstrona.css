@@ -59,7 +59,7 @@
   .z-pd[data-pole="zwiniete"] .z-spis-znacznik { display: none; }
   body:has(.z-pd[data-pole="zwiniete"]) .z-nast { margin-right: var(--marg); }
 
-  /* dół podstrony („Następna strona w dziale”, „Zgłoś błąd”) wyrównany do kolumny treści */
+  /* dół podstrony („Zgłoś błąd na tej stronie”) wyrównany do kolumny treści */
   body:has(.z-pd) .z-nast { margin-top: 0; margin-left: var(--marg); margin-right: calc(var(--marg) + 292px); }
 }
 
@@ -83,10 +83,8 @@
   .z-pd-tresc :is(p, li) { font-size: 15.5px; line-height: 1.6; color: var(--text); }
   .z-pd-tresc a { color: var(--d-a); }
 
-  /* „Następna strona w dziale” i „Zgłoś błąd” pod treścią */
+  /* „Zgłoś błąd na tej stronie” pod treścią (bez „Następnej strony w dziale” od zlecenia 79) */
   .z-nast { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 16px 28px; padding-top: 14px; border-top: 2px solid var(--rule); }
-  .z-nast-link { font-family: var(--f-display); font-size: 20px; line-height: 1.25; color: var(--ink); text-decoration: none; }
-  .z-nast-link small { display: block; font-family: var(--f-text); font-size: 12.5px; font-weight: 700; color: var(--d-a); }
   .z-nast-meta { margin: 0; font-size: 13.5px; color: var(--muted); }
   .z-nast-meta a { color: var(--d-a); }
 }

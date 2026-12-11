@@ -1,14 +1,14 @@
 ---
-// Dół podstrony działu (kierunek „Założyciele”; komputer i telefon): „Następna strona w dziale” (kolejna podstrona z menu działu,
-// bez linków zewnętrznych) oraz „Ostatnia aktualizacja: … · Zgłoś błąd na tej stronie”.
+// Dół podstrony działu (kierunek „Założyciele”; komputer i telefon): pasek „Ostatnia aktualizacja: … · Zgłoś błąd na tej stronie”.
+// Do zlecenia 79 stał tu też link „Następna strona w dziale” (kolejna podstrona z menu działu); decyzja właściciela 11.12.2026: bez niego,
+// powrót do działu jest w banerze („← Dział”). Nazwa pliku i klasa .z-nast zostały, żeby nie ruszać stylów i układów podstron.
 // Data aktualizacji — gdy widok ją poda (prop `aktualizacja`, RRRR-MM-DD); na razie żaden widok jej nie zna
 // (historia zmian treści jest w repozytoriach Web-*), więc pokazujemy tylko link zgłoszenia błędu.
-// Wstawiany przez Baza.astro na każdej podstronie, która jest w menu działu (strony głębiej i spoza menu — nic). Wyjątek: strony
-// Popularyzacji spoza menu (Organizatorzy) mają tylko „Zgłoś błąd”, bez następnej strony.
+// Wstawiany przez Baza.astro na każdej podstronie, która jest w menu działu, i na stronach Popularyzacji spoza menu (Organizatorzy);
+// strony głębiej i spoza menu — nic.
 import ustawienia from '../../data/ustawienia.json';
 import { menuGlowne } from '../../lib/menu';
-import { u, isExternal, stripBase, absolute } from '../../lib/url';
-import { wJezyku, wybierz } from '../../lib/i18n';
+import { isExternal, stripBase, absolute } from '../../lib/url';
 import { long, type Lang } from '../../lib/daty';
 import { PATRONI, type Dzial } from '../../lib/patroni';
 
@@ -17,18 +17,11 @@ const { dzial, lang, tytul, aktualizacja } = Astro.props;
 const pozycja = (await menuGlowne()).find((m) => m.adres === PATRONI[dzial].adres);
 const linki = (pozycja?.grupy ?? []).flatMap((g) => g.linki).filter((l) => !isExternal(l.adres));
 const tu = stripBase(Astro.url.pathname).replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') || '/';
-const k = linki.findIndex((l) => l.adres.replace(/\/$/, '') === tu);
-// „Warto wiedzieć” (zlecenie 47, punkt 4): lista bez „Następnej strony w dziale” (zostaje „Zgłoś błąd”)
-const BEZ_NASTEPNEJ = new Set(['/instytut/warto-wiedziec']);
-const nast = k >= 0 && !BEZ_NASTEPNEJ.has(tu) ? linki[k + 1] : undefined;
-const wMenu = k >= 0 || tu.startsWith('/popularyzacja/');
+const wMenu = linki.some((l) => l.adres.replace(/\/$/, '') === tu) || tu.startsWith('/popularyzacja/');
 const adresStrony = absolute(stripBase(Astro.url.pathname), Astro.site);
 const mail = `mailto:${ustawienia.kontakt.email}?subject=${encodeURIComponent(`${lang === 'en' ? 'Error on page' : 'Błąd na stronie'}: ${tytul}`)}&body=${encodeURIComponent(adresStrony)}`;
 ---
 {wMenu && <div class="z-nast" data-dzial={dzial} data-pagefind-ignore>
-  {nast
-    ? <a class="z-nast-link" href={u(wJezyku(nast.adres, lang))}><small>{lang === 'en' ? 'Next page in this section →' : 'Następna strona w dziale →'}</small>{wybierz(nast, 'etykieta', lang)}</a>
-    : <span></span>}
   <p class="z-nast-meta">
     {aktualizacja && <>{lang === 'en' ? 'Last updated' : 'Ostatnia aktualizacja'}: {long(aktualizacja, lang)} · </>}
     <a href={mail}>{lang === 'en' ? 'Report an error on this page' : 'Zgłoś błąd na tej stronie'}</a>

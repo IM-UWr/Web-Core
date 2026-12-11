@@ -239,3 +239,12 @@ test('bez podwójnych kresek: blok na końcu sekcji stoi tuż przed ## i reguła
  for(const s of [':is(table) > tbody > tr:last-child > td','.faq > details:last-child','.pary > :nth-last-child(-n+2)','ul.pliki','.linki > li','.ref ','ol.prace','ul.zk-daty','ul.ww-lista','ul.ww2-l','ul.zp-lista']) assert.ok(a2.includes(s),s);
  assert.match(a2,/border-bottom-color: transparent/);
 });
+// Zlecenie 79 (A): kafelek specjalności z linkiem w tytule jest klikalny w całości (CSS w Kierunek.astro, li:has(> b a)); bez linku — nie.
+test('kafelki specjalności: tytuł z linkiem (b > a) i link zakładu osobno; kafelek bez linku bez a w tytule',async()=>{
+ const html=await render('## Oferta\n\n:::specjalnosci\n\n- **[Teoretyczna](/studia/matematyka/teoretyczna)** — opis  \n  Zakład: [Algebra](/instytut/zaklady/algebra)\n- **W ekonomii** — opis  \n  Etykieta: wygaszana\n\n:::');
+ assert.match(html,/<li><b><a href="\/studia\/matematyka\/teoretyczna">Teoretyczna<\/a><\/b>/);
+ assert.match(html,/<a href="\/instytut\/zaklady\/algebra">Algebra<\/a>/);
+ assert.match(html,/<b>W ekonomii<\/b>/);assert.doesNotMatch(html,/<b><a[^>]*>W ekonomii/);
+ const astro=await (await import('node:fs/promises')).readFile(new URL('../views/Kierunek.astro',import.meta.url),'utf8');
+ for(const s of ['li:has(> b a)::before','li > b a::before','li:has(> b a) a:not(b > a)','li:has(> b a):has(a:not(b > a):hover)','li:has(> b a:focus-visible)::before']) assert.ok(astro.includes(s),s);
+});
