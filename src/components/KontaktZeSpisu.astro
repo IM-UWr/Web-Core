@@ -3,17 +3,19 @@
 // w src/lib/widoki/strona.ts). Wygląd .kontakty jak blok :::kontakty i kierownik zakładu (src/styles/zal-tresc.css): funkcja ze
 // spisu, imię i nazwisko (link, gdy osoba ma stronę domową), e-mail, telefon, pokój. Pozycja bez osoby (tylko Podgląd): znacznik
 // „nie przypisano osoby” (BrakOsoby.astro).
+// Zlecenie 76: bezRamki — same pozycje, bez div.kontakty (wstawka stoi na początku bloku :::kontakty, TrescZKontaktem.astro).
 import Link from './Link.astro';
 import BrakOsoby from './BrakOsoby.astro';
 import { mailHtml } from '../lib/limity.mjs';
 import type { Lang } from '../lib/daty';
 import type { PozycjaKontaktu } from '../lib/widoki/strona';
 
-interface Props { pozycje: PozycjaKontaktu[]; lang: Lang }
-const { pozycje, lang } = Astro.props;
+interface Props { pozycje: PozycjaKontaktu[]; lang: Lang; bezRamki?: boolean }
+const { pozycje, lang, bezRamki = false } = Astro.props;
+const Ramka = bezRamki ? Fragment : 'div';
 const T = (pl: string, en: string) => (lang === 'en' ? en : pl);
 ---
-<div class="kontakty">
+<Ramka {...(bezRamki ? {} : { class: 'kontakty' })}>
   {pozycje.map((o) => (
     <div>
       {o.funkcja && <span class="etyk">{o.funkcja}</span>}
@@ -27,4 +29,4 @@ const T = (pl: string, en: string) => (lang === 'en' ? en : pl);
       )}
     </div>
   ))}
-</div>
+</Ramka>

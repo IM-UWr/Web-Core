@@ -1,6 +1,7 @@
 ---
 // Zlecenie 75: kawałek HTML treści Strony. W miejscu znacznika <!--wstaw:kontakt--> (wstawka ::kontakt, rehype-bloki.mjs)
 // stoi blok kontaktu ze spisu pracowników (KontaktZeSpisu.astro). Bez znacznika: sam HTML, bez zmian.
+// Zlecenie 76: znacznik na początku div.kontakty (blok :::kontakty zaraz po wstawce) — same pozycje osób, w tej samej siatce.
 import KontaktZeSpisu from './KontaktZeSpisu.astro';
 import type { Lang } from '../lib/daty';
 import type { PozycjaKontaktu } from '../lib/widoki/strona';
@@ -8,5 +9,6 @@ import type { PozycjaKontaktu } from '../lib/widoki/strona';
 interface Props { html: string; kontakt: PozycjaKontaktu[]; lang: Lang }
 const { html, kontakt, lang } = Astro.props;
 const [przed, po] = html.split('<!--wstaw:kontakt-->');
+const wSiatce = po !== undefined && /<div class="kontakty"[^>]*>$/.test(przed);
 ---
-<Fragment set:html={przed} />{po !== undefined && <><KontaktZeSpisu pozycje={kontakt} lang={lang} /><Fragment set:html={po} /></>}
+<Fragment set:html={przed} />{po !== undefined && <><KontaktZeSpisu pozycje={kontakt} lang={lang} bezRamki={wSiatce} /><Fragment set:html={po} /></>}

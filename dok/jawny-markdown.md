@@ -33,11 +33,11 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 |-|-|
 | `:::proza` | Opcjonalny zapis zgodności: akapity, zwykłe listy i tabele są prozą również bez tej otoczki. |
 | `:::kafelki` | Lista `- **Tytuł** — opis`, dalsze linie mogą zawierać pary i przyciski. |
-| `:::kafelek` | Jeden wyróżniony kafelek na środku strony (np. portal usług): jeden punkt `- **Tytuł**`, pod nim opis i w osobnej linii link, który staje się przyciskiem. Kilka kafelków obok siebie to `:::kafelki`. |
+| `:::kafelek` | Szeroki wyróżniony pasek na całą kolumnę treści (np. portal usług): jeden punkt `- *Etykieta* **Tytuł**` jak w kontaktach (etykieta nieobowiązkowa), pod nim zdanie opisu, nieobowiązkowa lista usług `- **Nazwa** — opis` (na stronie w jednym wierszu) i w osobnych liniach linki: pierwszy staje się przyciskiem (z prawej), drugi, nieobowiązkowy, linkiem ze strzałką „… →” pod nim. Na telefonie przycisk stoi pod opisem. Kilka kafelków obok siebie to `:::kafelki`. |
 | `:::specjalnosci` | Kafelki specjalności w treści kierunku. Taka sama budowa jak kafelków; opcjonalna para `Etykieta: AD` tworzy mały podpis. |
 | `:::etapy` | Oś: lista `1. **Semestry 1–2: Tytuł** — opis`, dalsze linie w obrębie punktu. |
-| `:::kontakty` | Lista `- *Rola* **Osoba**`, poniżej pary `e-mail:`, `pokój:` itp. |
-| `:::linki` | Lista odnośników `- [Nazwa](adres)`, opcjonalny opis po `—`. |
+| `:::kontakty` | Lista `- *Rola* **Osoba**`, poniżej pary `e-mail:`, `pokój:` itp. Blok zaraz pod wstawką `::kontakt` (bez tekstu pomiędzy) stoi z nią w jednej siatce: najpierw osoby ze spisu, obok pozycje bloku. |
+| `:::linki` | Lista odnośników `- [Nazwa](adres)`, opcjonalny opis po `—`. Na komputerze dwie kolumny; przy dokładnie trzech odnośnikach trzy, jeśli kolumna treści jest dość szeroka. |
 | `:::pliki` | Lista dokumentów w tym samym zapisie, z typem pliku i ikoną. |
 | `:::tabela` | Jedna tabela Markdown z wyglądem tabeli blokowej. Zwykła tabela wewnątrz `proza` pozostaje tabelą opisową. |
 | `:::kreski` | Zwykła lista z kreskami. |

@@ -224,6 +224,53 @@ const naKontakty = (lista) => zBlokiem(el('div', 'kontakty', pozycje(lista).map(
   return el('div', null, [el('span', 'etyk', k.rola), el('b', null, k.osoba), ...dalszeLinie(k.dalej)]);
 })));
 
+// punkt bloku :::kafelek (zlecenie 76): pierwsza linia „*Etykieta* **Tytuł**” jak w kontaktach (bez etykiety: sam „**Tytuł**”, także
+// „**Tytuł** — opis”, jak w zleceniu 75), dalej zdania opisu, jedna lista usług (każdy punkt „**Nazwa** — opis”) i najwyżej dwie linie
+// z samym linkiem (przycisk, link „… →”). → { etyk, tytul, opis: [linie], uslugi: ul, linki: [a] } albo undefined (błąd bloku)
+function kafelekPunktu(L) {
+  let etyk, tytul, dalej;
+  const k = kontakt(L);
+  if (k) ({ rola: etyk, osoba: tytul, dalej } = k);
+  else {
+    const p = L[0]?.linia ? pogrubiony(L[0].linia) : undefined;
+    if (!p) return undefined;
+    tytul = p.tytul;
+    dalej = [...(p.reszta.length ? [{ linia: p.reszta }] : []), ...L.slice(1)];
+  }
+  const opis = [], linki = [];
+  let uslugi;
+  const usluga = (li) => { const m = linie(li); return m.length === 1 && !!m[0].linia && !!pogrubiony(m[0].linia); };
+  for (const x of dalej) {
+    if (x.blok) {
+      if (!jest(x.blok, 'ul') || uslugi || !pozycje(x.blok).length || !pozycje(x.blok).every(usluga)) return undefined;
+      uslugi = x.blok;
+    } else if (samLink(x.linia)) linki.push(samLink(x.linia));
+    else opis.push(x.linia);
+  }
+  return linki.length <= 2 ? { etyk, tytul, opis, uslugi, linki } : undefined;
+}
+
+// div.kafelek: z lewej etykieta, tytuł, opis i usługi w jednym wierszu (ul.uslugi), z prawej przycisk (p.akcja.glowny) i pod nim
+// link (p.akcja.dalej, strzałka → z CSS; strzałkę wpisaną na końcu linku zdejmujemy, żeby nie było dwóch)
+const naKafelek = ({ etyk, tytul, opis, uslugi, linki }) => {
+  const lewa = [...(etyk ? [el('span', 'etyk', etyk)] : []), el('b', null, tytul), ...opis.map((l) => el('p', null, l))];
+  if (uslugi) {
+    uslugi.properties = { ...uslugi.properties, className: ['uslugi'] };
+    uslugi.children = pozycje(uslugi);
+    lewa.push(uslugi);
+  }
+  const [glowny, dalej] = linki;
+  if (dalej) {
+    const t = dalej.children?.[dalej.children.length - 1];
+    if (t?.type === 'text') t.value = t.value.replace(/\s*(?:→|->)\s*$/, '');
+  }
+  const prawa = [
+    ...(glowny ? [el('p', null, [glowny], { className: ['akcja', 'glowny'] })] : []),
+    ...(dalej ? [el('p', null, [dalej], { className: ['akcja', 'dalej'] })] : []),
+  ];
+  return zBlokiem(el('div', 'kafelek', [el('div', 'kafelek-opis', lewa), ...(prawa.length ? [el('div', 'kafelek-akcje', prawa)] : [])]));
+};
+
 // punkt listy linków: sam link, opcjonalnie „ — opis”
 function linkPunktu(li) {
   const L = linie(li);
@@ -529,11 +576,12 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
       return [naDwa(ul)];
     }
     if (kind === 'kafelek') {
-      // zlecenie 75: jeden wyróżniony kafelek na środku (np. portal usług): punkt „**Tytuł** — opis” jak w kafelkach, linia z samym
-      // linkiem to przycisk. Ta sama budowa punktu co w :::kafelki (naDwa), w HTML div.kafelek zamiast listy z jedną pozycją.
+      // zlecenie 76: szeroki pasek (wariant A z makiety; wcześniej, w zleceniu 75, kafelek na środku). Jeden punkt jak w kontaktach:
+      // „*Etykieta* **Tytuł**”, zdanie opisu, lista usług „**Nazwa** — opis”, linie z samym linkiem: przycisk i link „… →” (naKafelek).
       const li = pozycje(listIn(n, 'ul'));
-      if (li.length !== 1 || !pogrubiony(linie(li[0])[0]?.linia)) fail('Blok kafelek to jeden punkt: **Tytuł**, opis i w osobnej linii link. Kilka kafelków: blok kafelki.', n);
-      return [zBlokiem(el('div', 'kafelek', pozycje(naDwa(listIn(n, 'ul')))[0].children))];
+      const k = li.length === 1 ? kafelekPunktu(linie(li[0])) : undefined;
+      if (!k) fail('Blok kafelek to jeden punkt: *Etykieta* **Tytuł**, zdanie opisu, lista usług (- **Nazwa** — opis) i w osobnych liniach najwyżej dwa linki: przycisk i link „… →”. Kilka kafelków: blok kafelki.', n);
+      return [naKafelek(k)];
     }
     if (kind === 'etapy') {
       const ol = listIn(n, 'ol');
@@ -628,6 +676,14 @@ function jawnaSekcja(tree, ctx, opcje, typ, file) {
   }
   const nonempty = (n) => (n.type !== 'comment' || /^wstaw:/.test(n.value)) && !(n.type === 'raw' && /^<!--/.test(n.value)) && !pusty(n);
   if (typ === 'strona') {
+    // zlecenie 76: blok :::kontakty zaraz po wstawce ::kontakt stoi z nią w jednej siatce (osoby ze spisu, potem pozycje bloku): znacznik
+    // <!--wstaw:kontakt--> idzie na początek div.kontakty, a TrescZKontaktem.astro wstawia w to miejsce same pozycje, bez drugiej ramki.
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].type !== 'comment' || out[i].value !== 'wstaw:kontakt') continue;
+      let j = i + 1;
+      while (j < out.length && pusty(out[j])) j++;
+      if (jest(out[j], 'div') && out[j].properties?.className?.includes('kontakty')) { out[j].children.unshift(out[i]); out.splice(i, 1); }
+    }
     const flat = out.filter((n, i) => {
       if (!jest(n, 'h2')) return true;
       let end = out.findIndex((x, j) => j > i && jest(x, 'h2'));

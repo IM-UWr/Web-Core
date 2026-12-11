@@ -135,18 +135,53 @@ test('kontakt: raz na stronę i tylko na zwykłej stronie; wstawki specjalności
  await assert.rejects(render('::kontakt','kierunek'),/dla zwykłych stron/);
  await assert.rejects(render('::opiekun','strona'),/dla specjalności/);
 });
-test('kafelek: jeden wyróżniony kafelek — tytuł, opis i link jako przycisk; kilka punktów albo brak tytułu to błąd',async()=>{
- const md=':::kafelek\n\n- **IM Home**\n\n  Portal usług Instytutu.\n\n  [im-math.pl](https://im-math.pl)\n\n:::';
+// Zlecenie 76: :::kafelek to szeroki pasek (wariant A z makiety). Punkt jak w kontaktach: *Etykieta* **Tytuł** (etykieta nieobowiązkowa),
+// zdanie opisu, lista usług (nieobowiązkowa), pierwszy samodzielny link — przycisk, drugi (nieobowiązkowy) — link „… →”.
+const PELNY=':::kafelek\n\n- *Zdalny dostęp* **IM Home**\n\n  Jedno logowanie do usług:\n\n  - **LabGate** — zdalny pulpit\n  - **Liczydło** — klaster\n\n  [Zaloguj się: im-math.pl](https://im-math.pl)\n\n  [Jak to działa](/instytut/im-home)\n\n:::';
+test('kafelek: etykieta, opis, lista usług, przycisk i link „… →” (każdy typ strony)',async()=>{
  for(const typ of ['strona','kierunek','specjalnosc']){
-  const html=await render(md,typ);
-  assert.match(html,/<div class="kafelek"><b>IM Home<\/b><span>Portal usług Instytutu\.<\/span><p class="akcja"><a href="https:\/\/im-math\.pl">im-math\.pl<\/a><\/p><\/div>/);
-  assert.doesNotMatch(html,/class="prose"|class="dwa"/);
+  const html=await render(PELNY,typ);
+  assert.match(html,/<div class="kafelek"><div class="kafelek-opis"><span class="etyk">Zdalny dostęp<\/span><b>IM Home<\/b><p>Jedno logowanie do usług:<\/p><ul class="uslugi"><li><strong>LabGate<\/strong> — zdalny pulpit<\/li><li><strong>Liczydło<\/strong> — klaster<\/li><\/ul><\/div><div class="kafelek-akcje"><p class="akcja glowny"><a href="https:\/\/im-math\.pl">Zaloguj się: im-math\.pl<\/a><\/p><p class="akcja dalej"><a href="\/instytut\/im-home">Jak to działa<\/a><\/p><\/div><\/div>/);
+  assert.doesNotMatch(html,/class="prose"|class="dwa"|class="kontakty"/);
  }
+});
+test('kafelek: bez etykiety, bez listy usług, z jednym linkiem; etykieta też w linii nad tytułem',async()=>{
+ const html=await render(':::kafelek\n\n- **IM Home**\n\n  Portal usług Instytutu.\n\n  [im-math.pl](https://im-math.pl)\n\n:::','strona');
+ assert.match(html,/<div class="kafelek"><div class="kafelek-opis"><b>IM Home<\/b><p>Portal usług Instytutu\.<\/p><\/div><div class="kafelek-akcje"><p class="akcja glowny"><a href="https:\/\/im-math\.pl">im-math\.pl<\/a><\/p><\/div><\/div>/);
+ assert.doesNotMatch(html,/etyk|uslugi|dalej/);
  const wLinii=await render(':::kafelek\n\n- **IM Home** — portal usług.\n\n:::','strona');
- assert.match(wLinii,/<div class="kafelek"><b>IM Home<\/b><span>portal usług\.<\/span><\/div>/);
+ assert.match(wLinii,/<div class="kafelek"><div class="kafelek-opis"><b>IM Home<\/b><p>portal usług\.<\/p><\/div><\/div>/);
+ const dwieLinie=await render(':::kafelek\n\n- *Zdalny dostęp*  \n  **IM Home**\n\n  Opis.\n\n:::','strona');
+ assert.match(dwieLinie,/<div class="kafelek-opis"><span class="etyk">Zdalny dostęp<\/span><b>IM Home<\/b><p>Opis\.<\/p><\/div>/);
+});
+test('kafelek: z etykietą bez listy usług; z listą usług bez etykiety; dwa linki, strzałka wpisana w link nie dubluje się',async()=>{
+ const etyk=await render(':::kafelek\n\n- *Usługi* **IM Home**\n\n  Opis.\n\n  [Wejdź](https://im-math.pl)\n\n  [Więcej →](/im-home)\n\n:::','strona');
+ assert.match(etyk,/<span class="etyk">Usługi<\/span><b>IM Home<\/b><p>Opis\.<\/p><\/div><div class="kafelek-akcje"><p class="akcja glowny"><a href="https:\/\/im-math\.pl">Wejdź<\/a><\/p><p class="akcja dalej"><a href="\/im-home">Więcej<\/a><\/p><\/div>/);
+ assert.doesNotMatch(etyk,/uslugi/);
+ const uslugi=await render(':::kafelek\n\n- **IM Home**\n\n  - **LabGate** — zdalny pulpit\n\n  [Wejdź](https://im-math.pl)\n\n:::','strona');
+ assert.match(uslugi,/<div class="kafelek-opis"><b>IM Home<\/b><ul class="uslugi"><li><strong>LabGate<\/strong> — zdalny pulpit<\/li><\/ul><\/div><div class="kafelek-akcje"><p class="akcja glowny">/);
+ assert.doesNotMatch(uslugi,/etyk|dalej/);
+});
+test('kafelek: błędy zapisu — kilka punktów, brak tytułu, sam akapit, trzy linki, dwie listy, usługa bez **Nazwy**, tabela',async()=>{
  await assert.rejects(render(':::kafelek\n\n- **A** — opis\n- **B** — opis\n\n:::','strona'),/jeden punkt/);
  await assert.rejects(render(':::kafelek\n\n- Bez tytułu\n\n:::','strona'),/jeden punkt/);
+ await assert.rejects(render(':::kafelek\n\n- *Etykieta* bez tytułu\n\n:::','strona'),/jeden punkt/);
  await assert.rejects(render(':::kafelek\n\nSam akapit.\n\n:::','strona'),/jednej listy ul/);
+ await assert.rejects(render(':::kafelek\n\n- **A**\n\n  [1](/a)\n\n  [2](/b)\n\n  [3](/c)\n\n:::','strona'),/najwyżej dwa linki/);
+ await assert.rejects(render(':::kafelek\n\n- **A**\n\n  - **X** — x\n\n  Tekst.\n\n  - **Y** — y\n\n:::','strona'),/jeden punkt/);
+ await assert.rejects(render(':::kafelek\n\n- **A**\n\n  - zwykły punkt\n\n:::','strona'),/jeden punkt/);
+ await assert.rejects(render(':::kafelek\n\n- **A**\n\n  | a | b |\n  | --- | --- |\n  | 1 | 2 |\n\n:::','strona'),/jeden punkt/);
+});
+// Zlecenie 76: :::kontakty zaraz po ::kontakt — jedna siatka. Znacznik wstawki idzie na początek div.kontakty (TrescZKontaktem.astro
+// wstawia tam same pozycje osób); bez danych (osoba odeszła) zostaje sam blok; akapit między nimi — dwa osobne bloki, jak dotąd.
+test('kontakt: :::kontakty zaraz po wstawce stoi w tej samej siatce',async()=>{
+ const md='## Kontakt {#kontakt}\n\n::kontakt\n\n:::kontakty\n\n- *Zgłoszenia techniczne* **Administratorzy**\n\n  Konta i sieć.\n\n:::';
+ const html=await render(md,'strona',{wstawki:{kontakt:true}});
+ assert.match(html,/<h2 id="kontakt">Kontakt<\/h2>\s*<div class="kontakty"><!--wstaw:kontakt--><div><span class="etyk">Zgłoszenia techniczne<\/span><b>Administratorzy<\/b><p>Konta i sieć\.<\/p><\/div><\/div>/);
+ const odszedl=await render(md,'strona',{wstawki:{kontakt:false}});
+ assert.match(odszedl,/<h2 id="kontakt">Kontakt<\/h2>\s*<div class="kontakty"><div><span class="etyk">Zgłoszenia techniczne/);assert.doesNotMatch(odszedl,/wstaw:/);
+ const osobno=await render('::kontakt\n\nTekst.\n\n:::kontakty\n\n- *Rola* **Osoba**\n\n:::','strona',{wstawki:{kontakt:true}});
+ assert.match(osobno,/^<!--wstaw:kontakt-->\s*<p>Tekst\.<\/p>\s*<div class="kontakty"><div>/);
 });
 test('zlecenie 53: {#id} bez spacji przy ## i przy ### (bez trybu ww)',async()=>{
  const html=await render('## Tytuł{#id-sekcji}\n\nA.\n\n### Pod{#pod}\n\nB.\n\n#### Głębiej {#glebiej}\n\nC.');

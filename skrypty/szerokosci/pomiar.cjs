@@ -60,7 +60,7 @@ const STRONY = [
   S('instytut-struktura', '/instytut/struktura/', 'podstrona'),
   S('instytut-wladze', '/instytut/wladze/', 'podstrona'),
   S('instytut-infrastruktura', '/instytut/infrastruktura-informatyczna/', 'podstrona'),
-  S('instytut-infra-labgate', '/instytut/infrastruktura-informatyczna/labgate/', 'podstrona'),
+  S('instytut-infra-im-home', '/instytut/infrastruktura-informatyczna/im-home/', 'podstrona'),
   S('instytut-zaklad', '/instytut/zaklady/analiza-funkcjonalna/', 'wpis', { zapas: { wzor: /^\/instytut\/zaklady\/[^/]+\/?$/ } }),
   S('nauka-granty', '/nauka/granty/', 'lista'),
   S('nauka-grant', '/nauka/granty/2009-nieliniowe-rownania-ewolucji-z-dyfuzja-typu-levy-ego/', 'wpis', { zapas: { wzor: /^\/nauka\/granty\/[^/]+\/?$/ } }),

@@ -44,18 +44,36 @@ body .tresc.z-proza .prose > p:first-child { color: inherit; }
 .tresc ul.dwa li { padding: 14px 0 16px; border-top: 1px solid var(--line); }
 .tresc ul.dwa b { display: block; margin-bottom: 4px; font-family: var(--f-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--ink); }
 .tresc ul.dwa li > span:not(.etyk) { display: block; font-size: 15.5px; line-height: 1.55; }
-/* jeden wyróżniony kafelek na środku (blok :::kafelek, zlecenie 75): tło w odcieniu działu, tytuł Brygadą, opis, link jako główny przycisk
-   (selektor z .prose: mocniejszy niż „link pod pozycją” niżej, który z .akcja w treści robi zwykły link) */
-.tresc .kafelek { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; max-width: 480px; margin: 22px auto 26px; padding: 26px 28px 28px;
-  border-radius: 5px; background: var(--d-t); text-align: center; }
-.tresc .kafelek b { font-family: var(--f-display); font-weight: 500; font-size: 30px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
-.tresc .kafelek > span, .tresc .kafelek > p:not(.akcja) { max-width: none; margin: 0; font-size: 15.5px; line-height: 1.55; text-wrap: balance; }
-.tresc .kafelek dl.para { margin: 6px 0 0; text-align: left; }
-body .tresc .prose .kafelek .akcja { margin: 12px 0 0; max-width: none; }
-body .tresc .prose .kafelek .akcja a { display: inline-flex; align-items: center; gap: 0; padding: 8px 20px; border: 1px solid var(--d-a); background: var(--d-a); color: var(--bg);
-  font-size: 15px; font-weight: 600; line-height: 1.6; text-decoration: none; transition: border-color var(--t-krotki) var(--rytm), background-color var(--t-krotki) var(--rytm); }
-body .tresc .prose .kafelek .akcja a:hover { border-color: color-mix(in srgb, var(--d-a) 85%, #000); background: color-mix(in srgb, var(--d-a) 85%, #000); color: var(--bg); }
-body .tresc .prose .kafelek .akcja a:focus-visible { outline: 2px solid var(--d-a); outline-offset: 2px; }
+/* blok :::kafelek (zlecenie 76, wariant A z makiety; w zleceniu 75 kafelek na środku): szeroki pasek na całą kolumnę treści, tło w odcieniu
+   działu. Z lewej etykieta w kolorze działu, tytuł Brygadą 34 px, zdanie opisu i usługi w jednym wierszu z zawijaniem; z prawej przycisk
+   wypełniony kolorem działu, pod nim link „… →”. Kolumny zawijają się same (flex-wrap): na wąskim ekranie przyciski stoją pod opisem.
+   Selektory z body .tresc i .kafelek: mocniejsze niż reguły .prose niżej (akapity, listy, „link pod pozycją” body .tresc .prose .akcja a),
+   także poza .prose. */
+body .tresc .kafelek { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; box-sizing: border-box;
+  max-width: none; margin: 28px 0 36px; padding: 28px 32px; border-radius: 5px; background: var(--d-t); }
+body .tresc .kafelek-opis { flex: 1 1 420px; min-width: 0; }
+body .tresc .kafelek .etyk { margin: 0; letter-spacing: .02em; }
+body .tresc .kafelek-opis > b { display: block; margin: 2px 0 6px; font-family: var(--f-display); font-weight: 500; font-size: 34px; line-height: 1.15;
+  color: var(--ink); text-wrap: balance; }
+body .tresc .kafelek-opis > p { max-width: none; margin: 0; font-size: 16px; line-height: 1.55; }
+body .tresc .kafelek ul.uslugi { display: flex; flex-wrap: wrap; gap: 8px 22px; max-width: none; margin: 10px 0 0; padding: 0; list-style: none;
+  font-size: 15px; line-height: 1.5; }
+body .tresc .kafelek ul.uslugi > li { margin: 0; padding: 0; }
+body .tresc .kafelek ul.uslugi > li::before { content: none; }
+body .tresc .kafelek ul.uslugi strong { font-weight: 600; color: var(--ink); }
+body .tresc .kafelek-akcje { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+body .tresc .kafelek .kafelek-akcje .akcja { max-width: none; margin: 0; }
+body .tresc .kafelek .kafelek-akcje .akcja a { display: inline-flex; align-items: center; gap: 0; min-height: 48px; box-sizing: border-box; font-size: 15px; font-weight: 600;
+  line-height: 1.3; }
+body .tresc .kafelek-akcje .akcja.glowny a { padding: 0 24px; border: 1px solid var(--d-a); background: var(--d-a); color: var(--bg); text-decoration: none;
+  transition: border-color var(--t-krotki) var(--rytm), background-color var(--t-krotki) var(--rytm); }
+body .tresc .kafelek-akcje .akcja.glowny a:hover { border-color: color-mix(in srgb, var(--d-a) 85%, #000); background: color-mix(in srgb, var(--d-a) 85%, #000); color: var(--bg); }
+body .tresc .kafelek-akcje .akcja a:focus-visible { outline: 2px solid var(--d-a); outline-offset: 2px; }
+/* link pod przyciskiem: kolor działu, podkreślenie przy najechaniu; cel dotyku 44 px (ujemny margines: odstęp od przycisku jak w makiecie) */
+body .tresc .kafelek .kafelek-akcje .akcja.dalej { margin-top: -6px; }
+body .tresc .kafelek-akcje .akcja.dalej a { min-height: 44px; padding: 0; border: 0; color: var(--d-a); text-decoration: none; }
+body .tresc .kafelek-akcje .akcja.dalej a:hover { text-decoration: underline; text-underline-offset: 4px; }
+body .tresc .kafelek-akcje .akcja.dalej a:not(.zew)::after { content: '\00a0→'; }
 .tresc ul.linki a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line);
   font-family: var(--f-display); font-size: 21px; line-height: 1.3; text-decoration: none; }
 .tresc ul.linki a::after { content: '→'; font-family: var(--f-text); font-size: 15px; color: var(--muted); }
@@ -143,7 +161,7 @@ body .tresc .prose .kafelek .akcja a:focus-visible { outline: 2px solid var(--d-
 .tresc .kontakty > div { padding-top: 12px; border-top: 2px solid var(--rule); }
 .tresc .kontakty b { display: block; margin: 2px 0 8px; font-family: var(--f-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
-  .tresc a, .tresc .akcja a, .tresc a.przycisk, body .tresc .prose .kafelek .akcja a { transition: none; }
+  .tresc a, .tresc .akcja a, .tresc a.przycisk, body .tresc .kafelek-akcje .akcja a { transition: none; }
 }
 
 /* ---------- telefon (≤ 1023 px) ---------- */
@@ -217,6 +235,11 @@ body .tresc .prose :is(img, code) { border-radius: 0; }
 /* bloki wzorca z Markdownu (pole „Bloki wzorca”, src/plugins/rehype-bloki.mjs): te same elementy co wyżej, z rozbrojonymi regułami .prose */
 body .tresc .prose :is(ul.dwa, ul.linki) { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(280px, 45%), 1fr)); gap: 0 40px; max-width: none; margin: 0 0 16px; padding: 0; }
 body .tresc .prose :is(ul.dwa, ul.linki) > li { margin: 0; padding: 0; }
+/* lista linków z dokładnie trzema pozycjami (zlecenie 76, makieta Infrastruktury informatycznej): na komputerze trzy kolumny, gdy każda ma
+   co najmniej 240 px (kolumna treści od 800 px); w węższej zostają dwie, jak dotąd. Telefon bez zmian (MQ_KOMPUTER z src/lib/media.ts). */
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  body .tresc ul.linki:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(auto-fill, minmax(max(240px, 30%), 1fr)); }
+}
 body .tresc .prose ul.dwa > li { padding: 14px 0 16px; }
 body .tresc .prose :is(ul.dwa, ul.linki) > li::before { content: none; }
 body .tresc .prose ul.linki a { text-decoration: none; }

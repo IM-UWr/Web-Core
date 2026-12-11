@@ -42,16 +42,21 @@ Kafelki:
 :::
 ```
 
-Jeden wyróżniony kafelek na środku Strony (zlecenie 75; np. portal usług). Jeden punkt: tytuł, pod nim opis, a link w osobnej linii staje się przyciskiem. Kilka kafelków obok siebie to `:::kafelki`.
+Szeroki wyróżniony pasek na całą kolumnę treści (zlecenie 76; np. portal usług). Jeden punkt: `*Etykieta* **Tytuł**` jak w kontaktach, pod nim zdanie opisu i lista usług (dalsze linie wcięte dwiema spacjami). Pierwszy link w osobnej linii staje się przyciskiem z prawej, drugi linkiem „… →” pod nim (strzałkę dopisuje strona). Etykieta, lista usług i drugi link są nieobowiązkowe. Kilka kafelków obok siebie to `:::kafelki`.
 
 ```markdown
 :::kafelek
 
-- **IM Home**
+- *Zdalny dostęp i usługi Instytutu* **IM Home**
 
-  Portal usług Instytutu, w tym zdalnego dostępu do pracowni.
+  Jedno logowanie kontem Instytutu (z kodem z aplikacji) do wszystkich usług:
 
-  [im-math.pl](https://im-math.pl)
+  - **LabGate** — zdalny pulpit w pracowniach
+  - **Liczydło** — klaster obliczeniowy
+
+  [Zaloguj się: im-math.pl](https://im-math.pl)
+
+  [Jak to działa](/instytut/infrastruktura-informatyczna/im-home)
 
 :::
 ```
@@ -101,7 +106,7 @@ Kontakt ze spisu pracowników (zlecenie 75; tylko zwykłe Strony w Web-Instytut,
 - strona pokaże w tym miejscu funkcję ze spisu, imię i nazwisko, e-mail, telefon i pokój każdej wybranej osoby; po zmianie w spisie pracowników dane zmienią się same;
 - wstawka nie ma zamknięcia `:::`; bez wstawki osoby z pola się nie pokażą;
 - puste pole albo osoba, która odeszła: na Podglądzie w tym miejscu stoi znacznik „nie przypisano osoby — uzupełnij w CMS”, na stronie publicznej pozycja znika;
-- dane, których nie ma w spisie (np. wspólny adres zespołu), wpisz zwykłym zdaniem obok albo blokiem `:::kontakty`.
+- dane, których nie ma w spisie (np. wspólny adres zespołu), wpisz zwykłym zdaniem obok albo blokiem `:::kontakty`; blok zaraz pod wstawką (bez tekstu pomiędzy) stoi z osobami ze spisu w jednym rzędzie (zlecenie 76).
 
 Lista plików (opis po myślniku opcjonalny; `:::linki` = lista zwykłych linków):
 

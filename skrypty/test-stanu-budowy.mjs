@@ -22,7 +22,7 @@ const EKRANY = {
   telefon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
 const SZKIC = '/instytut/kontakt/';
-const POSREDNIO = '/instytut/infrastruktura-informatyczna/labgate/';
+const POSREDNIO = '/instytut/infrastruktura-informatyczna/im-home/';
 const OPUBLIKOWANA = '/instytut/struktura/';
 
 const przegladarka = await chromium.launch({ channel: 'msedge' });
