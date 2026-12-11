@@ -37,6 +37,7 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `:::specjalnosci` | Kafelki specjalności w treści kierunku. Taka sama budowa jak kafelków; opcjonalna para `Etykieta: AD` tworzy mały podpis. |
 | `:::etapy` | Oś: lista `1. **Semestry 1–2: Tytuł** — opis`, dalsze linie w obrębie punktu. |
 | `:::kontakty` | Lista `- *Rola* **Osoba**`, poniżej pary `e-mail:`, `pokój:` itp. Blok zaraz pod wstawką `::kontakt` (bez tekstu pomiędzy) stoi z nią w jednej siatce: najpierw osoby ze spisu, obok pozycje bloku. |
+| `:::kontakty{szerokie}` | Zlecenie 82. Karty kontaktu w dwóch kolumnach (na telefonie w jednej): punkt `- *Etykieta* **Tytuł karty**`, pod nim nieobowiązkowa linia `ze spisu: Imię Nazwisko, Imię Nazwisko` (osoby z pola „Osoby ze spisu (kontakt)” z e-mailem, telefonem i pokojem ze spisu), zagnieżdżona lista par `- **etykieta:** treść` i na końcu linia z samym linkiem (link pod kartą). Pusta para i pokój ze spisu: „Karty kontaktu (zlecenie 82)”. Linię `ze spisu:` rozumie też zwykły `:::kontakty`. |
 | `:::linki` | Lista odnośników `- [Nazwa](adres)`, opcjonalny opis po `—`. Na komputerze dwie kolumny; przy dokładnie trzech odnośnikach trzy, jeśli kolumna treści jest dość szeroka. |
 | `:::pliki` | Lista dokumentów w tym samym zapisie, z typem pliku i ikoną. |
 | `:::tabela` | Jedna tabela Markdown z wyglądem tabeli blokowej. Zwykła tabela wewnątrz `proza` pozostaje tabelą opisową. |
@@ -46,7 +47,7 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `:::pytania` | Każdy nagłówek `###` tworzy rozwijany punkt, odpowiedź znajduje się pod nim. Znak zapytania nie jest wymagany. |
 | `:::ramka{tytul="Dla kogo"}` | Ramka z podaną etykietą i treścią wewnątrz. |
 | `:::zakladki` | Nagłówki `###` rozpoczynają zakładki. Jedna podsekcja to jeden panel bez przycisków; bez JavaScriptu wszystkie panele są widoczne. |
-| `:::pary` | Lista `- **Etykieta:** treść`: etykieta w kolumnie obok treści, kreski między parami; na telefonie etykieta nad treścią. Dalsze linie punktu należą do tej samej treści. |
+| `:::pary` | Lista `- **Etykieta:** treść`: etykieta w kolumnie obok treści, kreski między parami; na telefonie etykieta nad treścią. Dalsze linie punktu należą do tej samej treści. Para bez treści (`- **REGON:**`) to dane do uzupełnienia: na Podglądzie znacznik „DO UZUPEŁNIENIA”, na stronie publicznej wiersz znika (zlecenie 82). |
 | `:::grafik` | Tylko zwykłe Strony: grafik dyżurów (Tutornia). Linie `Sala:`, `Od:`, `Do:`, potem jeden dyżur na linię `- pon. 12:15–14:00 **Imię Nazwisko** — przedmioty`. Strona rysuje plan tygodnia, ramkę „Teraz” nad treścią i liczby banera. Jeden blok na stronę; pusty blok w Treści EN bierze grafik z wersji polskiej. Szczegóły: „Grafik dyżurów i pary”. |
 | `:::w-skrocie` | Od zlecenia 52 się go nie wpisuje: liczby sylwetki są w polu „Liczby w banerze” (`liczby`). Zostaje tylko zapas dla starych plików sylwetek: przy pustym polu „Liczby” pierwsze 3 punkty `- **1973** — doktorat w IM PAN` idą do banera (bez linków, podpis do 20 znaków, bez punktu z latami życia), w treści bloku nie ma, a log budowy ma ostrzeżenie „przenieś do pola Liczby”. Szczegóły: „Warto wiedzieć (zlecenie 47)”. |
 | `:::laureaci` | Tylko nagroda „Warto wiedzieć”: `- **2026** Imię Nazwisko — [aktualność](/aktualnosci/…)` (część po ` — ` opcjonalna). Link do sylwetki daje mini portret i powiązanie; licznik „N laureatów z Instytutu” liczy się sam. |
@@ -54,12 +55,39 @@ Kolejność sekcji i bloków w Markdownie jest kolejnością na stronie. Nazwy �
 | `::seminaria` | Tylko specjalność: wstawia odnośniki do seminariów wybranych w formularzu. |
 | `::wybor` | Tylko specjalność: wstawia ramkę z odnośnikiem do terminów i formularzy na stronie kierunku. |
 | `::kontakt` | Tylko zwykłe Strony (Treść i Treść EN): wstawia blok kontaktu z osobami wybranymi w polu „Osoby ze spisu (kontakt)” — funkcja ze spisu, imię i nazwisko, e-mail, telefon i pokój. Dane są z aktualnego spisu pracowników, więc zmieniają się same. |
+| `::kontakt-instytutu` | Zlecenie 82. Tylko zwykłe Strony (Treść i Treść EN): blok „Kontakt i dojazd” z działu Instytut bez nagłówka i bez linku „Wszystkie dane kontaktowe”. Nazwa Instytutu, Adres, Telefon (z drugim numerem, gdy jest), E-mail i Godziny z Ustawień strony (`kontakt`, `telefon_2`) i pól działu Instytut (`kontakt_godziny`), obok mapa Google po kliknięciu, pod nią „Pokaż na mapie ↗”. Na telefonie dane i link bez pola mapy. Wzór: `/instytut/kontakt`. |
+| `::w-sieci` | Zlecenie 82. Tylko zwykłe Strony: linki „Facebook ↗”, „YouTube ↗” (z ikonami) i „IM Home: portal usług Instytutu ↗” z Ustawień strony (`facebook`, `youtube`, `portal`), w jednym wierszu z zawijaniem, w nowej karcie. Link bez adresu w Ustawieniach się nie pokazuje, a bez żadnego znika cała wstawka. |
 
 **Bez podwójnych kresek (zlecenie 78).** Blok z własną dolną linią (tabela, `:::pytania`, `:::pary`, `:::pliki`, `:::linki`) stojący na samym końcu sekcji, tuż przed następnym `##`, nie ma tej linii: sekcję zamyka kreska nad nagłówkiem. To samo robią listy w szablonach (referaty seminarium, prace w Publikacjach, daty zakładu, wpisy „Warto wiedzieć”, spis pracowników, pliki w programie kierunku i w kalendarzu). Nic nie trzeba wpisywać, robi to styl strony (`src/styles/zal-tresc.css`).
 
-Każdy blok otwarty `:::nazwa` zamknij osobną linią `:::`. Przed i po znacznikiem zostaw pustą linię. Wstawki `::opiekun`, `::seminaria`, `::wybor`, `::kontakt` nie mają zamknięcia i mogą wystąpić tylko raz na stronę. Jeśli nie ma danych opiekunów lub seminariów, odpowiednia wstawka jest pomijana. Nic nie jest dopisywane bez wstawki.
+Każdy blok otwarty `:::nazwa` zamknij osobną linią `:::`. Przed i po znacznikiem zostaw pustą linię. Wstawki `::opiekun`, `::seminaria`, `::wybor`, `::kontakt`, `::kontakt-instytutu`, `::w-sieci` nie mają zamknięcia i mogą wystąpić tylko raz na stronę. Jeśli nie ma danych opiekunów lub seminariów, odpowiednia wstawka jest pomijana. Nic nie jest dopisywane bez wstawki.
 
 `::kontakt` bez osoby (puste pole „Osoby ze spisu (kontakt)” albo osoba z odznaczonym „Pracuje w Instytucie”): na Podglądzie w miejscu osoby stoi znacznik „nie przypisano osoby — uzupełnij w CMS”, a plakietka stanu budowy ma wiersz z linkiem do formularza; na stronie publicznej ta pozycja znika (gdy nie zostaje nikt, znika cały blok, a sekcja `##` z samą wstawką razem z nim). Wstawka działa na zwykłych Stronach; w tekście nad listą (np. Seminaria, Konferencje) i na stronie działu jest pomijana.
+
+### Karty kontaktu (zlecenie 82)
+
+```markdown
+<!-- KARTY KONTAKTU: każdy punkt zaczyna się od *Etykiety* i **Tytułu karty**. Linia „ze spisu: Imię Nazwisko, Imię Nazwisko” wstawia osoby wybrane w polu „Osoby ze spisu (kontakt)”, z e-mailem, telefonem i pokojem ze spisu pracowników. Pod nią pary - **etykieta:** treść. Para bez treści na Podglądzie ma znacznik DO UZUPEŁNIENIA, a na stronie publicznej się nie pokazuje. Ostatnia linia z samym linkiem to link pod kartą. -->
+:::kontakty{szerokie}
+
+- *Studia* **Sekretariat dydaktyczny**
+
+  ze spisu: Justyna Jędrzejewska-Idczak
+
+  - **sprawy:** zapisy i wypisy z zajęć, plan zajęć
+  - **godziny:**
+
+  [Szkoła doktorska →](/studia/szkola-doktorska)
+
+:::
+```
+
+- **`ze spisu:`** (to samo słowo w Treści i w Treści EN): imiona i nazwiska oddzielone przecinkami. Strona szuka ich wśród osób z pola „Osoby ze spisu (kontakt)” (po imieniu i nazwisku z katalogu, także bez polskich znaków) i rysuje imię i nazwisko, pod nim e-mail i „tel. …” ze spisu. Osoba spoza pola, której nie ma w spisie albo która odeszła („Pracuje w Instytucie” odznaczone): reguła `::kontakt`, czyli znacznik „nie przypisano osoby — uzupełnij w CMS” i wiersz plakietki na Podglądzie, a na stronie publicznej osoba znika (karta zostaje, gdy ma inne dane).
+- **Pary** `- **etykieta:** treść` (zagnieżdżona lista, wcięta dwiema spacjami): etykieta w wąskiej szarej kolumnie, treść obok, bez kresek.
+- **Pokój ze spisu:** karta z osobami ze spisu, bez pary `pokój` (`room`) wpisanej przez redaktora, dostaje jako pierwszy wiersz par „pokój”. Ten sam pokój u wszystkich to jeden wiersz. Różne pokoje stoją przy osobach, pod telefonem. Gdy nikt nie ma pokoju, wiersz „pokój” jest pusty, czyli do uzupełnienia. Karta bez osób ze spisu wiersza „pokój” nie dostaje.
+- **Pusta para** (`- **godziny:**`), w kartach i w `:::pary`: na Podglądzie w miejscu treści znacznik „DO UZUPEŁNIENIA” („TO BE COMPLETED” w Treści EN), a plakietka stanu budowy ma wiersz „Do uzupełnienia: Tytuł karty: godziny”. Budowa publiczna (`TYLKO_OPUBLIKOWANE=1`) pomija cały wiersz, więc w `dist` nie ma żadnego znacznika. Karta bez żadnych danych znika.
+- **Link pod kartą:** ostatnia linia z samym linkiem, jak w zwykłym `:::kontakty`. Strzałkę „↗” przy linku zewnętrznym strona rysuje sama, wpisana na końcu tekstu linku nie podwaja się.
+- Zwykły `:::kontakty` bez linii `ze spisu:` i bez zagnieżdżonych par wygląda jak dotąd. `{szerokie}` przy innym bloku to błąd budowy.
 
 Jeżeli blok zawiera inne bloki, użyj na zewnątrz **czterech** dwukropków (`::::proza` … `::::`), a wewnątrz trzech. Liczba dwukropków zamknięcia musi odpowiadać otwarciu. Nagłówki sekcji `##` umieszczaj poza blokami.
 
@@ -150,6 +178,9 @@ Do:
 | przed `:::grafik` (Treść EN) | `<!-- GRAFIK: Pusty blok wstawia grafik z wersji polskiej. Nie przepisuj dyżurów. -->` |
 | przed `:::pary` | `<!-- PARY: Każdy punkt: **Etykieta:** treść. -->` |
 | przed `:::linki` | `<!-- LINKI: Jeden link na punkt; po — można dopisać opis. -->` |
+| przed `::kontakt-instytutu` | `<!-- KONTAKT INSTYTUTU: nazwa, adres, telefony, e-mail i mapa Instytutu. Dane są w Ustawieniach strony (Kontakt), godziny w polach działu Instytut. Wstawka stoi w osobnej linii, raz na stronę. -->` |
+| przed `:::kontakty{szerokie}` | komentarz KARTY KONTAKTU z punktu „Karty kontaktu (zlecenie 82)” |
+| przed `::w-sieci` | `<!-- W SIECI: linki Facebook, YouTube i IM Home z Ustawień strony. Link, którego adresu nie ma w Ustawieniach, się nie pokazuje. Wstawka stoi w osobnej linii, raz na stronę. -->` |
 
 Kod: parser i stany `src/lib/grafik.mjs` (testy `src/plugins/grafik.test.mjs`), blok `src/plugins/rehype-bloki.mjs`, widok `src/components/grafik/` (Plan, Teraz, Kafelek), skrypt `src/scripts/grafik.ts`, wygląd `src/styles/grafik.css`.
 

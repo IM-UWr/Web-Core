@@ -20,8 +20,16 @@ const procesory = new Map<string, Awaited<ReturnType<typeof createMarkdownProces
 export interface Naglowek { depth: number; slug: string; text: string }
 // ww — „Warto wiedzieć” (zlecenie 47): bloki :::w-skrocie i :::laureaci; wejście { lata, portrety }, wyjście bledy (złe linie)
 // wstawki — zwykła strona (zlecenie 75): kontakt = czy blok kontaktu ze spisu ma dane (funkcja wołana dopiero, gdy ::kontakt jest
-//   w tekście); w HTML w miejscu wstawki <!--wstaw:kontakt-->
-type TrybJawny = boolean | { wstepPoH2?: boolean; limityLinii?: boolean; ww?: Record<string, unknown>; wstawki?: { kontakt?: boolean | (() => boolean) } };
+//   w tekście); w HTML w miejscu wstawki <!--wstaw:kontakt-->; zlecenie 82: tak samo kontakt-instytutu i w-sieci
+// spis i braki (zlecenie 82, karty :::kontakty): spis(nazwa) — osoba z linii „ze spisu:” albo undefined; braki({ rodzaj, opis }) —
+//   true: znacznik na Podglądzie (i wiersz plakietki), false: wiersz znika (strona publiczna)
+type Wstawka = boolean | (() => boolean);
+type TrybJawny = boolean | {
+  wstepPoH2?: boolean; limityLinii?: boolean; ww?: Record<string, unknown>;
+  wstawki?: { kontakt?: Wstawka; 'kontakt-instytutu'?: Wstawka; 'w-sieci'?: Wstawka };
+  spis?: (nazwa: string) => { nazwa: string; email?: string; telefon?: string; pokoj?: string } | undefined;
+  braki?: (b: { rodzaj: 'osoba' | 'dane'; opis: string }) => boolean;
+};
 
 export async function renderMarkdown(src: string | undefined, lang: Lang = 'pl'): Promise<string> {
   return (await renderMarkdownZNaglowkami(src, lang)).html;

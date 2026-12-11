@@ -1,0 +1,21 @@
+---
+// Zlecenie 82: „Instytut w sieci” — wstawka ::w-sieci w treści Strony (TrescZKontaktem.astro). Linki z Web-Ustawienia: Facebook
+// i YouTube (pola facebook, youtube; z ikoną 20 px, jak w stopce) oraz portal usług (pole portal, portalUslug(): „IM Home: portal
+// usług Instytutu”). Linki poza stronę przez Link.astro: nowa karta, strzałka ↗ z CSS. Puste pole: bez tego linku (linkiWSieci,
+// src/lib/kontaktInstytutu.mjs). Styl: ul.w-sieci w src/styles/zal-tresc.css.
+import ustawienia from '../data/ustawienia.json';
+import Link from './Link.astro';
+import Ikona from './Ikona.astro';
+import { portalUslug } from '../lib/menu';
+import { linkiWSieci } from '../lib/kontaktInstytutu.mjs';
+import type { Lang } from '../lib/daty';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const linki = linkiWSieci(ustawienia as { facebook?: string; youtube?: string }, portalUslug(lang), lang);
+---
+{linki.length > 0 && (
+  <ul class="w-sieci">
+    {linki.map((l) => <li><Link href={l.adres} lang={lang}>{l.ikona && <Ikona nazwa={l.ikona} rozmiar={20} />}{l.etykieta}</Link></li>)}
+  </ul>
+)}

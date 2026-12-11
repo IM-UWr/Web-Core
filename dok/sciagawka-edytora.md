@@ -108,6 +108,39 @@ Kontakt ze spisu pracowników (zlecenie 75; tylko zwykłe Strony w Web-Instytut,
 - puste pole albo osoba, która odeszła: na Podglądzie w tym miejscu stoi znacznik „nie przypisano osoby — uzupełnij w CMS”, na stronie publicznej pozycja znika;
 - dane, których nie ma w spisie (np. wspólny adres zespołu), wpisz zwykłym zdaniem obok albo blokiem `:::kontakty`; blok zaraz pod wstawką (bez tekstu pomiędzy) stoi z osobami ze spisu w jednym rzędzie (zlecenie 76).
 
+Karty kontaktu z osobami ze spisu (zlecenie 82; zwykłe Strony, wzór: Instytut → Strony → „Kontakt i dojazd”). Osoby wybierasz w tym samym polu „Osoby ze spisu (kontakt)”, a w karcie wpisujesz ich imiona i nazwiska w linii `ze spisu:` (to samo słowo w Treści EN):
+
+```markdown
+:::kontakty{szerokie}
+
+- *Studia* **Sekretariat dydaktyczny**
+
+  ze spisu: Justyna Jędrzejewska-Idczak
+
+  - **sprawy:** zapisy i wypisy z zajęć, plan zajęć
+  - **godziny:**
+
+  [Szkoła doktorska →](/studia/szkola-doktorska)
+
+:::
+```
+
+- przy każdej osobie strona pokaże e-mail i telefon ze spisu. Pokój stoi w pierwszym wierszu par, gdy wszystkie osoby karty mają ten sam, a przy osobach, gdy pokoje są różne. Para `- **pokój:** …` wpisana w karcie ma pierwszeństwo.
+- para bez treści (np. `- **godziny:**`) to dane do uzupełnienia: na Podglądzie stoi znacznik „DO UZUPEŁNIENIA”, na stronie publicznej wiersz znika. Tak samo w `:::pary`. Gdy nikt z karty nie ma pokoju w spisie, znacznik stoi w wierszu „pokój”.
+- osoba spoza pola albo taka, która odeszła: na Podglądzie znacznik „nie przypisano osoby — uzupełnij w CMS”, na stronie publicznej osoba znika.
+- ostatnia linia z samym linkiem to link pod kartą. Karty stoją w dwóch kolumnach, na telefonie w jednej.
+
+Dane Instytutu i Instytut w sieci (zlecenie 82; zwykłe Strony, każda wstawka w osobnej linii, raz na stronę):
+
+```markdown
+::kontakt-instytutu
+
+::w-sieci
+```
+
+- `::kontakt-instytutu` pokazuje nazwę, adres, telefony, e-mail i godziny Instytutu z mapą Google, jak blok „Kontakt i dojazd” na stronie działu Instytut. Dane: Web-Ustawienia → Strona główna i kontakt → „Dane kontaktowe” (z „Drugim telefonem”), godziny: Web-Instytut, strona działu, „Godziny pracy sekretariatu”.
+- `::w-sieci` pokazuje linki Facebook, YouTube i IM Home z Web-Ustawienia. Link bez adresu w Ustawieniach się nie pokazuje.
+
 Lista plików (opis po myślniku opcjonalny; `:::linki` = lista zwykłych linków):
 
 ```markdown
@@ -293,6 +326,7 @@ Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::
 | Portal usług IM Home: duża pozycja w menu z hamburgera (pod Aktualnościami) i link w stopce | Web-Ustawienia → Strona główna i kontakt → Portal usług (IM Home); puste „Adres” = bez pozycji (tylko administrator) |
 | Grafik dyżurów Tutorni (plan, ramka „Teraz”, liczby w banerze, podpis kafelka w Szybkim dostępie) | Web-Tutornia → Tutornia → Treść, blok `:::grafik` (Treść EN: pusty blok) |
 | Blok kontaktu z danymi ze spisu pracowników na zwykłej Stronie (np. Infrastruktura informatyczna) | Web-Instytut / Web-Nauka / Web-Studia → Strony → „Osoby ze spisu (kontakt)” i wstawka `::kontakt` w Treści i Treści EN |
+| Strona „Kontakt i dojazd” (`/instytut/kontakt`): karty sekretariatów, dane formalne, Instytut w sieci | Web-Instytut → Strony → `instytut/kontakt`: Treść (`:::kontakty{szerokie}`, `:::pary`), „Osoby ze spisu (kontakt)”. Adres, telefony i e-mail: Web-Ustawienia → Strona główna i kontakt → Dane kontaktowe (tylko administrator) |
 | Link przy pozycji „W skrócie” (np. „Tutornia →”) | Web-Studia / Web-Instytut / Web-Nauka / Web-Popularyzacja → Strona działu … → „W skrócie” → „Link (opcjonalnie)” |
 | Kafelki „Szybki dostęp” na stronie głównej (pierwsze pięć) | Web-Ustawienia → Kafelki „Na skróty” (tylko właściciel); kafelek z adresem strony z grafikiem dyżurów ma podpis na żywo |
 

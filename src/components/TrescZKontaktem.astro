@@ -2,13 +2,22 @@
 // Zlecenie 75: kawałek HTML treści Strony. W miejscu znacznika <!--wstaw:kontakt--> (wstawka ::kontakt, rehype-bloki.mjs)
 // stoi blok kontaktu ze spisu pracowników (KontaktZeSpisu.astro). Bez znacznika: sam HTML, bez zmian.
 // Zlecenie 76: znacznik na początku div.kontakty (blok :::kontakty zaraz po wstawce) — same pozycje osób, w tej samej siatce.
+// Zlecenie 82: także <!--wstaw:kontakt-instytutu--> („Kontakt i dojazd” Instytutu: zal/dzial/Kontakt.astro w trybie strony kontaktu,
+// dane z instytut — daneStrony w src/lib/widoki/strona.ts) i <!--wstaw:w-sieci--> (WSieci.astro). Każda wstawka raz na stronę.
 import KontaktZeSpisu from './KontaktZeSpisu.astro';
+import Kontakt from './zal/dzial/Kontakt.astro';
+import WSieci from './WSieci.astro';
 import type { Lang } from '../lib/daty';
-import type { PozycjaKontaktu } from '../lib/widoki/strona';
+import type { PozycjaKontaktu, KontaktInstytutuStrony } from '../lib/widoki/strona';
 
-interface Props { html: string; kontakt: PozycjaKontaktu[]; lang: Lang }
-const { html, kontakt, lang } = Astro.props;
-const [przed, po] = html.split('<!--wstaw:kontakt-->');
-const wSiatce = po !== undefined && /<div class="kontakty"[^>]*>$/.test(przed);
+interface Props { html: string; kontakt: PozycjaKontaktu[]; instytut?: KontaktInstytutuStrony; lang: Lang }
+const { html, kontakt, instytut, lang } = Astro.props;
+// kawałki HTML przedzielone znacznikami wstawek: [html, nazwa, html, nazwa, …, html]
+const czesci = html.split(/<!--wstaw:(kontakt|kontakt-instytutu|w-sieci)-->/);
+const wSiatce = (przed: string) => /<div class="kontakty(?: szerokie)?"[^>]*>$/.test(przed);
 ---
-<Fragment set:html={przed} />{po !== undefined && <><KontaktZeSpisu pozycje={kontakt} lang={lang} bezRamki={wSiatce} /><Fragment set:html={po} /></>}
+{czesci.map((c, i) => (i % 2 === 0
+  ? <Fragment set:html={c} />
+  : c === 'kontakt' ? <KontaktZeSpisu pozycje={kontakt} lang={lang} bezRamki={wSiatce(czesci[i - 1])} />
+  : c === 'kontakt-instytutu' ? instytut && <Kontakt lang={lang} k={instytut.k} godziny={instytut.godziny} mapa={instytut.mapa} mapaEmbed={instytut.mapaEmbed} naStronieKontaktu />
+  : <WSieci lang={lang} />))}

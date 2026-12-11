@@ -198,6 +198,32 @@ body .tresc table.tab.klikalne tr.pyt details > div > :last-child { margin-botto
 .tresc .kontakty { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 32px; }
 .tresc .kontakty > div { padding-top: 12px; border-top: 2px solid var(--rule); }
 .tresc .kontakty b { display: block; margin: 2px 0 8px; font-family: var(--f-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--ink); }
+/* Karty kontaktu (zlecenie 82, :::kontakty{szerokie}, makieta „Kontakt i dojazd”): na komputerze dwie kolumny po co najmniej 400 px
+   (kolumna treści 948 px), odstęp 40 px; kreska 2 px u góry karty i 16 px nad etykietą, tytuł Brygadą 21 px (4 px nad, 10 px pod).
+   Nieparzysta liczba kart zostawia puste miejsce z prawej. Telefon (i widok telefonu treści): jedna kolumna jak zwykłe kontakty. */
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  .tresc .kontakty.szerokie { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 40px; }
+}
+.tresc .kontakty.szerokie > div { padding-top: 16px; }
+.tresc .kontakty.szerokie > div > b { margin: 4px 0 10px; font-size: 21px; }
+/* osoby ze spisu w karcie (linia „ze spisu:”): imię i nazwisko (15 px, 600, kolor tekstu), pod nim e-mail, telefon i pokój (różne pokoje) */
+.tresc .kontakty .osoby { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+.tresc .kontakty .osoba + .osoba { margin-top: 10px; }
+.tresc .kontakty .osoba > * { display: block; width: fit-content; max-width: 100%; }
+.tresc .kontakty .os-n { font-weight: 600; color: var(--text); }
+/* pary w karcie („- **etykieta:** treść”): etykieta 70 px (dłuższa rozsuwa kolumnę), szara, 600, treść obok; 15 px, odstęp 4 px, bez kresek */
+.tresc .kontakty dl.karta-pary { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr); gap: 4px 8px; margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+.tresc .kontakty dl.karta-pary dt { font-weight: 600; color: var(--muted); }
+.tresc .kontakty dl.karta-pary dd { margin: 0; min-width: 0; }
+/* znacznik brakującej treści (pusta para, pokój bez danych): tylko na Podglądzie, na stronie publicznej wiersz znika (rehype-bloki.mjs) */
+.do-uzup { display: inline-block; padding: 1px 6px; background: #FBE7C6; color: #6B4300; font-size: 13.5px; font-weight: 700; line-height: 1.45; letter-spacing: .02em; vertical-align: baseline; }
+/* Instytut w sieci (wstawka ::w-sieci, zlecenie 82): linki w jednym wierszu z zawijaniem, Facebook i YouTube z ikoną 20 px */
+body .tresc .prose ul.w-sieci { display: flex; flex-wrap: wrap; gap: 12px 28px; max-width: none; margin: 0 0 16px; padding: 0; list-style: none; }
+body .tresc .prose ul.w-sieci > li { margin: 0; padding: 0; }
+body .tresc .prose ul.w-sieci > li::before { content: none; }
+body .tresc .prose ul.w-sieci a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--d-a); text-decoration: none; }
+body .tresc .prose ul.w-sieci a:hover { color: var(--d-a); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 4px; }
+body .tresc .prose ul.w-sieci .ico { flex: none; margin-right: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .tresc a, .tresc .akcja a, .tresc a.przycisk, body .tresc .kafelek-akcje .akcja a { transition: none; }
 }

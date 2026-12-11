@@ -58,15 +58,20 @@ export interface BrakOsoby {
   /** kolekcja w danych strony (formularzWCms) i plik w repozytorium treści */
   kolekcja: string;
   plik?: string;
+  /** zlecenie 82 (karty :::kontakty, puste pary): „dane” — brakuje treści (pusta para, pokój), nie osoby; „osoba” albo brak — osoby */
+  rodzaj?: 'osoba' | 'dane';
+  /** zlecenie 82: wiersz tylko na plakietce strony w tym języku (opis z treści PL albo EN); brak — na obu */
+  lang?: 'pl' | 'en';
 }
 const braki = new Map<string, BrakOsoby>();
-/** Zapisuje funkcję bez osoby (raz) i ostrzega w logu budowy. Zwraca true, gdy wiersz ma się pokazać ze znacznikiem (Podgląd),
- *  false — gdy ma zniknąć (strona publiczna). */
+/** Zapisuje funkcję bez osoby albo brakującą treść (raz) i ostrzega w logu budowy. Zwraca true, gdy wiersz ma się pokazać
+ *  ze znacznikiem (Podgląd), false — gdy ma zniknąć (strona publiczna). */
 export function brakOsoby(b: BrakOsoby): boolean {
-  const klucz = `${b.adres}|${b.funkcja}|${b.plik ?? ''}`;
+  const klucz = `${b.adres}|${b.funkcja}|${b.plik ?? ''}|${b.lang ?? ''}`;
   if (!braki.has(klucz)) {
     braki.set(klucz, b);
-    ostrzez('Brak osoby', `${b.funkcja} (${b.plik ?? b.adres}): nie przypisano osoby — uzupełnij w CMS.`);
+    if (b.rodzaj === 'dane') ostrzez('Do uzupełnienia', `${b.funkcja} (${b.plik ?? b.adres}${b.lang === 'en' ? ', Treść EN' : ''}): pusta treść — uzupełnij w CMS.`);
+    else ostrzez('Brak osoby', `${b.funkcja} (${b.plik ?? b.adres}${b.lang === 'en' ? ', Treść EN' : ''}): nie przypisano osoby — uzupełnij w CMS.`);
   }
   return !TYLKO_OPUBLIKOWANE;
 }

@@ -15,11 +15,12 @@ import TrescZKontaktem from '../components/TrescZKontaktem.astro';
 
 interface Props { strona: CollectionEntry<'strony'>; lang: Lang }
 const { strona, lang } = Astro.props;
-const { d, tytul, opis, haslo, liczby, Content, htmlEn, tylkoPolski, dzial, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik, kontakt } = await daneStrony(strona, lang);
+const { d, tytul, opis, haslo, liczby, Content, htmlEn, tylkoPolski, dzial, rodzic, pasek, wygladPortalZwarta, dzialZ, spisZ, grafik, kontakt, instytut } = await daneStrony(strona, lang);
 // grafik dyżurów (zlecenie 45): ramka „Teraz” nad treścią, plan w miejscu bloku :::grafik (znacznik <!--wstaw:grafik--> z rehype-bloki.mjs)
 const [przedGrafikiem, poGrafiku] = grafik ? htmlEn.split('<!--wstaw:grafik-->') : [htmlEn];
-// kontakt ze spisu pracowników (zlecenie 75): blok w miejscu wstawki ::kontakt, w języku tekstu (TrescZKontaktem.astro)
-const k = { kontakt, lang: (tylkoPolski ? 'pl' : lang) as Lang };
+// kontakt ze spisu pracowników (zlecenie 75): blok w miejscu wstawki ::kontakt, w języku tekstu (TrescZKontaktem.astro); zlecenie 82:
+// „Kontakt i dojazd” Instytutu (::kontakt-instytutu) i „w sieci” (::w-sieci) tak samo
+const k = { kontakt, instytut, lang: (tylkoPolski ? 'pl' : lang) as Lang };
 const okruszki = [...(dzial ? [{ etykieta: wybierz(dzial, 'etykieta', lang) as string, adres: dzial.adres }] : []), ...(rodzic ? [{ etykieta: wybierz(rodzic, 'etykieta', lang) as string, adres: rodzic.adres }] : []), { etykieta: tytul }];
 ---
 <Podstrona lang={lang} tytul={tytul} tytulLang={langPola(d, 'tytul', lang)} opis={opis} opublikowany={d.opublikowany} uklad={wygladPortalZwarta ? 'zwarta portal-baner' : undefined}
