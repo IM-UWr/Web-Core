@@ -1,6 +1,7 @@
 // Menu główne: dane z src/data/nawigacja.json + kierunki studiów z listy w Ustawieniach (studia.kierunki), wstawiane na początek
 // grupy z "kierunki": true. Tylko pozycje z listy, z nazwą i opisem wpisanymi na liście (zlecenie 39, src/lib/kierunki.ts).
 import nawigacja from '../data/nawigacja.json';
+import ustawienia from '../data/ustawienia.json';
 import { pozycjeKierunkow } from './kierunki';
 import { szkice, adresDoPorownania } from './szkice';
 import { TYLKO_OPUBLIKOWANE } from './tresci';
@@ -60,6 +61,26 @@ export async function rekrutacja(lang: Lang): Promise<{ adres: string; etykieta:
   return {
     adres: rek?.adres ?? 'https://studia-wmi.uwr.edu.pl/',
     etykieta: (rek && wybierz(rek, 'etykieta', lang)) || (lang === 'en' ? 'Admission' : 'Rekrutacja'),
+  };
+}
+
+/** Portal usług Instytutu (zlecenie 77, decyzja właściciela 11.12.2026): pole `portal` w Web-Ustawienia → Strona główna i kontakt
+ *  (src/data/ustawienia.json). Pole jest opcjonalne, każda jego część też. */
+export type Portal = { etykieta?: string; etykieta_en?: string; adres?: string; opis?: string; opis_en?: string };
+
+/** Portal usług (dziś IM Home, https://im-math.pl): duża pozycja w panelu menu z hamburgera pod „Aktualnościami” (PanelMenu.astro)
+ *  i pierwszy link w drugim wierszu stopki (StopkaZ.astro). Brak pola albo pusty adres: undefined, czyli bez pozycji w menu
+ *  i w stopce. Pusta nazwa: nazwa hosta z adresu; pusty opis: bez opisu. */
+export function portalUslug(lang: Lang): { adres: string; etykieta: string; opis?: string } | undefined {
+  const p = (ustawienia as { portal?: Portal }).portal;
+  const adres = p?.adres?.trim();
+  if (!p || !adres) return undefined;
+  let host = adres;
+  try { host = new URL(adres).hostname; } catch { /* adres bez protokołu: zostaje, jak jest */ }
+  return {
+    adres,
+    etykieta: wybierz(p, 'etykieta', lang).trim() || host,
+    opis: wybierz(p, 'opis', lang).trim() || undefined,
   };
 }
 

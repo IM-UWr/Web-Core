@@ -268,6 +268,7 @@ Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::
 | Termin wydarzenia (Kalendarz, nadchodzące wydarzenia, .ics) | Web-Aktualnosci → Aktualności → Termin wydarzenia (pod „Rodzaj”; zwykła informacja: tylko „Data”) |
 | Deklaracja dostępności, Polityka prywatności, O stronie (linki w stopce) | Web-Ustawienia → formularze o tych nazwach (jawny Markdown; tylko administrator) |
 | Zdjęcia i kadry nagłówków działów, ikony Facebooka i YouTube w stopce | Web-Ustawienia → Strona główna i kontakt → Nagłówki działów; Facebook; YouTube (tylko administrator) |
+| Portal usług IM Home: duża pozycja w menu z hamburgera (pod Aktualnościami) i link w stopce | Web-Ustawienia → Strona główna i kontakt → Portal usług (IM Home); puste „Adres” = bez pozycji (tylko administrator) |
 | Grafik dyżurów Tutorni (plan, ramka „Teraz”, liczby w banerze, podpis kafelka w Szybkim dostępie) | Web-Tutornia → Tutornia → Treść, blok `:::grafik` (Treść EN: pusty blok) |
 | Blok kontaktu z danymi ze spisu pracowników na zwykłej Stronie (np. Infrastruktura informatyczna) | Web-Instytut / Web-Nauka / Web-Studia → Strony → „Osoby ze spisu (kontakt)” i wstawka `::kontakt` w Treści i Treści EN |
 | Link przy pozycji „W skrócie” (np. „Tutornia →”) | Web-Studia / Web-Instytut / Web-Nauka / Web-Popularyzacja → Strona działu … → „W skrócie” → „Link (opcjonalnie)” |

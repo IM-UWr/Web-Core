@@ -1,6 +1,8 @@
 ---
 // Odchudzona stopka na komputer (≥ 1024 px; kierunek „Założyciele”): jedna linia na granacie, w kolumnie 1240 px —
-// nazwa, adres, telefon, e-mail i ikony profili (Facebook, YouTube); deklaracja dostępności, polityka prywatności, „O stronie” i „© … · Created by Szymon Cygan”.
+// nazwa, adres, telefon, e-mail i ikony profili (Facebook, YouTube); „IM Home ↗”, deklaracja dostępności, polityka prywatności, „O stronie”
+// i „© … · Created by Szymon Cygan”. „IM Home ↗” (zlecenie 77): portal usług Instytutu z pola portal w Web-Ustawienia (portalUslug,
+// src/lib/menu.ts), link poza stronę przez Link.astro (strzałka ↗, nowa karta), podpowiedź (title) = opis; pusty adres: bez linku.
 // „Archiwum starej strony” nie ma w stopce (zlecenie 14, zalecenie 27): prowadzą do niego strona „O stronie” i strona 404.
 // Telefon (≤ 1023 px): ta sama stopka w kilku wierszach (zal-telefon.css).
 // Elementy (nazwa, adres, telefon, e-mail; „© …” i „Created by …”) nie łamią się w środku, a kropka „·” między nimi to ::before
@@ -8,6 +10,8 @@
 // ani na początku linii.
 import ustawienia from '../../data/ustawienia.json';
 import { u } from '../../lib/url';
+import { portalUslug } from '../../lib/menu';
+import Link from '../Link.astro';
 import { t, wJezyku } from '../../lib/i18n';
 import type { Lang } from '../../lib/daty';
 import Ikona from '../Ikona.astro';
@@ -22,6 +26,7 @@ const spol = [
   { adres: ust.facebook?.trim(), ikona: 'facebook', etykieta: lang === 'en' ? 'The Institute on Facebook' : 'Instytut na Facebooku' },
   { adres: ust.youtube?.trim(), ikona: 'youtube', etykieta: lang === 'en' ? 'The Institute on YouTube' : 'Instytut na YouTube' },
 ].filter((s) => s.adres);
+const portal = portalUslug(lang);
 const rok = new Date().getFullYear();
 ---
 <footer class="z-stopka">
@@ -33,7 +38,8 @@ const rok = new Date().getFullYear();
       <span class="z-st"><a href={`mailto:${k.email}`}>{k.email}</a></span>
       {spol.length > 0 && <span class="z-st z-spol">{spol.map((s) => <a href={s.adres} aria-label={s.etykieta} title={s.etykieta}><Ikona nazwa={s.ikona} rozmiar={17} /></a>)}</span>}
     </div></div>
-    <nav aria-label={lang === 'en' ? 'Legal' : 'Informacje prawne'}>
+    <nav aria-label={lang === 'en' ? 'Footer links' : 'Linki w stopce'}>
+      {portal && <Link href={portal.adres} lang={lang} title={portal.opis}>{portal.etykieta}</Link>}
       <a href={u(wJezyku('/deklaracja-dostepnosci', lang))}>{t(lang, 'deklaracja')}</a>
       <a href={u(wJezyku('/polityka-prywatnosci', lang))}>{t(lang, 'prywatnosc')}</a>
       <a href={u(wJezyku('/o-stronie', lang))}>{t(lang, 'oStronie')}</a>
