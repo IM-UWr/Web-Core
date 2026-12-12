@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Miłosz Krupski
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:obr-2018-09-20-milosz-krupski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040755Z
+DTSTART;TZID=Europe/Warsaw:20180920T111500
+DTEND;TZID=Europe/Warsaw:20180920T131500
+SUMMARY:Miłosz Krupski
+LOCATION:sala 119\, Instytut Informatyki UWr\, ul. Joliot-Curie 15
+DESCRIPTION:Niekonwencjonalne\, nieliniowe\, nielokalne równania różnicz
+ kowe cząstkowe typu ewolucyjnego – studium dwóch przypadków\nhttps://
+ dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-20-milosz-krupski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-20-milosz-krupsk
+ i
+END:VEVENT
+END:VCALENDAR

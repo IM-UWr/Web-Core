@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Operator maksymalny w kontekście rozwinięć w wielomiany Lag
+ uerre'a\, część 1
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-analiza-harmoniczna-2015-10-21-szarek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040755Z
+DTSTART;VALUE=DATE:20151021
+DTEND;VALUE=DATE:20151022
+SUMMARY:Operator maksymalny w kontekście rozwinięć w wielomiany Laguerre
+ 'a\, część 1
+DESCRIPTION:Tomasz Szarek (IM PAN)\nSeminarium: Analiza harmoniczna i rozwi
+ nięcia ortogonalne\nhttps://dev.math.uni.wroc.pl/seminaria/analiza-harmon
+ iczna#2015-10-21-szarek
+URL:https://dev.math.uni.wroc.pl/seminaria/analiza-harmoniczna#2015-10-21-s
+ zarek
+END:VEVENT
+END:VCALENDAR

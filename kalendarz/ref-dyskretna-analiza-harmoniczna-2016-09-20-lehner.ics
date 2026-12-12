@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Spreadability\, cumulants and Hausdorff series
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-dyskretna-analiza-harmoniczna-2016-09-20-lehner@dev.math.uni.wroc.p
+ l
+DTSTAMP:20261212T040755Z
+DTSTART;TZID=Europe/Warsaw:20160920T091500
+DTEND;TZID=Europe/Warsaw:20160920T104500
+SUMMARY:Spreadability\, cumulants and Hausdorff series
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Franz Lehner (Technische Universität Graz)\nSeminarium: Dyskre
+ tna analiza harmoniczna i niekomutatywna probabilistyka\nhttps://dev.math.
+ uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#2016-09-20-lehner
+URL:https://dev.math.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#20
+ 16-09-20-lehner
+END:VEVENT
+END:VCALENDAR

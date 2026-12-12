@@ -1,0 +1,1364 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:IM UWr — wydarzenia
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:konf-2013-workshop-on-set-theoretic-methods-in-compact-spaces-and-banac
+ h-spaces@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20130417
+DTEND;VALUE=DATE:20130422
+SUMMARY:Workshop on set theoretic methods in compact spaces and Banach spac
+ es
+LOCATION:Warszawa
+DESCRIPTION:http://www.impan.pl/~set_theory/Workshop2013/
+URL:http://www.impan.pl/~set_theory/Workshop2013/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2013-7th-international-conference-on-levy-processes-theory-and-app
+ lications@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20130715
+DTEND;VALUE=DATE:20130720
+SUMMARY:7th International Conference on Lévy Processes: Theory and Applica
+ tions
+LOCATION:Wrocław
+DESCRIPTION:http://bcc.impan.pl/13Levy/
+URL:http://bcc.impan.pl/13Levy/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2013-09-23-maciej-dolega@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20130923T101500
+DTEND;TZID=Europe/Warsaw:20130923T121500
+SUMMARY:Maciej Dołęga
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Kombinatoryka asymptotycznej teorii reprezentacji grup permutac
+ ji\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2013-09-23-maciej-doleg
+ a
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2013-09-23-maciej-dolega
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-probabilistic-aspect-of-harmonic-analysis@dev.math.uni.wroc.p
+ l
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140426
+DTEND;VALUE=DATE:20140504
+SUMMARY:Probabilistic Aspect of Harmonic Analysis
+LOCATION:Będlewo
+DESCRIPTION:http://bcc.impan.pl/14PAHA/
+URL:http://bcc.impan.pl/14PAHA/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-7th-young-set-theory-workshop@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140511
+DTEND;VALUE=DATE:20140518
+SUMMARY:7th Young Set Theory Workshop
+LOCATION:Będlewo
+DESCRIPTION:http://bcc.impan.pl/14Young/
+URL:http://bcc.impan.pl/14Young/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-stochastic-networks-and-risk-analysis-iv@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140527
+DTEND;VALUE=DATE:20140602
+SUMMARY:Stochastic Networks and Risk Analysis IV
+LOCATION:Będlewo
+DESCRIPTION:http://www.math.uni.wroc.pl/~lorek/bedlewo2014/
+URL:http://www.math.uni.wroc.pl/~lorek/bedlewo2014/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-sesja-poswiecona-100-leciu-urodzin-profesora-stanislawa-hartm
+ ana@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140606
+DTEND;VALUE=DATE:20140608
+SUMMARY:Sesja poświęcona 100-leciu urodzin profesora Stanisława Hartmana
+LOCATION:Wrocław
+DESCRIPTION:http://www.math.uni.wroc.pl/analiza/2014_Hartman/
+URL:http://www.math.uni.wroc.pl/analiza/2014_Hartman/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-integration-vector-measures-and-related-topics@dev.math.uni.w
+ roc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140615
+DTEND;VALUE=DATE:20140622
+SUMMARY:Integration\, Vector Measures and Related Topics
+LOCATION:Będlewo
+DESCRIPTION:http://www.math.uni.wroc.pl/ivmrt2014
+URL:http://www.math.uni.wroc.pl/ivmrt2014
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2014-06-24-sebastian-sydor@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20140624T110000
+DTEND;TZID=Europe/Warsaw:20140624T130000
+SUMMARY:Sebastian Sydor
+LOCATION:sala B\, Instytut Matematyczny UWr
+DESCRIPTION:Oszacowania jąder całkowych\nhttps://dev.math.uni.wroc.pl/obr
+ ony-doktorskie/2014-06-24-sebastian-sydor
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2014-06-24-sebastian-syd
+ or
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-16th-workshop-non-commutative-harmonic-analysis@dev.math.uni.
+ wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140706
+DTEND;VALUE=DATE:20140713
+SUMMARY:16th Workshop: Non-commutative Harmonic Analysis
+LOCATION:Będlewo
+DESCRIPTION:http://www.math.uni.wroc.pl/analiza/bedlewo16
+URL:http://www.math.uni.wroc.pl/analiza/bedlewo16
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2014-workshop-in-set-theory@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20140914
+DTEND;VALUE=DATE:20140918
+SUMMARY:Workshop in set theory
+LOCATION:Będlewo
+DESCRIPTION:http://www.impan.pl/~set_theory/dmvptm14/
+URL:http://www.impan.pl/~set_theory/dmvptm14/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2014-09-16-lukasz-paszkowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20140916T100000
+DTEND;TZID=Europe/Warsaw:20140916T120000
+SUMMARY:Łukasz Paszkowski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Aproksymacja rozwiązań i oszacowania hiperkontraktywne dla mo
+ delu ewolucji dyslokacji\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2
+ 014-09-16-lukasz-paszkowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2014-09-16-lukasz-paszko
+ wski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2014-10-16-lukasz-wojciechowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20141016T101500
+DTEND;TZID=Europe/Warsaw:20141016T121500
+SUMMARY:Łukasz Wojciechowski
+LOCATION:sala B\, Instytut Matematyczny UWr
+DESCRIPTION:Analiza stochastyczna systemów Lévy’ego\nhttps://dev.math.u
+ ni.wroc.pl/obrony-doktorskie/2014-10-16-lukasz-wojciechowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2014-10-16-lukasz-wojcie
+ chowski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2014-10-28-wojciech-stadnicki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20141028T121500
+DTEND;TZID=Europe/Warsaw:20141028T141500
+SUMMARY:Wojciech Stadnicki
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Aksjomatyzacja modelu Mathiasa w terminach gier\nhttps://dev.ma
+ th.uni.wroc.pl/obrony-doktorskie/2014-10-28-wojciech-stadnicki
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2014-10-28-wojciech-stad
+ nicki
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2014-12-16-agata-chorowska@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20141216T101500
+DTEND;TZID=Europe/Warsaw:20141216T121500
+SUMMARY:Agata Chorowska
+LOCATION:sala A\, Instytut Matematyczny UWr
+DESCRIPTION:Silne symplektyczne foldy i ich zastosowania w topologii kontak
+ towej\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2014-12-16-agata-cho
+ rowska
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2014-12-16-agata-chorows
+ ka
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2015-01-19-jan-dobrowolski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20150119T160000
+DTEND;TZID=Europe/Warsaw:20150119T180000
+SUMMARY:Jan Dobrowolski
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Grupy i pierścienie w pewnych teoriomodelowych i motywowanych 
+ teorią modeli kontekstach\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie
+ /2015-01-19-jan-dobrowolski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2015-01-19-jan-dobrowols
+ ki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2015-winter-school-in-abstract-analysis-2015@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20150131
+DTEND;VALUE=DATE:20150208
+SUMMARY:Winter School in Abstract Analysis 2015
+LOCATION:Hejnice
+DESCRIPTION:http://www.winterschool.eu/
+URL:http://www.winterschool.eu/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2015-kazimierz-urbanik-1930-2005@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20150522
+DTEND;VALUE=DATE:20150524
+SUMMARY:Kazimierz Urbanik (1930-2005)
+LOCATION:Wrocław
+DESCRIPTION:http://www.math.uni.wroc.pl/sesja_Urbanik
+URL:http://www.math.uni.wroc.pl/sesja_Urbanik
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2015-05-29-lukasz-garncarek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20150529T121500
+DTEND;TZID=Europe/Warsaw:20150529T141500
+SUMMARY:Łukasz Garncarek
+LOCATION:sala 601\, Instytut Matematyczny UWr
+DESCRIPTION:Reprezentacje brzegowe grup hiperbolicznych\nhttps://dev.math.u
+ ni.wroc.pl/obrony-doktorskie/2015-05-29-lukasz-garncarek
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2015-05-29-lukasz-garnca
+ rek
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2015-06-19-grzegorz-jagiella@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20150619T141500
+DTEND;TZID=Europe/Warsaw:20150619T161500
+SUMMARY:Grzegorz Jagiella
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Definiowalna dynamika topologiczna i o-minimalność\nhttps://d
+ ev.math.uni.wroc.pl/obrony-doktorskie/2015-06-19-grzegorz-jagiella
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2015-06-19-grzegorz-jagi
+ ella
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2015-conference-on-geometric-group-theory@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20150629
+DTEND;VALUE=DATE:20150704
+SUMMARY:Conference on Geometric Group Theory
+LOCATION:Wrocław
+DESCRIPTION:http://www.math.uni.wroc.pl/ggt/
+URL:http://www.math.uni.wroc.pl/ggt/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2015-09-15-wojciech-cygan@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20150915T100000
+DTEND;TZID=Europe/Warsaw:20150915T120000
+SUMMARY:Wojciech Cygan
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Asymptotyczne własności pewnej klasy spacerów losowych na kr
+ acie liczb całkowitych\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/20
+ 15-09-15-wojciech-cygan
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2015-09-15-wojciech-cyga
+ n
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2015-10-05-michal-marcinkowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20151005T123000
+DTEND;TZID=Europe/Warsaw:20151005T143000
+SUMMARY:Michał Marcinkowski
+LOCATION:sala B\, Instytut Matematyczny UWr
+DESCRIPTION:Hipoteza Gromowa o dodatniej krzywiźnie i wymiernie nieistotne
+  makroskopowo duże rozmaitości. Parkietaże rozmaitości i jednostajnie 
+ skończone homologie\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2015-
+ 10-05-michal-marcinkowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2015-10-05-michal-marcin
+ kowski
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-winter-school-in-abstract-analysis-2016@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160130
+DTEND;VALUE=DATE:20160207
+SUMMARY:Winter School in Abstract Analysis 2016
+LOCATION:Hejnice
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-winter-scho
+ ol-in-abstract-analysis-2016
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-winter-school-in-ab
+ stract-analysis-2016
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-combinatorics-and-groups@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160411
+DTEND;VALUE=DATE:20160415
+SUMMARY:Combinatorics and Groups
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-combinatori
+ cs-and-groups
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-combinatorics-and-g
+ roups
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-xxx-konferencja-z-historii-matematyki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160505
+DTEND;VALUE=DATE:20160509
+SUMMARY:XXX Konferencja z Historii Matematyki
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-xxx-konfere
+ ncja-z-historii-matematyki
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-xxx-konferencja-z-h
+ istorii-matematyki
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2016-05-06-zeineb-ghardallou@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20160506T093000
+DTEND;TZID=Europe/Warsaw:20160506T113000
+SUMMARY:Zeineb Ghardallou
+LOCATION:University of Tunis El Manar\, Tunis
+DESCRIPTION:Dodatnie rozwiązania pewnych nieliniowych problemów eliptyczn
+ ych\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2016-05-06-zeineb-ghar
+ dallou
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2016-05-06-zeineb-gharda
+ llou
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-probabilistic-aspect-of-harmonic-analysis@dev.math.uni.wroc.p
+ l
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160514
+DTEND;VALUE=DATE:20160522
+SUMMARY:Probabilistic Aspect of Harmonic Analysis
+LOCATION:Będlewo
+DESCRIPTION:http://bcc.impan.pl/16PAHA/
+URL:http://bcc.impan.pl/16PAHA/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2016-06-01-agnieszka-czyzewska-jankowska@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20160601T120000
+DTEND;TZID=Europe/Warsaw:20160601T140000
+SUMMARY:Agnieszka Czyżewska-Jankowska
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Nieorientowalne mapy i kombinatoryka wielomianów Jacka\nhttps:
+ //dev.math.uni.wroc.pl/obrony-doktorskie/2016-06-01-agnieszka-czyzewska-ja
+ nkowska
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2016-06-01-agnieszka-czy
+ zewska-jankowska
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-17th-workshop-non-commutative-probability-levy-processes-and-
+ operator-algebras-w@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160724
+DTEND;VALUE=DATE:20160731
+SUMMARY:17th Workshop: Non-commutative probability. Lévy processes and ope
+ rator algebras\, with applications
+LOCATION:Będlewo
+DESCRIPTION:http://magweb.math.uni.wroc.pl/analiza/bedlewo17/
+URL:http://magweb.math.uni.wroc.pl/analiza/bedlewo17/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-7th-euro-japanese-workshop-on-blow-up@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160904
+DTEND;VALUE=DATE:20160910
+SUMMARY:7th Euro-Japanese Workshop on Blow-up
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-7th-euro-ja
+ panese-workshop-on-blow-up
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-7th-euro-japanese-w
+ orkshop-on-blow-up
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-mathematics-of-pattern-formation@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160911
+DTEND;VALUE=DATE:20160917
+SUMMARY:Mathematics of pattern formation
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-mathematics
+ -of-pattern-formation
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-mathematics-of-patt
+ ern-formation
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2016-stochastic-models-v@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20160911
+DTEND;VALUE=DATE:20160918
+SUMMARY:Stochastic models V
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-stochastic-
+ models-v
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2016-stochastic-models-v
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2017-winter-school-in-abstract-analysis-2017@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20170128
+DTEND;VALUE=DATE:20170205
+SUMMARY:Winter School in Abstract Analysis 2017
+LOCATION:Hejnice
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2017-winter-scho
+ ol-in-abstract-analysis-2017
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2017-winter-school-in-ab
+ stract-analysis-2017
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2017-04-12-grzegorz-swiderski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20170412T081500
+DTEND;TZID=Europe/Warsaw:20170412T101500
+SUMMARY:Grzegorz Świderski
+LOCATION:sala 601\, Instytut Matematyczny UWr
+DESCRIPTION:Własności spektralne nieograniczonych macierzy Jacobiego\nhtt
+ ps://dev.math.uni.wroc.pl/obrony-doktorskie/2017-04-12-grzegorz-swiderski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2017-04-12-grzegorz-swid
+ erski
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2017-xxxi-konferencja-z-historii-matematyki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20170522
+DTEND;VALUE=DATE:20170527
+SUMMARY:XXXI Konferencja z Historii Matematyki
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2017-xxxi-konfer
+ encja-z-historii-matematyki
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2017-xxxi-konferencja-z-
+ historii-matematyki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2017-model-theory-in-wroclaw-2017@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20170630
+DTEND;VALUE=DATE:20170703
+SUMMARY:Model Theory in Wrocław 2017
+LOCATION:Wrocław
+DESCRIPTION:http://www.math.uni.wroc.pl/~pkowa/wroclaw17.html
+URL:http://www.math.uni.wroc.pl/~pkowa/wroclaw17.html
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2017-model-theory-conference@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20170702
+DTEND;VALUE=DATE:20170709
+SUMMARY:Model Theory Conference
+LOCATION:Będlewo
+DESCRIPTION:https://www.impan.pl/en/activities/banach-center/conferences/17
+ -modeltheory
+URL:https://www.impan.pl/en/activities/banach-center/conferences/17-modelth
+ eory
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2017-analysis-and-applications-in-honor-of-professor-elias-m-stein
+ @dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20170904
+DTEND;VALUE=DATE:20170909
+SUMMARY:Analysis and Applications: in honor of Professor Elias M. Stein
+LOCATION:Wrocław
+DESCRIPTION:http://math.uni.wroc.pl/analysis2017/
+URL:http://math.uni.wroc.pl/analysis2017/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2017-10-12-agata-ilnicka@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20171012T121500
+DTEND;TZID=Europe/Warsaw:20171012T141500
+SUMMARY:Agata Ilnicka
+LOCATION:sala 605\, Instytut Matematyczny UWr
+DESCRIPTION:Stochastyczne metody punktu siodłowego w modelowaniu rezerw\nh
+ ttps://dev.math.uni.wroc.pl/obrony-doktorskie/2017-10-12-agata-ilnicka
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2017-10-12-agata-ilnicka
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2017-11-23-grzegorz-kepa@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20171123T141500
+DTEND;TZID=Europe/Warsaw:20171123T161500
+SUMMARY:Grzegorz Kępa
+LOCATION:sala B\, Instytut Matematyczny UWr
+DESCRIPTION:Odwracalność operatorów flagowych na grupie Heisenberga\nhtt
+ ps://dev.math.uni.wroc.pl/obrony-doktorskie/2017-11-23-grzegorz-kepa
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2017-11-23-grzegorz-kepa
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-01-23-daniel-hoffmann@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180123T121500
+DTEND;TZID=Europe/Warsaw:20180123T141500
+SUMMARY:Daniel Hoffmann
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Teoria modeli z działaniami grupowymi\, ze specjalnym dyskurse
+ m o teoriach ciał\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2018-01
+ -23-daniel-hoffmann
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-01-23-daniel-hoffma
+ nn
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-01-24-krystian-bekala@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180124T161500
+DTEND;TZID=Europe/Warsaw:20180124T181500
+SUMMARY:Krystian Bekała
+LOCATION:sala EM\, Instytut Matematyczny UWr
+DESCRIPTION:Rachunek symboliczny oraz splotowe półgrupy miar na grupie He
+ isenberga\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2018-01-24-kryst
+ ian-bekala
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-01-24-krystian-beka
+ la
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-winter-school-in-abstract-analysis-2018@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180127
+DTEND;VALUE=DATE:20180204
+SUMMARY:Winter School in Abstract Analysis 2018
+LOCATION:Hejnice
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-winter-scho
+ ol-in-abstract-analysis-2018
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-winter-school-in-ab
+ stract-analysis-2018
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-03-20-maria-kaminska-zabierowska@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180320T121500
+DTEND;TZID=Europe/Warsaw:20180320T141500
+SUMMARY:Maria Kamińska-Zabierowska
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Zachowanie porządków stochastycznych przez przekształcenia d
+ efiniowane w teorii niezawodności\nhttps://dev.math.uni.wroc.pl/obrony-do
+ ktorskie/2018-03-20-maria-kaminska-zabierowska
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-03-20-maria-kaminsk
+ a-zabierowska
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-xxxii-konferencja-z-historii-matematyki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180423
+DTEND;VALUE=DATE:20180428
+SUMMARY:XXXII Konferencja z Historii Matematyki
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-xxxii-konfe
+ rencja-z-historii-matematyki
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-xxxii-konferencja-z
+ -historii-matematyki
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-04-24-maciej-pietron@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180424T121500
+DTEND;TZID=Europe/Warsaw:20180424T141500
+SUMMARY:Maciej Pietroń
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Odwzorowania gęstych podzbiorów płaszczyzny i kostki Hilbert
+ a\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2018-04-24-maciej-pietro
+ n
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-04-24-maciej-pietro
+ n
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-probabilistic-aspects-of-harmonic-analysis@dev.math.uni.wroc.
+ pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180506
+DTEND;VALUE=DATE:20180513
+SUMMARY:Probabilistic Aspects of Harmonic Analysis
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-probabilist
+ ic-aspects-of-harmonic-analysis
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2018-probabilistic-aspec
+ ts-of-harmonic-analysis
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-stochastic-models-vi@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180603
+DTEND;VALUE=DATE:20180609
+SUMMARY:Stochastic Models VI
+LOCATION:Będlewo
+DESCRIPTION:https://www.math.uni.wroc.pl/~lorek/bedlewo2018/
+URL:https://www.math.uni.wroc.pl/~lorek/bedlewo2018/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-international-quantitative-linguistics-conference-qualico-201
+ 8@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180705
+DTEND;VALUE=DATE:20180709
+SUMMARY:International Quantitative Linguistics Conference QUALICO 2018
+LOCATION:Wrocław
+DESCRIPTION:http://qualico2018.uni.wroc.pl/
+URL:http://qualico2018.uni.wroc.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-18th-workshop-noncommutative-probability-operators-algebras-r
+ andom-matrices-and@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180715
+DTEND;VALUE=DATE:20180722
+SUMMARY:18th Workshop: Noncommutative Probability\, Operators Algebras\, Ra
+ ndom Matrices and Related Topics\, with Applications
+LOCATION:Będlewo
+DESCRIPTION:https://www.impan.pl/en/activities/banach-center/conferences/18
+ -workshop18
+URL:https://www.impan.pl/en/activities/banach-center/conferences/18-worksho
+ p18
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-09-11-piotr-dyszewski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180911T121500
+DTEND;TZID=Europe/Warsaw:20180911T141500
+SUMMARY:Piotr Dyszewski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Asymptotyczne własności modeli bazujących na transformacie g
+ ładzącej\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-11-piot
+ r-dyszewski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-11-piotr-dyszews
+ ki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2018-umi-simai-ptm-joint-meeting@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20180917
+DTEND;VALUE=DATE:20180921
+SUMMARY:UMI-SIMAI-PTM Joint Meeting
+LOCATION:Wrocław
+DESCRIPTION:http://umi-simai.ptm.org.pl/
+URL:http://umi-simai.ptm.org.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-09-20-milosz-krupski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180920T111500
+DTEND;TZID=Europe/Warsaw:20180920T131500
+SUMMARY:Miłosz Krupski
+LOCATION:sala 119\, Instytut Informatyki UWr\, ul. Joliot-Curie 15
+DESCRIPTION:Niekonwencjonalne\, nieliniowe\, nielokalne równania różnicz
+ kowe cząstkowe typu ewolucyjnego – studium dwóch przypadków\nhttps://
+ dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-20-milosz-krupski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-20-milosz-krupsk
+ i
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-09-24-tomasz-rzepecki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20180924T151500
+DTEND;TZID=Europe/Warsaw:20180924T171500
+SUMMARY:Tomasz Rzepecki
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Ograniczone\, niezmiennicze relacje równoważności\nhttps://d
+ ev.math.uni.wroc.pl/obrony-doktorskie/2018-09-24-tomasz-rzepecki
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-09-24-tomasz-rzepec
+ ki
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2018-11-20-joanna-tumilewicz@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20181120T121500
+DTEND;TZID=Europe/Warsaw:20181120T141500
+SUMMARY:Joanna Tumilewicz
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Problemy wyboru optymalnego czasu zatrzymania – kontrakty ube
+ zpieczeniowo-finansowe i opcje amerykańskie\nhttps://dev.math.uni.wroc.pl
+ /obrony-doktorskie/2018-11-20-joanna-tumilewicz
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2018-11-20-joanna-tumile
+ wicz
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2019-winter-school-in-abstract-analysis-2019@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20190126
+DTEND;VALUE=DATE:20190203
+SUMMARY:Winter School in Abstract Analysis 2019
+LOCATION:Hejnice
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2019-winter-scho
+ ol-in-abstract-analysis-2019
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2019-winter-school-in-ab
+ stract-analysis-2019
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2019-xxxiii-konferencja-z-historii-matematyki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20190527
+DTEND;VALUE=DATE:20190601
+SUMMARY:XXXIII Konferencja z Historii Matematyki
+LOCATION:Będlewo
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2019-xxxiii-konf
+ erencja-z-historii-matematyki
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2019-xxxiii-konferencja-
+ z-historii-matematyki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2019-forum-on-partial-differential-equations-xi@dev.math.uni.wroc.
+ pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20190623
+DTEND;VALUE=DATE:20190630
+SUMMARY:Forum on Partial Differential Equations XI
+LOCATION:Będlewo
+DESCRIPTION:http://forum2019.math.uni.wroc.pl/
+URL:http://forum2019.math.uni.wroc.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2019-09-19-witold-swiatkowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20190919T130000
+DTEND;TZID=Europe/Warsaw:20190919T150000
+SUMMARY:Witold Świątkowski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:O pewnych własnościach rozwiązań stochastycznych równania 
+ rekurencyjnego\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2019-09-19-
+ witold-swiatkowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2019-09-19-witold-swiatk
+ owski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2019-09-23-lahcen-oussi@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20190923T120000
+DTEND;TZID=Europe/Warsaw:20190923T140000
+SUMMARY:Lahcen Oussi
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Twierdzenia graniczne dla bm-niezależnych zmiennych losowych i
+  zagadnienia pokrewne\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2019
+ -09-23-lahcen-oussi
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2019-09-23-lahcen-oussi
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2019-10-22-kamil-dyba@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20191022T121500
+DTEND;TZID=Europe/Warsaw:20191022T141500
+SUMMARY:Kamil Dyba
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Zastosowanie wielowymiarowych funkcji kwantylowych do badania w
+ ielowymiarowych porządków stochastycznych\nhttps://dev.math.uni.wroc.pl/
+ obrony-doktorskie/2019-10-22-kamil-dyba
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2019-10-22-kamil-dyba
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2019-11-29-michal-kos@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20191129T121500
+DTEND;TZID=Europe/Warsaw:20191129T141500
+SUMMARY:Michał Kos
+LOCATION:sala EM\, Instytut Matematyczny UWr
+DESCRIPTION:Identyfikacja istotnych predyktorów w dużych bazach danych. W
+ łasności teoretyczne i zastosowania praktyczne\nhttps://dev.math.uni.wro
+ c.pl/obrony-doktorskie/2019-11-29-michal-kos
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2019-11-29-michal-kos
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2020-09-15-michal-krawiec@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20200915T131500
+DTEND;TZID=Europe/Warsaw:20200915T151500
+SUMMARY:Michał Krawiec
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Detekcja zmiany dryfu w modelach opartych o procesy Lévy’ego
+  z zastosowaniami do analizy śmiertelności\nhttps://dev.math.uni.wroc.pl
+ /obrony-doktorskie/2020-09-15-michal-krawiec
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2020-09-15-michal-krawie
+ c
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2021-06-15-agnieszka-hejna@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20210615T100000
+DTEND;TZID=Europe/Warsaw:20210615T120000
+SUMMARY:Agnieszka Hejna
+LOCATION:online
+DESCRIPTION:Analiza harmoniczna i przestrzenie Hardy’ego w kontekście du
+ nklowskim\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2021-06-15-agnie
+ szka-hejna
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2021-06-15-agnieszka-hej
+ na
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2021-09-22-edyta-kania-strojec@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20210922T120000
+DTEND;TZID=Europe/Warsaw:20210922T140000
+SUMMARY:Edyta Kania-Strojec
+LOCATION:online
+DESCRIPTION:Przestrzenie Hardy’ego związane z pewnymi półgrupami opera
+ torów liniowych\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2021-09-2
+ 2-edyta-kania-strojec
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2021-09-22-edyta-kania-s
+ trojec
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2022-19th-workshop-noncommutative-probability-noncommucative-harmo
+ nic-analysis-and-re@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20220731
+DTEND;VALUE=DATE:20220807
+SUMMARY:19th Workshop: Noncommutative Probability\, Noncommutative Harmonic
+  Analysis and Related Topics\, with Applications
+LOCATION:Będlewo
+DESCRIPTION:https://www.impan.pl/en/activities/banach-center/conferences/22
+ -19thworkshop
+URL:https://www.impan.pl/en/activities/banach-center/conferences/22-19thwor
+ kshop
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2022-probability-and-analysis-2022@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20220919
+DTEND;VALUE=DATE:20220924
+SUMMARY:Probability and Analysis 2022
+LOCATION:Wrocław
+DESCRIPTION:https://panda.pwr.edu.pl/
+URL:https://panda.pwr.edu.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2022-09-27-szymon-cygan@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20220927T091500
+DTEND;TZID=Europe/Warsaw:20220927T111500
+SUMMARY:Szymon Cygan
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Patterns in nonlocal and degenerate models from mathematical bi
+ ology\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2022-09-27-szymon-cy
+ gan
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2022-09-27-szymon-cygan
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2022-11-09-piotr-markowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20221109T110000
+DTEND;TZID=Europe/Warsaw:20221109T130000
+SUMMARY:Piotr Markowski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Zastosowania dualności łańcuchów Markowa w modelach ruiny g
+ racza i symulacji doskonałej\nhttps://dev.math.uni.wroc.pl/obrony-doktors
+ kie/2022-11-09-piotr-markowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2022-11-09-piotr-markows
+ ki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2022-model-theory-conference-in-celebration-of-ludomir-newelski-s-
+ 60th-birthday@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20221217
+DTEND;VALUE=DATE:20221222
+SUMMARY:Model Theory Conference in celebration of Ludomir Newelski's 60th b
+ irthday
+LOCATION:Będlewo
+DESCRIPTION:http://www.math.uni.wroc.pl/~pkowa/ln20.html
+URL:http://www.math.uni.wroc.pl/~pkowa/ln20.html
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2023-stochastic-models-vii@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20230529
+DTEND;VALUE=DATE:20230603
+SUMMARY:Stochastic Models VII
+LOCATION:Będlewo
+DESCRIPTION:https://www.math.uni.wroc.pl/~lorek/bedlewo2023/
+URL:https://www.math.uni.wroc.pl/~lorek/bedlewo2023/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2023-model-theory-workshop@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20230915
+DTEND;VALUE=DATE:20230919
+SUMMARY:Model Theory Workshop
+LOCATION:Wrocław
+DESCRIPTION:https://www.math.uni.wroc.pl/~pkowa/work23.html
+URL:https://www.math.uni.wroc.pl/~pkowa/work23.html
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2023-09-18-adam-kaszubowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20230918T120000
+DTEND;TZID=Europe/Warsaw:20230918T140000
+SUMMARY:Adam Kaszubowski
+LOCATION:sala A\, Instytut Matematyczny UWr
+DESCRIPTION:Problemy wyjścia dla procesów typu Lévy’ego oraz ich zasto
+ sowania\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2023-09-18-adam-ka
+ szubowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2023-09-18-adam-kaszubow
+ ski
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2023-model-theory-conference@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20230919
+DTEND;VALUE=DATE:20230924
+SUMMARY:Model Theory Conference
+LOCATION:Wrocław
+DESCRIPTION:https://www.math.uni.wroc.pl/~pkowa/conf23.html
+URL:https://www.math.uni.wroc.pl/~pkowa/conf23.html
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2023-09-29-adam-malinowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20230929T160000
+DTEND;TZID=Europe/Warsaw:20230929T180000
+SUMMARY:Adam Malinowski
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Grupy Ellisa w teorii modeli i zbiory silnie generyczne\nhttps:
+ //dev.math.uni.wroc.pl/obrony-doktorskie/2023-09-29-adam-malinowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2023-09-29-adam-malinows
+ ki
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2023-discrete-random-structures@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20231016
+DTEND;VALUE=DATE:20231021
+SUMMARY:Discrete random structures
+LOCATION:Będlewo
+DESCRIPTION:https://sites.google.com/impan.pl/drs23/
+URL:https://sites.google.com/impan.pl/drs23/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2023-11-30-karol-duda@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20231130T141500
+DTEND;TZID=Europe/Warsaw:20231130T161500
+SUMMARY:Karol Duda
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Dynamika i obliczalność w geometrycznej teorii grup\nhttps://
+ dev.math.uni.wroc.pl/obrony-doktorskie/2023-11-30-karol-duda
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2023-11-30-karol-duda
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2024-probability-and-analysis-2024@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20240422
+DTEND;VALUE=DATE:20240427
+SUMMARY:Probability and Analysis 2024
+LOCATION:Będlewo
+DESCRIPTION:https://panda2024.pwr.edu.pl/
+URL:https://panda2024.pwr.edu.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2024-second-wroclaw-logic-conference@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20240531
+DTEND;VALUE=DATE:20240603
+SUMMARY:Second Wroclaw Logic Conference
+LOCATION:Wrocław
+DESCRIPTION:https://prac.im.pwr.edu.pl/~twowlc/
+URL:https://prac.im.pwr.edu.pl/~twowlc/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2024-06-13-jakub-gogolok@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240613T173000
+DTEND;TZID=Europe/Warsaw:20240613T193000
+SUMMARY:Jakub Gogolok
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:On model theory of fields with operators\nhttps://dev.math.uni.
+ wroc.pl/obrony-doktorskie/2024-06-13-jakub-gogolok
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2024-06-13-jakub-gogolok
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2024-xiii-forum-of-partial-differential-equations@dev.math.uni.wro
+ c.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20240623
+DTEND;VALUE=DATE:20240630
+SUMMARY:XIII Forum of Partial Differential Equations
+LOCATION:Będlewo
+DESCRIPTION:https://sites.google.com/impan.pl/xiiifpde/
+URL:https://sites.google.com/impan.pl/xiiifpde/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2024-contemporary-harmonic-analysis-and-its-synergies@dev.math.uni
+ .wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20240801
+DTEND;VALUE=DATE:20241001
+SUMMARY:Contemporary Harmonic Analysis and its Synergies
+LOCATION:Wrocław/Będlewo/Warszawa
+DESCRIPTION:https://dev.math.uni.wroc.pl/nauka/konferencje/2024-contemporar
+ y-harmonic-analysis-and-its-synergies
+URL:https://dev.math.uni.wroc.pl/nauka/konferencje/2024-contemporary-harmon
+ ic-analysis-and-its-synergies
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2024-09-06-maciej-kucharski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240906T101500
+DTEND;TZID=Europe/Warsaw:20240906T121500
+SUMMARY:Maciej Kucharski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Norm estimates for Riesz transforms\nhttps://dev.math.uni.wroc.
+ pl/obrony-doktorskie/2024-09-06-maciej-kucharski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2024-09-06-maciej-kuchar
+ ski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2024-09-23-adrian-portillo-fernandez@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240923T130000
+DTEND;TZID=Europe/Warsaw:20240923T150000
+SUMMARY:Adrián Portillo-Fernández
+LOCATION:sala HS\, Instytut Matematyczny UWr
+DESCRIPTION:Canonical quotients in model theory\nhttps://dev.math.uni.wroc.
+ pl/obrony-doktorskie/2024-09-23-adrian-portillo-fernandez
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2024-09-23-adrian-portil
+ lo-fernandez
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2024-11-13-alicja-kolodziejska@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20241113T131500
+DTEND;TZID=Europe/Warsaw:20241113T151500
+SUMMARY:Alicja Kołodziejska
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:On random walks in a sparse random environment\nhttps://dev.mat
+ h.uni.wroc.pl/obrony-doktorskie/2024-11-13-alicja-kolodziejska
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2024-11-13-alicja-kolodz
+ iejska
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2025-01-28-konrad-krystecki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20250128T121500
+DTEND;TZID=Europe/Warsaw:20250128T141500
+SUMMARY:Konrad Krystecki
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Ruin probability in multidimensional self-similar Gaussian risk
+  models\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2025-01-28-konrad-
+ krystecki
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2025-01-28-konrad-kryste
+ cki
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2025-02-10-krzysztof-krawczyk@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20250210T101500
+DTEND;TZID=Europe/Warsaw:20250210T121500
+SUMMARY:Krzysztof Krawczyk
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Concentration and stability of solutions to aggregation-diffusi
+ on equations\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2025-02-10-kr
+ zysztof-krawczyk
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2025-02-10-krzysztof-kra
+ wczyk
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2025-02-18-daniel-danielski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20250218T151500
+DTEND;TZID=Europe/Warsaw:20250218T171500
+SUMMARY:Daniel Danielski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:On boundaries of bicombable spaces\nhttps://dev.math.uni.wroc.p
+ l/obrony-doktorskie/2025-02-18-daniel-danielski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2025-02-18-daniel-daniel
+ ski
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2025-structures-in-banach-spaces@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20250317
+DTEND;VALUE=DATE:20250322
+SUMMARY:Structures in Banach spaces
+LOCATION:Wiedeń
+DESCRIPTION:https://sites.google.com/view/structures-in-banach-spaces/
+URL:https://sites.google.com/view/structures-in-banach-spaces/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2025-perspectives-on-ergodic-theory-and-its-interactions@dev.math.
+ uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20250623
+DTEND;VALUE=DATE:20250628
+SUMMARY:Perspectives on Ergodic Theory and its Interactions
+LOCATION:Warszawa
+DESCRIPTION:https://sites.google.com/impan.pl/peti/
+URL:https://sites.google.com/impan.pl/peti/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2025-20th-workshop-noncommutative-probability-operator-algebras-an
+ d-related-topics-wi@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20250706
+DTEND;VALUE=DATE:20250713
+SUMMARY:20th Workshop: Noncommutative Probability\, Operator Algebras and R
+ elated Topics\, with Applications
+LOCATION:Będlewo
+DESCRIPTION:https://sites.google.com/impan.pl/20thworkshop/
+URL:https://sites.google.com/impan.pl/20thworkshop/
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2025-stochastic-processes-and-their-applications@dev.math.uni.wroc
+ .pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20250714
+DTEND;VALUE=DATE:20250719
+SUMMARY:Stochastic Processes and their Applications
+LOCATION:Wrocław
+DESCRIPTION:https://spa.pwr.edu.pl/
+URL:https://spa.pwr.edu.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2025-10-21-krzysztof-kepczynski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20251021T120000
+DTEND;TZID=Europe/Warsaw:20251021T140000
+SUMMARY:Krzysztof Kępczyński
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Asymptotics of functionals of Gaussian and Lévy processes with
+  a view towards risk and queueing models\nhttps://dev.math.uni.wroc.pl/obr
+ ony-doktorskie/2025-10-21-krzysztof-kepczynski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2025-10-21-krzysztof-kep
+ czynski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-03-02-sebastian-jachimek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260302T161500
+DTEND;TZID=Europe/Warsaw:20260302T181500
+SUMMARY:Sebastian Jachimek
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Combinatorial Banach spaces\nhttps://dev.math.uni.wroc.pl/obron
+ y-doktorskie/2026-03-02-sebastian-jachimek
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-03-02-sebastian-jac
+ himek
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-03-03-krzysztof-kowalski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260303T120000
+DTEND;TZID=Europe/Warsaw:20260303T140000
+SUMMARY:Krzysztof Kowalski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Asymptotic behavior of the extremal position in a branching ran
+ dom walk\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2026-03-03-krzysz
+ tof-kowalski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-03-03-krzysztof-kow
+ alski
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2026-discrete-random-structures-ii@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20260517
+DTEND;VALUE=DATE:20260523
+SUMMARY:Discrete Random Structures II
+LOCATION:Będlewo
+DESCRIPTION:https://sites.google.com/impan.pl/drs2026/home-page?authuser=0
+URL:https://sites.google.com/impan.pl/drs2026/home-page?authuser=0
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-06-02-mateusz-staniak@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260602T120000
+DTEND;TZID=Europe/Warsaw:20260602T140000
+SUMMARY:Mateusz Staniak
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Statistical Methods for Mass Spectrometry Proteomics Data with 
+ Multiple Membership Structure\nhttps://dev.math.uni.wroc.pl/obrony-doktors
+ kie/2026-06-02-mateusz-staniak
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-06-02-mateusz-stani
+ ak
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-06-18-maciej-korpalski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260618T163000
+DTEND;TZID=Europe/Warsaw:20260618T183000
+SUMMARY:Maciej Korpalski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:On isomorphic and geometric properties of Banach spaces of cont
+ inuous functions\nhttps://dev.math.uni.wroc.pl/obrony-doktorskie/2026-06-1
+ 8-maciej-korpalski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-06-18-maciej-korpal
+ ski
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-06-19-aleksander-antasik@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260619T153000
+DTEND;TZID=Europe/Warsaw:20260619T173000
+SUMMARY:Aleksander Antasik
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Rational approximation of surface group representations\nhttps:
+ //dev.math.uni.wroc.pl/obrony-doktorskie/2026-06-19-aleksander-antasik
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-06-19-aleksander-an
+ tasik
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-06-19-seminarium-ze-statystyki@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260622T110000
+DTEND;TZID=Europe/Warsaw:20260624T130000
+SUMMARY:Seminarium ze statystyki
+LOCATION:sale 602 i 605\, Instytut Matematyczny UWr
+DESCRIPTION:Dwa spotkania poświęcone metodom statystycznym dla danych wys
+ okowymiarowych i modelowaniu w biologii molekularnej — 22 i 24 czerwca.\
+ nhttps://dev.math.uni.wroc.pl/aktualnosci/2026-06-19-seminarium-ze-statyst
+ yki
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-06-19-seminarium-ze-staty
+ styki
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-06-16-seminarium-wydzialowe@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260623T123000
+DTEND;TZID=Europe/Warsaw:20260623T140000
+SUMMARY:Seminarium wydziałowe — prof. Olga Vitek
+LOCATION:sala 119\, Instytut Informatyki UWr
+DESCRIPTION:Statistical methods increase the accuracy and the interpretabil
+ ity of quantitative proteomic investigations\nhttps://dev.math.uni.wroc.pl
+ /aktualnosci/2026-06-16-seminarium-wydzialowe
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-06-16-seminarium-wydzialo
+ we
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-07-14-szkola-baby-steps-beyond-the-horizon@dev.math.uni.wroc.p
+ l
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20260830
+DTEND;VALUE=DATE:20260906
+SUMMARY:Szkoła dla studentów Baby Steps Beyond the Horizon
+LOCATION:Będlewo
+DESCRIPTION:Szkoła w Będlewie (30 sierpnia – 5 września 2026) pokazuj
+ ąca studentom żywo rozwijającą się matematykę. Rejestracja on-site d
+ o 31 lipca.\nhttps://dev.math.uni.wroc.pl/aktualnosci/2026-07-14-szkola-ba
+ by-steps-beyond-the-horizon
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-07-14-szkola-baby-steps-b
+ eyond-the-horizon
+END:VEVENT
+BEGIN:VEVENT
+UID:konf-2026-chilijsko-polski-kongres-matematyczny@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20260907
+DTEND;VALUE=DATE:20260912
+SUMMARY:Chilijsko-polski Kongres Matematyczny
+LOCATION:Wrocław
+DESCRIPTION:https://somachi-ptm.pwr.edu.pl/
+URL:https://somachi-ptm.pwr.edu.pl/
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-09-10-wyklad-prof-uwe-franza@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260915T130000
+DTEND;TZID=Europe/Warsaw:20260915T143000
+SUMMARY:Wykład prof. Uwe Franza
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Wykład otwarty „Who was Seki Takakazu?” w ramach programu 
+ IDUB.\nhttps://dev.math.uni.wroc.pl/aktualnosci/2026-09-10-wyklad-prof-uwe
+ -franza
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-09-10-wyklad-prof-uwe-fra
+ nza
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-09-23-2-kongres-mlodych-odkrywcow@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20260921
+DTEND;VALUE=DATE:20260923
+SUMMARY:2. Kongres Młodych Odkrywców
+LOCATION:Wydział Matematyki i Informatyki UWr
+DESCRIPTION:Prawie 170 uczniów z niemal 20 szkół średnich wzięło udzi
+ ał w wykładach\, warsztatach i grze terenowej.\nhttps://dev.math.uni.wro
+ c.pl/aktualnosci/2026-09-23-2-kongres-mlodych-odkrywcow
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-09-23-2-kongres-mlodych-o
+ dkrywcow
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-09-21-tomasz-zuchowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260921T170000
+DTEND;TZID=Europe/Warsaw:20260921T190000
+SUMMARY:Tomasz Żuchowski
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:On sequences of measures and ideals in Boolean algebras\nhttps:
+ //dev.math.uni.wroc.pl/obrony-doktorskie/2026-09-21-tomasz-zuchowski
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-09-21-tomasz-zuchow
+ ski
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-09-20-kurs-dla-studentow-pierwszego-roku@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;VALUE=DATE:20260925
+DTEND;VALUE=DATE:20260926
+SUMMARY:Kurs dla studentów pierwszego roku
+LOCATION:Wydział Matematyki i Informatyki UWr
+DESCRIPTION:Kurs przygotowawczy dla osób przyjętych na pierwszy rok studi
+ ów na WMI UWr — od 25 września.\nhttps://dev.math.uni.wroc.pl/aktualno
+ sci/2026-09-20-kurs-dla-studentow-pierwszego-roku
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-09-20-kurs-dla-studentow-
+ pierwszego-roku
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-10-20-maciej-tadej@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261020T140000
+DTEND;TZID=Europe/Warsaw:20261020T160000
+SUMMARY:Maciej Tadej
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Analysis and simulations of the non-linear models with non-loca
+ l dispersal of species considered in finite\, flat habitats\nhttps://dev.m
+ ath.uni.wroc.pl/obrony-doktorskie/2026-10-20-maciej-tadej
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-10-20-maciej-tadej
+END:VEVENT
+BEGIN:VEVENT
+UID:obr-2026-10-27-malwina-mrowinska@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261027T131500
+DTEND;TZID=Europe/Warsaw:20261027T151500
+SUMMARY:Malwina Mrowińska
+LOCATION:sala WS\, Instytut Matematyczny UWr
+DESCRIPTION:Estimation of a block-structured covariance matrix\nhttps://dev
+ .math.uni.wroc.pl/obrony-doktorskie/2026-10-27-malwina-mrowinska
+URL:https://dev.math.uni.wroc.pl/obrony-doktorskie/2026-10-27-malwina-mrowi
+ nska
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-11-10-seminarium-wydzialowe-problem-milenijny@dev.math.uni.wro
+ c.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261110T130000
+DTEND;TZID=Europe/Warsaw:20261110T150000
+SUMMARY:Seminarium wydziałowe — prof. Grzegorz Karch
+LOCATION:sala 119\, Instytut Informatyki UWr
+DESCRIPTION:Problem Milenijny i jego rozwiązanie zaproponowane przez OpenA
+ I\nhttps://dev.math.uni.wroc.pl/aktualnosci/2026-11-10-seminarium-wydzialo
+ we-problem-milenijny
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-11-10-seminarium-wydzialo
+ we-problem-milenijny
+END:VEVENT
+BEGIN:VEVENT
+UID:akt-2026-11-18-wyklad-popularnonaukowy-z-cyklu-misiu@dev.math.uni.wroc.
+ pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261127T121500
+DTEND;TZID=Europe/Warsaw:20261127T141500
+SUMMARY:Wykład popularnonaukowy z cyklu MISIU
+LOCATION:sala 25\, Instytut Informatyki UWr
+DESCRIPTION:Matematyczno-Informatyczne Spotkania na Uniwersytecie to seria 
+ wykładów popularyzujących matematykę i informatykę dla uczniów szkó
+ ł średnich.\nhttps://dev.math.uni.wroc.pl/aktualnosci/2026-11-18-wyklad-
+ popularnonaukowy-z-cyklu-misiu
+URL:https://dev.math.uni.wroc.pl/aktualnosci/2026-11-18-wyklad-popularnonau
+ kowy-z-cyklu-misiu
+END:VEVENT
+END:VCALENDAR

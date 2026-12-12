@@ -1,0 +1,315 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Seminarium: Statystyka
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-statystyka-2022-10-13-wylupek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20221013T121500
+DTEND;TZID=Europe/Warsaw:20221013T134500
+SUMMARY:O testowaniu zgodności z rozkładem wykładniczym
+LOCATION:sala 711\, IM UWr
+DESCRIPTION:Grzegorz Wyłupek\nSeminarium: Statystyka\nhttps://dev.math.uni
+ .wroc.pl/seminaria/statystyka#2022-10-13-wylupek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2022-10-13-wylupek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2022-12-15-staniak@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20221215T121500
+DTEND;TZID=Europe/Warsaw:20221215T134500
+SUMMARY:Statystyczne modelowanie danych proteomicznych z wielokrotnym przyp
+ isaniem
+LOCATION:sala 711\, IM UWr
+DESCRIPTION:Mateusz Staniak\nSeminarium: Statystyka\nhttps://dev.math.uni.w
+ roc.pl/seminaria/statystyka#2022-12-15-staniak
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2022-12-15-staniak
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2023-04-27-wylupek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20230427T121500
+DTEND;TZID=Europe/Warsaw:20230427T134500
+SUMMARY:Nowy test statystyczny w problemie weryfikowania wykładniczości
+LOCATION:sala 606\, IM UWr
+DESCRIPTION:Grzegorz Wyłupek\nSeminarium: Statystyka\nhttps://dev.math.uni
+ .wroc.pl/seminaria/statystyka#2023-04-27-wylupek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2023-04-27-wylupek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2023-05-11-nowak@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20230511T121500
+DTEND;TZID=Europe/Warsaw:20230511T134500
+SUMMARY:Nieobciążona estymacja wykładniczej niezawodności na podstawie 
+ danych lewostronnie cenzurowanych
+LOCATION:sala 606\, IM UWr
+DESCRIPTION:Piotr Nowak (Instytut Nauk Ekonomicznych\, Uniwersytet Wrocław
+ ski)\nSeminarium: Statystyka\nhttps://dev.math.uni.wroc.pl/seminaria/staty
+ styka#2023-05-11-nowak
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2023-05-11-nowak
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2023-05-25-smaga@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20230525T121500
+DTEND;TZID=Europe/Warsaw:20230525T134500
+SUMMARY:Inference for the multivariate coefficients of variation in factori
+ al designs
+LOCATION:sala 606\, IM UWr
+DESCRIPTION:Łukasz Smaga (Uniwersytet im. Adama Mickiewicza)\nSeminarium: 
+ Statystyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2023-05-25-s
+ maga
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2023-05-25-smaga
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2023-11-09-wylupek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20231109T121500
+DTEND;TZID=Europe/Warsaw:20231109T134500
+SUMMARY:O problemie dwóch prób dla danych sparowanych
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Grzegorz Wyłupek\nSeminarium: Statystyka\nhttps://dev.math.uni
+ .wroc.pl/seminaria/statystyka#2023-11-09-wylupek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2023-11-09-wylupek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2023-11-23-piatek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20231123T121500
+DTEND;TZID=Europe/Warsaw:20231123T134500
+SUMMARY:Estymacja krzywych koncentracji
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Sylwester Piątek (Politechnika Wrocławska)\nSeminarium: Staty
+ styka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2023-11-23-piatek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2023-11-23-piatek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2024-04-25-lazecka@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240425T121500
+DTEND;TZID=Europe/Warsaw:20240425T134500
+SUMMARY:Conditional independence testing
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Małgorzata Łazęcka (Uniwersytet Warszawski)\nSeminarium: Sta
+ tystyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2024-04-25-laze
+ cka
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2024-04-25-lazecka
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2024-05-09-rajkowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240509T121500
+DTEND;TZID=Europe/Warsaw:20240509T134500
+SUMMARY:Causal graphs and conditional independence
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Łukasz Rajkowski (Uniwersytet Warszawski)\nSeminarium: Statyst
+ yka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-09-rajkowsk
+ i
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-09-rajkowski
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2024-05-16-maraj-zygmat@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240516T121500
+DTEND;TZID=Europe/Warsaw:20240516T134500
+SUMMARY:Discriminating Gaussian and non-Gaussian processes by even empirica
+ l moments statistics
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Katarzyna Maraj-Zygmąt (Politechnika Wrocławska)\nSeminarium:
+  Statystyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-16-
+ maraj-zygmat
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-16-maraj-zygm
+ at
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2024-05-23-john@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20240523T121500
+DTEND;TZID=Europe/Warsaw:20240523T134500
+SUMMARY:Estymacja i testowanie macierzy kowariancji należących do podprze
+ strzeni kwadratowych
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Mateusz John (Politechnika Poznańska)\nSeminarium: Statystyka\
+ nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-23-john
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2024-05-23-john
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2024-10-17-bura@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20241017T121500
+DTEND;TZID=Europe/Warsaw:20241017T134500
+SUMMARY:Sufficient Dimension Reduction in Regression and Classification: An
+  overview and recent results for matrix-valued predictors
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Efsthathia Bura (TU Vienna)\nSeminarium: Statystyka\nhttps://de
+ v.math.uni.wroc.pl/seminaria/statystyka#2024-10-17-bura
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2024-10-17-bura
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2025-11-13-naf@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20251113T121500
+DTEND;TZID=Europe/Warsaw:20251113T134500
+SUMMARY:Parametric Maximum Mean Discrepancy Estimation with Missing Values:
+  Robustness to Missingness and Data Model Misspecification
+LOCATION:sala 711\, IM UWr
+DESCRIPTION:Jeffrey Näf (Research Institute for Statistics and Information
+  Science University of Geneva)\nSeminarium: Statystyka\nhttps://dev.math.u
+ ni.wroc.pl/seminaria/statystyka#2025-11-13-naf
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2025-11-13-naf
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-22-kos@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260622T110000
+DTEND;TZID=Europe/Warsaw:20260622T123000
+SUMMARY:FDR Control via Sorted L-One Penalized Estimator (SLOPE) Method
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Michał Kos (IM UWr)\nSeminarium: Statystyka\nhttps://dev.math.
+ uni.wroc.pl/seminaria/statystyka#2026-06-22-kos
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-22-kos
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-22-bogdan@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260622T111500
+DTEND;TZID=Europe/Warsaw:20260622T124500
+SUMMARY:From Structured Sparsity to Causal Effects: GSLOPE\, PCGLASSO\, and
+  SLOPE-Based Doubly Robust Inference
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Małgorzata Bogdan (IM UWr)\nSeminarium: Statystyka\nhttps://de
+ v.math.uni.wroc.pl/seminaria/statystyka#2026-06-22-bogdan
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-22-bogdan
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-22-grzesiak@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260622T113000
+DTEND;TZID=Europe/Warsaw:20260622T130000
+SUMMARY:Evaluating Imputation Methods
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Krystyna Grzesiak (IM UWr)\nSeminarium: Statystyka\nhttps://dev
+ .math.uni.wroc.pl/seminaria/statystyka#2026-06-22-grzesiak
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-22-grzesiak
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-22-nowakowski@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260622T114500
+DTEND;TZID=Europe/Warsaw:20260622T131500
+SUMMARY:missKnockoffs: A Model-X Knockoff Framework for Variable Selection 
+ with Missing Data
+LOCATION:sala 602\, IM UWr
+DESCRIPTION:Dominik Nowakowski (Uniwersytet Medyczny w Białymstoku)\nSemin
+ arium: Statystyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2026-
+ 06-22-nowakowski
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-22-nowakowski
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-24-pokora@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260624T110000
+DTEND;TZID=Europe/Warsaw:20260624T123000
+SUMMARY:Adaptive Bayesian SLOPE
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Joanna Pokora (IM UWr)\nSeminarium: Statystyka\nhttps://dev.mat
+ h.uni.wroc.pl/seminaria/statystyka#2026-06-24-pokora
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-pokora
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-24-bochenek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260624T111500
+DTEND;TZID=Europe/Warsaw:20260624T124500
+SUMMARY:Network flow methods for alignment and deconvolution of multidimens
+ ional spectra
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Maria Bochenek (MIM UW)\nSeminarium: Statystyka\nhttps://dev.ma
+ th.uni.wroc.pl/seminaria/statystyka#2026-06-24-bochenek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-bochenek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-24-staniak@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260624T113000
+DTEND;TZID=Europe/Warsaw:20260624T130000
+SUMMARY:Modeling Hydrogen-Deuterium Exchange Mass Spectrometry data via con
+ volutions of exchange probabilities
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Mateusz Staniak (IM UWr)\nSeminarium: Statystyka\nhttps://dev.m
+ ath.uni.wroc.pl/seminaria/statystyka#2026-06-24-staniak
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-staniak
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-24-tracz@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260624T114500
+DTEND;TZID=Europe/Warsaw:20260624T131500
+SUMMARY:Challenges of AP-MS data interpretation in biological relevance dri
+ ven studies
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Michał Tracz (Wydział Biotechnologii UWr)\nSeminarium: Statys
+ tyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-tracz
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-tracz
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-06-24-linke@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20260624T120000
+DTEND;TZID=Europe/Warsaw:20260624T133000
+SUMMARY:What Counts as Significant? Lessons from Applied Proteomics
+LOCATION:sala 605\, IM UWr
+DESCRIPTION:Vanessa Linke (Międzynarodowy Instytut Biologii Molekularnej i
+  Komórkowej)\nSeminarium: Statystyka\nhttps://dev.math.uni.wroc.pl/semina
+ ria/statystyka#2026-06-24-linke
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-06-24-linke
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-10-13-morzywolek@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261013T141500
+DTEND;TZID=Europe/Warsaw:20261013T154500
+SUMMARY:Beyond Average Treatment Effects: Variable Importance for Treatment
+  Effect Heterogeneity
+LOCATION:sala 603\, IM UWr
+DESCRIPTION:Paweł Morzywołek (Uniwersytet Kopenhaski)\nSeminarium: Statys
+ tyka\nhttps://dev.math.uni.wroc.pl/seminaria/statystyka#2026-10-13-morzywo
+ lek
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-10-13-morzywolek
+END:VEVENT
+BEGIN:VEVENT
+UID:ref-statystyka-2026-11-17-wu@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040754Z
+DTSTART;TZID=Europe/Warsaw:20261117T141500
+DTEND;TZID=Europe/Warsaw:20261117T154500
+SUMMARY:Domain-aware matrix completion for phenotype imputation in electron
+ ic healthe records
+LOCATION:sala 603\, IM UWr
+DESCRIPTION:Hanqing Wu (Lund University)\nSeminarium: Statystyka\nhttps://d
+ ev.math.uni.wroc.pl/seminaria/statystyka#2026-11-17-wu
+URL:https://dev.math.uni.wroc.pl/seminaria/statystyka#2026-11-17-wu
+END:VEVENT
+END:VCALENDAR

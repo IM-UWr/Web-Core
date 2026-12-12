@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Metric ultraproducts of groups: simplicity and amenability
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-dyskretna-analiza-harmoniczna-2019-06-06-gismatullin@dev.math.uni.w
+ roc.pl
+DTSTAMP:20261212T040755Z
+DTSTART;TZID=Europe/Warsaw:20190606T101500
+DTEND;TZID=Europe/Warsaw:20190606T114500
+SUMMARY:Metric ultraproducts of groups: simplicity and amenability
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Jakub Gismatullin (IM UWr)\nSeminarium: Dyskretna analiza harmo
+ niczna i niekomutatywna probabilistyka\nhttps://dev.math.uni.wroc.pl/semin
+ aria/dyskretna-analiza-harmoniczna#2019-06-06-gismatullin
+URL:https://dev.math.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#20
+ 19-06-06-gismatullin
+END:VEVENT
+END:VCALENDAR

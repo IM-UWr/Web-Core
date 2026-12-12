@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Sheffer homeomorphisms of spaces of entire functions in infini
+ te dimensional analysis
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-dyskretna-analiza-harmoniczna-2019-05-16-lytvynov@dev.math.uni.wroc
+ .pl
+DTSTAMP:20261212T040755Z
+DTSTART;TZID=Europe/Warsaw:20190516T101500
+DTEND;TZID=Europe/Warsaw:20190516T114500
+SUMMARY:Sheffer homeomorphisms of spaces of entire functions in infinite di
+ mensional analysis
+LOCATION:sala 604\, IM UWr
+DESCRIPTION:Eugene Lytvynov (Swansea University)\nSeminarium: Dyskretna ana
+ liza harmoniczna i niekomutatywna probabilistyka\nhttps://dev.math.uni.wro
+ c.pl/seminaria/dyskretna-analiza-harmoniczna#2019-05-16-lytvynov
+URL:https://dev.math.uni.wroc.pl/seminaria/dyskretna-analiza-harmoniczna#20
+ 19-05-16-lytvynov
+END:VEVENT
+END:VCALENDAR

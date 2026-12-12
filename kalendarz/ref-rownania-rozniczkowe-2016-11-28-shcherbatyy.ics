@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Instytut Matematyczny UWr//Strona IM//PL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Optimization of Complex Systems Governed by Ordinary Different
+ ial Equations and Partial Differential Equations
+X-WR-TIMEZONE:Europe/Warsaw
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ref-rownania-rozniczkowe-2016-11-28-shcherbatyy@dev.math.uni.wroc.pl
+DTSTAMP:20261212T040755Z
+DTSTART;TZID=Europe/Warsaw:20161128T151500
+DTEND;TZID=Europe/Warsaw:20161128T164500
+SUMMARY:Optimization of Complex Systems Governed by Ordinary Differential E
+ quations and Partial Differential Equations
+LOCATION:sala 603\, IM UWr
+DESCRIPTION:Mykhaylo Shcherbatyy (Lviv University)\nSeminarium: Równania r
+ óżniczkowe i układy dynamiczne\nhttps://dev.math.uni.wroc.pl/seminaria/
+ rownania-rozniczkowe#2016-11-28-shcherbatyy
+URL:https://dev.math.uni.wroc.pl/seminaria/rownania-rozniczkowe#2016-11-28-
+ shcherbatyy
+END:VEVENT
+END:VCALENDAR
