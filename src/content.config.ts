@@ -183,6 +183,8 @@ const aktualnosci = defineCollection({
     tresc_en: optStr,
     zaklad: optId,
     opublikowany: published,
+    // ekrany TV (kanał /tv/uczelniane.json): zaznaczone = wpis trafia jako slajd na telewizory w budynku
+    na_tv: z.preprocess((v) => (v == null || v === '' ? false : v), z.boolean()).default(false),
   }).transform(({ termin, zgloszenia, ...d }) => ({
     ...d,
     ...(termin[0] ? polaWydarzenia(termin[0]) : {}),
@@ -533,4 +535,21 @@ const ww_historie = defineCollection({
   schema: zWW({ ...obrazILink, rok: tekst, rocznica: tekst }),
 });
 
-export const collections = { aktualnosci, strony, pracownicy, seminaria, referaty, obrony, konferencje, granty, zaklady, kierunki, kierunki_baner, specjalnosci, specjalnosci_baner, ww_sylwetki, ww_nagrody, ww_historie };
+// Slajdy na ekrany TV (Web-Aktualnosci, src/content/slajdy-tv): komunikaty tylko na telewizory, poza listą aktualności.
+// Kanał JSON: src/pages/tv/uczelniane.json.ts. od/do = okno wyświetlania (puste od = od razu, puste do = 14 dni od „od”).
+const slajdy_tv = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/slajdy-tv' }),
+  schema: z.object({
+    tytul: z.string(),
+    tresc: optStr,
+    uklad: z.preprocess(empty, z.enum(['karta', 'plakat', 'pilne']).default('karta')),
+    grafika: optStr,
+    pilne: z.preprocess((v) => (v == null || v === '' ? false : v), z.boolean()).default(false),
+    od: optDate,
+    do: optDate,
+    qr_url: optStr,
+    opublikowany: published,
+  }),
+});
+
+export const collections = { aktualnosci, slajdy_tv, strony, pracownicy, seminaria, referaty, obrony, konferencje, granty, zaklady, kierunki, kierunki_baner, specjalnosci, specjalnosci_baner, ww_sylwetki, ww_nagrody, ww_historie };
