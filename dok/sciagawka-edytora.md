@@ -21,7 +21,7 @@ Wpisy (zwykły Markdown):
 
 ## Przykłady (jawny Markdown)
 
-Każdy znacznik bloku w osobnej linii, z pustą linią przed i po. Blok w bloku: na zewnątrz cztery dwukropki (`::::zakladki` … `::::`).
+Każdy znacznik bloku w osobnej linii, z pustą linią przed i po. Blok w bloku: na zewnątrz cztery dwukropki (`::::zakladki` … `::::`). Pomyłkę w znacznikach pokaże Podgląd: zob. „Błąd składni” niżej.
 
 Sekcja ze stałym adresem (zmieniasz nazwę, `{#…}` zostawiasz):
 
@@ -212,6 +212,15 @@ Konto Instytutu lub uczelni można dodać obok prywatnego.
 Powrót do strony nadrzędnej jest w banerze, nie dopisuj go na końcu treści (zlecenie 79).
 
 Pozostałe znaczniki (`:::zakladki`, `:::tabela`, `:::kreski`, `:::tematy`, `:::specjalnosci`, wstawki `::opiekun`, `::seminaria`, `::wybor`) opisuje `dok/jawny-markdown.md`.
+
+## Błąd składni: czerwony pasek na Podglądzie (zlecenie 83)
+
+> **Czerwony pasek „Błąd składni w treści” u góry Podglądu: kliknij „Popraw w CMS”, popraw wskazaną linię i zapisz. Dopóki błąd jest w treści opublikowanej strony, strona publiczna się nie przebudowuje — także z cudzymi zmianami.**
+
+- Błąd składni to zły znacznik bloku, np. samotne `:::` bez początku (18.12.2026: zostało nad „## Kontakt” po wklejeniu kontaktów), blok bez końcowych dwukropków, inna liczba dwukropków na końcu niż na początku albo literówka w nazwie (`:::kafleki`).
+- Podgląd buduje się mimo to. W miejscu błędu stoi czerwona ramka z opisem i błędną linią, a u góry każdej strony czerwony pasek: wpis, pole (Treść albo Treść EN), numer linii w tym polu, błędny fragment i link „Popraw w CMS” do formularza. Plakietka w rogu pokazuje „Błąd składni”; „Zwiń” chowa pasek, kliknięcie plakietki pokazuje go znowu.
+- Strona publiczna zostaje przy ostatniej dobrej wersji, dopóki błąd jest w opublikowanym wpisie, więc nic zepsutego na nią nie trafi. Błąd w szkicu jej nie wstrzymuje: pasek dopisuje wtedy „szkic, nie wstrzymuje strony publicznej”.
+- Po poprawce i przebudowaniu (kilka minut) pasek i ramka znikają.
 
 ## Strony z listą, sekcje przenoszone, karty
 

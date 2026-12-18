@@ -62,7 +62,8 @@ const doHtml = async (plik, tytul) => {
 ${tresc}</body></html>`;
 };
 
-const przegladarka = await chromium.launch({ channel: 'msedge' });
+// BROWSER_EXECUTABLE: inna przeglądarka niż Edge z systemu (np. Chrome w chmurze, zlecenie 83; jak w test-jawny-markdown-ui.mjs)
+const przegladarka = await chromium.launch(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : { channel: 'msedge' });
 // układ jak przy druku: szerokość A4 bez marginesów (210 − 2 × 12 mm ≈ 703 px), media print
 const strona = await przegladarka.newPage({ viewport: { width: 703, height: 1000 } });
 await strona.emulateMedia({ media: 'print' });
