@@ -543,3 +543,12 @@ article.talk { padding: 18px 0; border-top: 1px solid var(--line); scroll-margin
    konferencje na „Nauce”) — tam, w @media komputera.
    Szare zostają: podświetlenia po najechaniu, menu, wyszukiwarka, nagłówki tabel, weekendy w kalendarzu, liczniki,
    notki i nieaktywne specjalności (.spec-off). Telefon (≤ 1023 px) bez zmian — wygląd „Portal”. */
+
+/* Zlecenie 83: błąd składni w treści — ramka w miejscu błędu, tylko na Podglądzie (src/lib/markdown.ts, PODGLAD=1); wygląd jak
+   ramki błędów grafiku i „Warto wiedzieć” (.tu-bledy, .ww2-bledy). Na stronie publicznej błąd zatrzymuje budowę, więc ramki tam nie ma. */
+body .blad-skladni, body .tresc .prose .blad-skladni { display: block; clear: both; margin: 0 0 28px; padding: 12px 16px; max-width: 46em; border: 2px solid #c62828; border-radius: 4px; background: color-mix(in oklab, #c62828 6%, var(--bg)); font-size: 14px; line-height: 1.5; color: var(--text); }
+body .blad-skladni p, body .tresc .prose .blad-skladni p { margin: 0; max-width: none; font-size: inherit; line-height: inherit; }
+body .blad-skladni p + p { margin-top: 6px; }
+body .blad-skladni strong { color: #c62828; }
+body .blad-skladni code { font-size: 13px; white-space: pre-wrap; }
+:root[data-theme='dark'] body .blad-skladni strong { color: #f87171; }

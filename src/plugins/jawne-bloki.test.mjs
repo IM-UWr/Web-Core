@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import directive from 'remark-directive';
-import jawne from './remark-jawne-bloki.mjs';
+import jawne, { bledyZnacznikow } from './remark-jawne-bloki.mjs';
 import bloki from './rehype-bloki.mjs';
 
 const p=await createMarkdownProcessor({remarkPlugins:[directive,jawne],rehypePlugins:[bloki]});
@@ -384,4 +384,21 @@ test('dane wstawek: kontakt Instytutu z drugim telefonem, adresy mapy, linki w s
  assert.deepEqual(linkiWSieci({},{...portal,opis:'Institute services portal'},'en'),[{adres:'https://example.org',etykieta:'IM Home: Institute services portal'}]);
  assert.deepEqual(linkiWSieci({facebook:' '},undefined,'pl'),[]);
  assert.deepEqual(linkiWSieci({},{adres:'',etykieta:'IM Home'},'pl'),[]);
+});
+// Zlecenie 83: kontrola składni przed budową (skrypty/sprawdz_skladnie.mjs) i budowa biorą reguły z jednej funkcji.
+test('samotne ::: (18.12.2026, zajecia.md) — ten sam błąd w kontroli i w budowie',async()=>{
+ const md='Tekst.\n\n:::\n\n## Kontakt {#kontakt}\n\n:::kontakty\n\n- *Rola*  \n  **Osoba**\n\n:::';
+ assert.deepEqual(bledyZnacznikow(md),[{linia:3,komunikat:'Niedopasowany koniec bloku. Użyj tylu dwukropków, ile na początku.'}]);
+ await assert.rejects(render(md,'strona'),/3:1[\s\S]*Niedopasowany koniec bloku/);
+ assert.deepEqual(bledyZnacznikow(md.replace(':::\n\n## Kontakt','## Kontakt')),[]);
+});
+test('kontrola składni zbiera wszystkie błędy, a wtyczka zatrzymuje się na pierwszym jak dotąd',async()=>{
+ const md=':::kafelki\n\nA\n\n::::\n\n:::literowka\n\nB\n\n:::\n\n::wstawkaa\n\n:::linki{klikalne}\n\n- [x](/x)\n\n:::\n\n:::etapy';
+ assert.deepEqual(bledyZnacznikow(md).map(b=>[b.linia,b.komunikat.split(' ').slice(0,2).join(' ')]),[
+  [5,'Niedopasowany koniec'],[7,'Nieznany lub'],[13,'Nieznany lub'],[15,'Opcja {klikalne}'],[21,'Niezamknięty blok']]);
+ assert.deepEqual(bledyZnacznikow(md,{nazwy:false}).map(b=>b.linia),[5,21]);
+ await assert.rejects(render(md),/5:1[\s\S]*Niedopasowany koniec bloku/);
+});
+test('kontrola składni pomija kod i nie myli godzin ani zwykłych dwukropków ze znacznikami',()=>{
+ assert.deepEqual(bledyZnacznikow('```\n:::\n::nic\n```\n\nGodziny: 10:00–12:00, sala 3::\n\n:::kontakty{szerokie}\n\n- *A*  \n  **B**\n\n:::\n\n::kontakt'),[]);
 });

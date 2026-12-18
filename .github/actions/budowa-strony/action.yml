@@ -70,6 +70,18 @@ runs:
       shell: bash
       run: npm ci --no-audit --no-fund
 
+    # Zlecenie 83: kontrola składni treści przed budową (skrypty/sprawdz_skladnie.mjs, reguły z wtyczki budowy). Błąd znaczników
+    # bloków (np. samotny „:::”) we wpisie opublikowanym zatrzymuje budowę od razu; adnotacja „Błąd składni” ma repozytorium,
+    # formularz, plik, pole, linię, fragment i link do CMS (skrypty/bledy_budowy.py --skladnia). Szkic tylko ostrzega, bo tej
+    # budowy nie dotyczy. Serwer i lustro zostają przy poprzedniej wersji, a Podgląd pokazuje błąd redaktorom.
+    - name: Kontrola składni treści
+      shell: bash
+      run: |
+        kod=0
+        node skrypty/sprawdz_skladnie.mjs --zatrzymaj || kod=$?
+        python3 skrypty/bledy_budowy.py --skladnia "$RUNNER_TEMP/tresci" || true
+        exit $kod
+
     # Zoptymalizowane zdjęcia z poprzednich budów (jak w podglad.yml; osobna pamięć dla każdego celu, bo różne bazy).
     - name: Pamięć zdjęć — klucz
       id: zdjecia

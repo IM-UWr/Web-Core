@@ -11,6 +11,8 @@ import rehypeBloki from '../plugins/rehype-bloki.mjs';
 import rehypeLimity from '../plugins/rehype-limity.mjs';
 import remarkWzoryEdytora from '../plugins/remark-wzory-edytora.mjs';
 import { wygladaNaPolski } from './jezykTekstu';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import type { Lang } from './daty';
 
@@ -30,6 +32,106 @@ type TrybJawny = boolean | {
   spis?: (nazwa: string) => { nazwa: string; email?: string; telefon?: string; pokoj?: string } | undefined;
   braki?: (b: { rodzaj: 'osoba' | 'dane'; opis: string }) => boolean;
 };
+
+// ---------- Błędy składni w treści (zlecenie 83) ----------
+// Treść renderujemy z tekstu, nie z pliku, więc błąd (np. samotny „:::” 18.12.2026) zatrzymywał całą budowę z komunikatem
+// „Failed to parse Markdown file "undefined"” — bez nazwy strony. Teraz każdy błąd renderowania trafia do
+// .tresci/bledy-renderu.jsonl: komunikat, linia, fragment i niepuste linie wokół (po nich skrypty/bledy_budowy.py znajduje plik
+// i pole w kopiach repozytoriów treści; adnotacja „Błąd składni” i czerwony pasek plakietki Podglądu).
+// - Podgląd (PODGLAD=1): budowa idzie dalej. Linia z błędem zamienia się w czerwoną ramkę w tym miejscu strony (do 5 poprawek
+//   jednej treści, np. zły koniec bloku i potem niezamknięty początek). Błąd bez linii: ramka na początku, a treść jako zwykły
+//   Markdown, bez bloków.
+// - Strona publiczna i budowa lokalna: błąd zatrzymuje budowę jak dotąd (zapis do pliku zostaje, więc adnotacja ma plik i linię).
+const TOLERANCJA = process.env.PODGLAD === '1';
+const ZNACZNIK = (n: number) => `ZNACZNIKBLEDUSKLADNI${n}X`;
+interface BladSkladni { komunikat: string; linia?: number; fragment: string }
+type Wynik = Awaited<ReturnType<Awaited<ReturnType<typeof createMarkdownProcessor>>['render']>>;
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function zapiszBlad(b: BladSkladni, zrodlo: string, lang: Lang) {
+  const linie = zrodlo.split('\n');
+  const kontekst: string[] = [];
+  let wiersz: number | undefined;
+  if (b.linia && b.linia <= linie.length) {
+    const przed: string[] = [], po: string[] = [];
+    for (let i = b.linia - 2; i >= 0 && przed.length < 2; i--) if (linie[i].trim()) przed.unshift(linie[i]);
+    for (let i = b.linia; i < linie.length && po.length < 2; i++) if (linie[i].trim()) po.push(linie[i]);
+    if (linie[b.linia - 1].trim()) { wiersz = przed.length; kontekst.push(...przed, linie[b.linia - 1], ...po); }
+  }
+  try {
+    const kat = path.join(process.cwd(), '.tresci');
+    fs.mkdirSync(kat, { recursive: true });
+    fs.appendFileSync(path.join(kat, 'bledy-renderu.jsonl'), JSON.stringify({ ...b, kontekst, wiersz, lang, podglad: TOLERANCJA }) + '\n');
+  } catch { /* bez zapisu: błąd i tak jest w dzienniku budowy */ }
+  const gdzie = b.linia ? `linia ${b.linia}: ` : '';
+  console.log(`\n[Błąd składni] ${gdzie}${b.komunikat}${b.fragment ? ` „${b.fragment}”` : ''}${TOLERANCJA ? ' (Podgląd: ramka w treści, budowa idzie dalej)' : ''}`);
+}
+
+function ramka(b: BladSkladni, lang: Lang, bezBlokow = false): string {
+  const en = lang === 'en';
+  const fragment = b.fragment ? (en ? ` At this point the text has: <code>${esc(b.fragment)}</code>.` : ` W tym miejscu treści jest: <code>${esc(b.fragment)}</code>.`) : '';
+  const co = bezBlokow
+    ? (en ? 'The preview shows this text without blocks (as plain text).' : 'Podgląd pokazuje tę treść bez bloków (jako zwykły tekst).')
+    : (en ? 'The preview skips this line.' : 'Podgląd pomija tę linię.');
+  const cms = en ? 'Fix it in the CMS — the link is in the red bar at the top of the page.' : 'Popraw ją w CMS — link jest w czerwonym pasku u góry strony.';
+  return `<div class="blad-skladni" role="alert" lang="${en ? 'en' : 'pl'}" data-pagefind-ignore><p><strong>${en ? 'Syntax error:' : 'Błąd składni:'}</strong> ${esc(b.komunikat)}${fragment}</p><p>${co} ${cms}</p></div>`;
+}
+
+const procesoryZwykle = new Map<string, Awaited<ReturnType<typeof createMarkdownProcessor>>>();
+async function zwyklyMarkdown(src: string, lang: Lang): Promise<string> {
+  let p = procesoryZwykle.get(lang);
+  if (!p) {
+    const site = import.meta.env.SITE, base = import.meta.env.BASE_URL;
+    p = await createMarkdownProcessor({
+      remarkPlugins: [remarkMath, remarkWzoryEdytora],
+      rehypePlugins: [rehypeKatex, [rehypeBase, { base, lang }], [rehypeZewn, { site, base, lang }], rehypeBezpieczny],
+    } as any);
+    procesoryZwykle.set(lang, p);
+  }
+  try {
+    return (await p.render(src)).code;
+  } catch {
+    return `<pre>${esc(src)}</pre>`;
+  }
+}
+
+async function renderujTresc(processor: Awaited<ReturnType<typeof createMarkdownProcessor>>, src: string, opcje: any, lang: Lang): Promise<Wynik> {
+  try {
+    return await processor.render(src, opcje);
+  } catch (pierwszy: any) {
+    let e = pierwszy;
+    const bledy: BladSkladni[] = [];
+    // numer linii w src dla każdej linii poprawianego tekstu (0 = linia dopisana wokół ramki)
+    let linie = src.split('\n');
+    let numery = linie.map((_, i) => i + 1);
+    for (let proba = 0; proba < 5; proba++) {
+      const nr = Number(e?.line) || 0;
+      const linia = nr >= 1 && nr <= linie.length && numery[nr - 1] ? numery[nr - 1] : undefined;
+      const komunikat = String(e?.reason ?? e?.message ?? e).replace(/^Failed to parse Markdown file "[^"]*":\s*/, '').trim();
+      const b: BladSkladni = { komunikat, linia, fragment: linia ? src.split('\n')[linia - 1].trim().slice(0, 160) : '' };
+      bledy.push(b);
+      zapiszBlad(b, src, lang);
+      if (!TOLERANCJA) throw pierwszy;
+      if (!linia) break;
+      linie = [...linie.slice(0, nr - 1), '', ZNACZNIK(bledy.length - 1), '', ...linie.slice(nr)];
+      numery = [...numery.slice(0, nr - 1), 0, 0, 0, ...numery.slice(nr)];
+      try {
+        const wynik = await processor.render(linie.join('\n'), opcje);
+        let code = wynik.code;
+        bledy.forEach((x, i) => {
+          code = code.replace(new RegExp(`<p>${ZNACZNIK(i)}</p>`, 'g'), ramka(x, lang)).replace(new RegExp(ZNACZNIK(i), 'g'), ramka(x, lang));
+        });
+        return { ...wynik, code };
+      } catch (dalej) {
+        e = dalej;
+      }
+    }
+    if (!TOLERANCJA) throw pierwszy;
+    const ostatni = bledy[bledy.length - 1];
+    return { code: ramka(ostatni, lang, true) + (await zwyklyMarkdown(src, lang)), metadata: { headings: [], localImagePaths: [], remoteImagePaths: [], frontmatter: opcje?.frontmatter ?? {} } } as any;
+  }
+}
 
 export async function renderMarkdown(src: string | undefined, lang: Lang = 'pl'): Promise<string> {
   return (await renderMarkdownZNaglowkami(src, lang)).html;
@@ -57,7 +159,7 @@ export async function renderMarkdownZNaglowkami(src: string | undefined, lang: L
     procesory.set(key, processor);
   }
   const strona: Record<string, unknown> | undefined = jawne ? { jawne: true, ...format } : undefined;
-  const result = await processor.render(src, { frontmatter: { bloki, ...(strona ? { strona } : {}) } });
+  const result = await renderujTresc(processor, src, { frontmatter: { bloki, ...(strona ? { strona } : {}) } }, lang);
   return { html: result.code, naglowki: ((result.metadata as any)?.headings ?? []) as Naglowek[], ...(strona?.grafik ? { grafik: strona.grafik as WynikGrafiku } : {}) };
 }
 
@@ -87,7 +189,7 @@ async function procesorSekcji(lang: Lang, jawne = false) {
 export async function renderKierunku(src: string | undefined, lang: Lang, opcje: { specjalnosci: boolean; polski?: boolean; jawne?: boolean }): Promise<{ html: string; sekcje: SekcjaKierunku[] }> {
   const processor = await procesorSekcji(lang, opcje.jawne);
   const kierunek: Record<string, unknown> = { jawne: opcje.jawne, specjalnosci: opcje.specjalnosci, ...(opcje.polski ? { lang: 'pl' } : {}) };
-  const result = await processor.render(src ?? '', { frontmatter: { kierunek } });
+  const result = await renderujTresc(processor, src ?? '', { frontmatter: { kierunek } }, lang);
   return { html: result.code, sekcje: (kierunek.sekcje ?? []) as SekcjaKierunku[] };
 }
 
@@ -102,7 +204,7 @@ export async function renderSpecjalnosci(src: string | undefined, lang: Lang, op
 }): Promise<{ html: string; sekcje: SekcjaKierunku[]; dane: DaneSpecjalnosci }> {
   const processor = await procesorSekcji(lang, opcje.jawne);
   const specjalnosc: Record<string, unknown> = { jawne: opcje.jawne, wstawki: opcje.wstawki, naglowki: opcje.naglowki, klasaRamki: opcje.klasaRamki, ...(opcje.polski ? { lang: 'pl' } : {}) };
-  const result = await processor.render(src ?? '', { frontmatter: { specjalnosc } });
+  const result = await renderujTresc(processor, src ?? '', { frontmatter: { specjalnosc } }, lang);
   return { html: result.code, sekcje: (specjalnosc.sekcje ?? []) as SekcjaKierunku[], dane: (specjalnosc.dane ?? { etapy: [], grupy: [] }) as DaneSpecjalnosci };
 }
 

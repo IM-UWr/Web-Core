@@ -34,6 +34,12 @@ Zmienne repozytorium (Settings → Secrets and variables → Actions → Variabl
   `serwer`, kodowanie, typy plików i stronę 404. Przy awarii przebieg jest czerwony (mail) i otwiera zgłoszenie
   „Awaria: strona na serwerze”, które zamyka się samo po naprawie. Włączać po instalacji skryptu u adminów.
 
+Kontrola składni (zlecenie 83): przed budową `skrypty/sprawdz_skladnie.mjs --zatrzymaj` sprawdza znaczniki bloków (`:::blok`,
+`::wstawka`) we wszystkich treściach w jawnym Markdownie, z regułami wtyczki budowy (`src/plugins/remark-jawne-bloki.mjs`).
+Błąd we wpisie opublikowanym zatrzymuje budowę od razu, a adnotacja „Błąd składni” podaje repozytorium, formularz, plik, pole,
+linię, fragment tekstu i link do CMS (`skrypty/bledy_budowy.py --skladnia`). Serwer i lustro zostają wtedy przy poprzedniej
+wersji, a redaktor widzi błąd na Podglądzie (niżej, „Błąd składni”).
+
 Test skryptu serwera: workflow „Test skryptu serwera” (`test-skryptu-serwera.yml`, przy zmianie `serwer/**` i ręcznie).
 
 ## Dla redaktorów (Pages CMS)
@@ -84,6 +90,9 @@ Wskazówki:
   `[Wykład 1](slajdy/wyklad-1.pdf)` (tyle folderów, ile widać w Media); plik z Media innego repozytorium:
   `[Lista](Web-Nauka/lista.pdf)`. Przy budowie zamienia się to na pełny adres `/pliki/…` (`skrypty/adresy_plikow.py`);
   pełne adresy też działają. Link do pliku, którego nie ma w Media, to ostrzeżenie „Plik w treści” w przebiegu budowy.
+- **Błąd składni** (zlecenie 83) — np. samotne `:::` albo blok bez końcowych dwukropków. Podgląd buduje się dalej: w miejscu
+  błędu jest czerwona ramka, a u góry każdej strony czerwony pasek „Błąd składni w treści” z wpisem, polem, linią, fragmentem
+  i linkiem „Popraw w CMS”. Strona publiczna nie przebuduje się, dopóki błąd jest we wpisie opublikowanym (szkic jej nie wstrzymuje).
 - **Obrony doktorskie** — pliki dodawaj w formularzu obrony. Automat przenosi je do `Media → obrony → ImieNazwisko`
   (np. `obrony/MalwinaMrowinska/`), a po usunięciu obrony usuwa ten folder (Web-Aktualnosci,
   `.github/workflows/obrony-pliki.yml`).

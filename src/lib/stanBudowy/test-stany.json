@@ -1,5 +1,5 @@
 {
-  "_opis": "Zlecenie 33, część B: odpowiedzi testowe plakietki stanu budowy (?stan=… na localhost, tylko budowa lokalna bez PODGLAD_RUN_ID). Czasy w sekundach względem chwili otwarcia strony; moj = przebieg, z którego jest otwarta strona.",
+  "_opis": "Zlecenie 33, część B: odpowiedzi testowe plakietki stanu budowy (?stan=… na localhost, tylko budowa lokalna bez PODGLAD_RUN_ID). Czasy w sekundach względem chwili otwarcia strony; moj = przebieg, z którego jest otwarta strona. Zlecenie 83: &skladnia=1 dokłada błędy składni z klucza „skladnia” (postać /podglad/bledy-skladni.json).",
   "ok": {
     "moj": 1003,
     "runs": [
@@ -54,5 +54,9 @@
   "limit": {
     "niedostepny": true,
     "runs": []
-  }
+  },
+  "skladnia": [
+    { "repo": "Web-Studia", "formularz": "strony", "plik": "src/content/strony/studia/zajecia.md", "pole": "Treść", "linia": 231, "komunikat": "Niedopasowany koniec bloku. Użyj tylu dwukropków, ile na początku.", "fragment": ":::", "adres": "https://app.pagescms.org/github/IM-UWr/Web-Studia/main/collection/strony/entry/src/content/strony/studia/zajecia.md", "szkic": false },
+    { "repo": "Web-Instytut", "formularz": "strony", "plik": "src/content/strony/instytut/nowa.md", "pole": "Treść EN", "linia": 12, "komunikat": "Niezamknięty blok kontakty. Dodaj końcowe dwukropki.", "fragment": ":::kontakty", "adres": "https://app.pagescms.org/github/IM-UWr/Web-Instytut/main/collection/strony/entry/src/content/strony/instytut/nowa.md", "szkic": true }
+  ]
 }

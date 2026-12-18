@@ -30,6 +30,43 @@ const WSTAWKI = new Set(['opiekun', 'seminaria', 'wybor', 'kontakt', 'kontakt-in
 // Opcje bloków w klamrze (bez wartości): :::tabela{klikalne} (zlecenie 78), :::kontakty{szerokie} (zlecenie 82).
 const OPCJE = { klikalne: 'tabela', szerokie: 'kontakty' };
 
+/**
+ * Błędy znaczników bloków w tekście (zlecenie 83): [{ linia, komunikat }] w kolejności wykrycia (blok bez końca na końcu listy),
+ * numery linii liczone w tym tekście.
+ * Jedno źródło reguł dla budowy (wtyczka niżej zatrzymuje się na pierwszym błędzie dwukropków) i kontroli składni przed budową
+ * (skrypty/sprawdz_skladnie.mjs zbiera wszystkie). Bez kodu w ```/~~~:
+ *  - dwukropki: koniec bloku bez początku albo z inną liczbą dwukropków; blok bez końca (zgłaszany ostatni otwarty, jak dotąd);
+ *  - nazwy (gdy nazwy !== false): blok :::nazwa spoza BLOKI, wstawka ::nazwa spoza WSTAWKI i opcja w klamrze przy innym bloku —
+ *    te same komunikaty co przy budowie, którą tu sprawdza drzewo Markdownu (visit niżej).
+ */
+export function bledyZnacznikow(tekst, { nazwy = true } = {}) {
+  const bledy = [], fences = [];
+  let codeFence;
+  for (const [i, line] of String(tekst).split('\n').entries()) {
+    const code = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (code) { if (!codeFence) codeFence = code[1][0]; else if (codeFence === code[1][0]) codeFence = undefined; continue; }
+    if (codeFence) continue;
+    const start = /^(:::{1,})([a-z][a-z0-9-]*)/.exec(line);
+    const end = /^(:::{1,})\s*$/.exec(line);
+    if (start) {
+      fences.push({ length: start[1].length, name: start[2], line: i + 1 });
+      if (nazwy && !BLOKI.has(start[2])) bledy.push({ linia: i + 1, komunikat: `Nieznany lub nieprawidłowy znacznik „${start[2]}”. Użyj :::blok albo ::wstawka zgodnie z instrukcją.` });
+      const klamra = nazwy && /^\{([^}]*)\}/.exec(line.slice(start[0].length));
+      for (const [opcja, blok] of klamra ? Object.entries(OPCJE) : []) {
+        if (new RegExp(`(^|\\s)${opcja}(\\s|=|$)`).test(klamra[1]) && start[2] !== blok) bledy.push({ linia: i + 1, komunikat: `Opcja {${opcja}} działa tylko w bloku :::${blok} (tu: ${start[2]}).` });
+      }
+    } else if (end) {
+      const open = fences.pop();
+      if (!open || open.length !== end[1].length) bledy.push({ linia: i + 1, komunikat: 'Niedopasowany koniec bloku. Użyj tylu dwukropków, ile na początku.' });
+    } else if (nazwy) {
+      const wstawka = /^::([a-z][a-z0-9-]*)(?=[[{\s]|$)/.exec(line);
+      if (wstawka && !WSTAWKI.has(wstawka[1])) bledy.push({ linia: i + 1, komunikat: `Nieznany lub nieprawidłowy znacznik „${wstawka[1]}”. Użyj :::blok albo ::wstawka zgodnie z instrukcją.` });
+    }
+  }
+  if (fences.length) bledy.push({ linia: fences.at(-1).line, komunikat: `Niezamknięty blok ${fences.at(-1).name}. Dodaj końcowe dwukropki.` });
+  return bledy;
+}
+
 // {#id} na końcu nagłówka (zlecenie 53, punkt 2): także bez spacji przed klamrą („## Tytuł{#id}”) i przy każdym poziomie.
 const ID_NAGLOWKA = /\s*\{#([\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*)\}\s*$/u;
 const KOMENTARZ = (n) => n.type === 'html' && /^\s*<!--[\s\S]*?-->\s*$/.test(n.value);
@@ -76,20 +113,8 @@ export default function remarkJawneBloki() {
   return (tree, file) => {
     const ww = file.data?.astro?.frontmatter?.strona?.ww;
     if (ww && typeof ww === 'object') poprawNaglowkiWW(tree, String(file.value), ww);
-    const fences = []; let codeFence;
-    for (const [i, line] of String(file.value).split('\n').entries()) {
-      const code = /^\s*(`{3,}|~{3,})/.exec(line);
-      if (code) { if (!codeFence) codeFence = code[1][0]; else if (codeFence === code[1][0]) codeFence = undefined; continue; }
-      if (codeFence) continue;
-      const start = /^(:::{1,})([a-z][a-z0-9-]*)/.exec(line);
-      const end = /^(:::{1,})\s*$/.exec(line);
-      if (start) fences.push({ length: start[1].length, name: start[2], line: i + 1 });
-      else if (end) {
-        const open = fences.pop();
-        if (!open || open.length !== end[1].length) file.fail('Niedopasowany koniec bloku. Użyj tylu dwukropków, ile na początku.', { line: i + 1, column: 1 });
-      }
-    }
-    if (fences.length) file.fail(`Niezamknięty blok ${fences.at(-1).name}. Dodaj końcowe dwukropki.`, { line: fences.at(-1).line, column: 1 });
+    const [pierwszy] = bledyZnacznikow(String(file.value), { nazwy: false });
+    if (pierwszy) file.fail(pierwszy.komunikat, { line: pierwszy.linia, column: 1 });
 
     const visit = (node) => {
       // Dwukropki w godzinach i zwykłej prozie nie są składnią naszego układu.

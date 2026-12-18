@@ -9,7 +9,12 @@
 // src/integracje/skrotyPodgladu.mjs) porównany ze skrótem z /podglad/skroty.json nowej wersji (zapytanie do strony, nie do API, raz
 // na nową budowę; gdy nowa wersja jeszcze się publikuje, ponowienie co 20 s). Bez skrótów (starsza budowa) dymek jak dotąd.
 // Tryb testowy (tylko localhost, budowa lokalna): ?stan=ok | w-toku | kolejka | nowa | blad | limit — odpowiedzi z pliku;
-// przy „nowa” ta strona liczy się jako zmieniona, chyba że ?skrot=bez-zmian (wtedy porównanie z lokalnym skroty.json).
+// przy „nowa” ta strona liczy się jako zmieniona, chyba że ?skrot=bez-zmian (wtedy porównanie z lokalnym skroty.json);
+// &skladnia=1 — błędy składni z tego samego pliku (klucz „skladnia”).
+// Zlecenie 83: błędy składni w treści tej wersji strony (/podglad/bledy-skladni.json, zapisuje go skrypty/bledy_budowy.py
+// --skladnia po budowie; zapytanie do strony, nie do API, raz na wejście) — czerwony pasek „Błąd składni w treści” u góry każdej
+// strony, z wpisem, polem, linią, fragmentem i linkiem do formularza w CMS. Budowa Podglądu przy takim błędzie idzie dalej (ramka
+// w miejscu błędu, src/lib/markdown.ts), a budowa strony publicznej stoi, dopóki błąd jest we wpisie opublikowanym.
 (function () {
   'use strict';
   var el = document.getElementById('stan-budowy');
@@ -41,7 +46,11 @@
     zwin: 'Collapse', rozwin: 'Show build error', ostatnie: 'Recent builds', wszystkie: 'All builds on GitHub Actions',
     przenies: 'Move to another corner', uchwyt: 'Build status. Click for details, drag to move to another corner.',
     udana: 'succeeded', nieudana: 'failed', wToku: 'in progress', wKolejce: 'queued', brak: 'No data about builds yet.',
-    wpis: 'Entry', pole: 'field', pozycja: 'item', zamknij: 'Close'
+    wpis: 'Entry', pole: 'field', pozycja: 'item', zamknij: 'Close',
+    skladnia: 'Syntax error in the content — the public site build is on hold. Fix:',
+    skladniaSzkic: 'Syntax error in a draft — fix it before turning on “Published”:',
+    bladSkladnia: 'Syntax error in the content — build stopped, showing the version from ',
+    skladniaKrotko: 'Syntax error', linia: 'line', szkicDopisek: 'draft, does not stop the public site', tresc: 'Content'
   } : {
     aktualna: 'Aktualna', zbudowana: 'zbudowana', lokalnie: 'Podgląd lokalny', budowa: 'Przebudowa…', kolejka: 'W kolejce do przebudowy…',
     za: function (m) { return m < 1 ? 'zmiany będą widoczne za chwilę' : 'zmiany będą widoczne za ok. ' + m + ' min'; },
@@ -50,7 +59,11 @@
     zwin: 'Zwiń', rozwin: 'Pokaż błąd budowy', ostatnie: 'Ostatnie budowy', wszystkie: 'Wszystkie budowy w GitHub Actions',
     przenies: 'Przenieś do innego rogu', uchwyt: 'Stan budowy. Kliknij, żeby zobaczyć szczegóły; przeciągnij, żeby przenieść do innego rogu.',
     udana: 'udana', nieudana: 'nieudana', wToku: 'w toku', wKolejce: 'w kolejce', brak: 'Brak danych o budowach.',
-    wpis: 'Wpis', pole: 'pole', pozycja: 'pozycja', zamknij: 'Zamknij'
+    wpis: 'Wpis', pole: 'pole', pozycja: 'pozycja', zamknij: 'Zamknij',
+    skladnia: 'Błąd składni w treści — kompilacja strony publicznej wstrzymana. Napraw:',
+    skladniaSzkic: 'Błąd składni w szkicu — popraw go przed włączeniem »Opublikowane«:',
+    bladSkladnia: 'Błąd składni w treści — kompilacja wstrzymana, pokazujemy wersję z ',
+    skladniaKrotko: 'Błąd składni', linia: 'linia', szkicDopisek: 'szkic, nie wstrzymuje strony publicznej', tresc: 'Treść'
   };
 
   // ---------- pamięć (zawsze w try/catch) ----------
@@ -85,6 +98,7 @@
   el.insertBefore(szczegoly, dymek.nextSibling);
   el.appendChild(komunikat);
   var bladPasek = null, bladZwiniety = false;
+  var SKLADNIA = [];
 
   // ---------- róg (B3) ----------
   var ROGI_K = ['ld', 'lg', 'pg', 'pd'], ROGI_T = ['ld', 'pd'];
@@ -141,7 +155,7 @@
 
   plakietka.addEventListener('click', function (e) {
     if (poPrzeciagnieciu) { poPrzeciagnieciu = false; e.preventDefault(); return; }
-    if (stanTeraz && stanTeraz.blad && bladZwiniety) { bladZwiniety = false; rysuj(); return; }
+    if ((stanTeraz && stanTeraz.blad || SKLADNIA.length) && bladZwiniety) { bladZwiniety = false; odswiezBlad(); return; }
     var otworz = szczegoly.hidden;
     szczegoly.hidden = !otworz;
     plakietka.setAttribute('aria-expanded', String(otworz));
@@ -287,6 +301,11 @@
       kropka.textContent = '●';
       tekst.textContent = T.bladKrotko;
       powiedz(T.bladKrotko);
+    } else if (SKLADNIA.length) {
+      el.classList.add('sb-blad');
+      kropka.textContent = '●';
+      tekst.textContent = T.skladniaKrotko + (zbud ? ' · ' + zbud : '');
+      powiedz(T.skladniaKrotko);
     } else {
       el.classList.add('sb-ok');
       kropka.textContent = '●';
@@ -365,9 +384,24 @@
   function pole(p) {
     return p.split('.').map(function (x) { return /^\d+$/.test(x) ? T.pozycja + ' ' + (Number(x) + 1) : x; }).join(' › ');
   }
+  // bez odpowiedzi API (stanTeraz puste) rysuj() nic nie robi, a pasek błędów składni ma dane z tej wersji strony
+  function odswiezBlad() { if (stanTeraz) rysuj(); else { el.classList.toggle('sb-blad', SKLADNIA.length > 0); rysujBlad(null); } }
+  function wierszSkladni(b) {
+    var li = E('li');
+    var nazwa = b.plik ? b.plik.split('/').pop().replace(/\.(md|json|ya?ml)$/, '') : '';
+    var gdzie = (b.pole || T.tresc) + (b.linia ? ', ' + T.linia + ' ' + b.linia : '');
+    var opis = (nazwa ? T.wpis + ' „' + nazwa + '”' + (b.formularz ? ' (' + b.formularz + ')' : '') + ', ' + T.pole + ' ' : '') + gdzie + ': ' + b.komunikat;
+    li.appendChild(E('span', null, opis + (b.fragment ? ' „' + b.fragment + '”' : '') + (b.szkic ? ' (' + T.szkicDopisek + ')' : '')));
+    if (b.adres && /^https:\/\/app\.pagescms\.org\//.test(b.adres)) {
+      li.appendChild(document.createTextNode(' '));
+      var a = E('a', 'sb-blad-cms', T.popraw); a.href = b.adres; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a);
+    }
+    return li;
+  }
   function rysujBlad(run) {
-    if (!run) { if (bladPasek) { bladPasek.remove(); bladPasek = null; } return; }
-    if (stanTeraz.bledy == null && !rysujBlad.pyta) {
+    if (!run && !SKLADNIA.length) { if (bladPasek) { bladPasek.remove(); bladPasek = null; } return; }
+    var st = stanTeraz || {};
+    if (run && st.bledy == null && !rysujBlad.pyta) {
       rysujBlad.pyta = true;
       pobierzBledy(run).then(function (c) { rysujBlad.pyta = false; if (c) { stanTeraz = policz(c); rysuj(); } });
     }
@@ -379,34 +413,48 @@
     }
     bladPasek.hidden = bladZwiniety;
     el.classList.toggle('sb-blad-zwiniety', bladZwiniety);
-    var klucz = run.id + ':' + JSON.stringify(stanTeraz.bledy);
+    var klucz = (run ? run.id : '') + ':' + JSON.stringify(st.bledy) + ':' + SKLADNIA.length;
     if (bladPasek.dataset.klucz === klucz) return;
     bladPasek.dataset.klucz = klucz;
     bladPasek.textContent = '';
     var wnetrze = E('div', 'sb-blad-wnetrze');
-    var wersja = stanTeraz.zbudowana ? data(stanTeraz.zbudowana) : '—';
-    wnetrze.appendChild(E('p', 'sb-blad-tytul', T.blad + wersja));
-    var lista = E('ul', 'sb-blad-lista');
-    (stanTeraz.bledy || []).slice(0, 5).forEach(function (b) {
-      var li = E('li');
-      var cz = (b.tresc || '').split(' › ');
-      if (b.tytul === 'Błąd treści' && cz.length >= 4) {
-        var plik = cz[2], reszta = cz.slice(3);
-        var adres = /^https:\/\/app\.pagescms\.org\//.test(reszta[reszta.length - 1]) ? reszta.pop() : '';
-        var opis = reszta.join(' › ');
-        var dw = opis.indexOf(': ');
-        var nazwa = plik.split('/').pop().replace(/\.(md|json|ya?ml)$/, '');
-        li.appendChild(E('span', null, T.wpis + ' „' + nazwa + '” (' + cz[1] + ')' + (dw > 0 ? ', ' + T.pole + ' ' + pole(opis.slice(0, dw)) + ': ' + poPolsku(opis.slice(dw + 2)) : ': ' + poPolsku(opis))));
-        if (adres) { li.appendChild(document.createTextNode(' ')); var a = E('a', 'sb-blad-cms', T.popraw); a.href = adres; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); }
-      } else li.appendChild(E('span', null, b.tresc));
-      lista.appendChild(li);
-    });
-    if (lista.childNodes.length) wnetrze.appendChild(lista);
+    if (run) {
+      var wersja = st.zbudowana ? data(st.zbudowana) : '—';
+      var skladniaBudowy = (st.bledy || []).some(function (b) { return /^Błąd składni/.test(b.tytul || ''); });
+      wnetrze.appendChild(E('p', 'sb-blad-tytul', (skladniaBudowy ? T.bladSkladnia : T.blad) + wersja));
+      var lista = E('ul', 'sb-blad-lista');
+      (st.bledy || []).slice(0, 5).forEach(function (b) {
+        var li = E('li');
+        var cz = (b.tresc || '').split(' › ');
+        if ((b.tytul === 'Błąd treści' || /^Błąd składni/.test(b.tytul || '')) && cz.length >= 4) {
+          var plik = cz[2], reszta = cz.slice(3);
+          var adres = /^https:\/\/app\.pagescms\.org\//.test(reszta[reszta.length - 1]) ? reszta.pop() : '';
+          var opis = reszta.join(' › ');
+          var dw = opis.indexOf(': ');
+          var nazwa = plik.split('/').pop().replace(/\.(md|json|ya?ml)$/, '');
+          li.appendChild(E('span', null, T.wpis + ' „' + nazwa + '” (' + cz[1] + ')' + (dw > 0 ? ', ' + T.pole + ' ' + pole(opis.slice(0, dw)) + ': ' + poPolsku(opis.slice(dw + 2)) : ': ' + poPolsku(opis))));
+          if (adres) { li.appendChild(document.createTextNode(' ')); var a = E('a', 'sb-blad-cms', T.popraw); a.href = adres; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); }
+        } else li.appendChild(E('span', null, b.tresc));
+        lista.appendChild(li);
+      });
+      if (lista.childNodes.length) wnetrze.appendChild(lista);
+    }
+    // zlecenie 83: błędy składni w treści tej wersji strony (szkice na końcu: nie wstrzymują strony publicznej)
+    if (SKLADNIA.length) {
+      var publiczne = SKLADNIA.some(function (b) { return !b.szkic; });
+      wnetrze.appendChild(E('p', 'sb-blad-tytul', publiczne ? T.skladnia : T.skladniaSzkic));
+      var ls = E('ul', 'sb-blad-lista');
+      SKLADNIA.filter(function (b) { return !b.szkic; }).concat(SKLADNIA.filter(function (b) { return b.szkic; })).slice(0, 8)
+        .forEach(function (b) { ls.appendChild(wierszSkladni(b)); });
+      wnetrze.appendChild(ls);
+    }
     var akcje = E('p', 'sb-blad-akcje');
-    var sz = E('a', null, T.szczegoly); sz.href = run.html_url || AKCJE; sz.target = '_blank'; sz.rel = 'noopener';
-    akcje.appendChild(sz);
+    if (run) {
+      var sz = E('a', null, T.szczegoly); sz.href = run.html_url || AKCJE; sz.target = '_blank'; sz.rel = 'noopener';
+      akcje.appendChild(sz);
+    }
     var zw = E('button', 'sb-przycisk', T.zwin); zw.type = 'button';
-    zw.addEventListener('click', function () { bladZwiniety = true; rysuj(); plakietka.focus(); });
+    zw.addEventListener('click', function () { bladZwiniety = true; odswiezBlad(); plakietka.focus(); });
     akcje.appendChild(zw);
     wnetrze.appendChild(akcje);
     bladPasek.appendChild(wnetrze);
@@ -439,6 +487,23 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(zegar); else cykl(false); });
   window.addEventListener('storage', function (e) { if (e.key === K_STAN && e.newValue) { var c = czytaj(K_STAN); pokaz(c); planuj(odstep(c)); } });
+  // zlecenie 83: błędy składni tej wersji strony (plik obok skryptu plakietki; brak pliku = brak błędów albo starsza budowa)
+  function pobierzSkladnie() {
+    var link = document.querySelector('link[href*="stan-budowy.css"]');
+    if (!link) return;
+    var adres = TEST
+      ? (szukaj.has('skladnia') ? link.href.replace(/stan-budowy\.css.*$/, 'stan-budowy-test.json') : '')
+      : link.href.replace(/stan-budowy\.css.*$/, 'bledy-skladni.json?v=' + (MOJ || 'lokalnie'));
+    if (!adres) return;
+    fetch(adres).then(function (o) { if (!o.ok) throw 0; return o.json(); }).then(function (j) {
+      var l = TEST ? j.skladnia : j;
+      SKLADNIA = Array.isArray(l) ? l.filter(function (b) { return b && b.komunikat; }) : [];
+      if (!SKLADNIA.length) return;
+      odswiezBlad();
+    }).catch(function () { /* bez pliku: bez paska */ });
+  }
+
   wierszeSzkicu.forEach(function (w) { w.hidden = false; });
+  pobierzSkladnie();
   cykl(true);
 })();

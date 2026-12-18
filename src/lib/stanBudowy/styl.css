@@ -132,6 +132,8 @@
 .sb-blad-wnetrze { max-width: 1100px; margin: 0 auto; padding: 10px 16px; }
 .sb-blad-tytul { margin: 0; font-weight: 700; }
 .sb-blad-lista { margin: 4px 0 0; padding-left: 1.2em; }
+/* zlecenie 83: druga część paska (błędy składni pod błędami nieudanej budowy) */
+.sb-blad-lista + .sb-blad-tytul { margin-top: 8px; }
 .sb-blad-pasek a { color: #fff; font-weight: 600; text-decoration: underline; }
 .sb-blad-pasek a:focus-visible, .sb-blad-pasek .sb-przycisk:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sb-blad-akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 6px 0 0; }
