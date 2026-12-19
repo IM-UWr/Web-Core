@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-19T15:51:01.234Z",
+  "segment": "uczelniane",
+  "slides": [],
+  "today_panel": {
+    "range": {
+      "from": "2026-12-19",
+      "to": "2027-01-02"
+    },
+    "day_swaps": [],
+    "seminars": [
+      {
+        "id": "ref-geometria-2026-12-22-przytycki",
+        "seminar_id": "geometria",
+        "seminar": "Geometria",
+        "title": "TBA",
+        "speaker": "Piotr Przytycki",
+        "affiliation": "McGill University",
+        "start": "2026-12-22T14:15:00+01:00",
+        "place": "sala WS, IM UWr"
+      },
+      {
+        "id": "ref-analiza-harmoniczna-2026-12-23-langowski",
+        "seminar_id": "analiza-harmoniczna",
+        "seminar": "Analiza harmoniczna i rozwinięcia ortogonalne",
+        "title": "Dualność w analizie harmonicznej",
+        "speaker": "Bartosz Langowski",
+        "affiliation": "Franciscan University of Steubenville",
+        "start": "2026-12-23T12:15:00+01:00",
+        "place": "sala 601, IM UWr"
+      }
+    ],
+    "defenses": [],
+    "upcoming_events": []
+  }
+}
