@@ -1,0 +1,4 @@
+# Pliki stylów i skryptów ze skrótem treści w nazwie: nowa wersja = nowa nazwa (zlecenie 70).
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
