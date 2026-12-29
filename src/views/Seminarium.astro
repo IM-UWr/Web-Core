@@ -88,7 +88,7 @@ const spis = [
   {/* powiadomienia e-mail: w prawej kolumnie pod spisem „Na tej stronie” (zlecenie 11, zalecenie 4), na telefonie pod treścią */}
   <aside slot="bok" class="sem-pow" id="powiadomienia" aria-labelledby="h-pow" data-pagefind-ignore>
     <h2 class="sem-pow-h" id="h-pow">{tytulPow}</h2>
-    <p class="pw-opis">{T('Zostaw adres, a o każdym nowym referacie tego seminarium dostaniesz wiadomość (po angielsku). Z listy wypiszesz się jednym kliknięciem w każdej wiadomości.', 'Leave your address to get an email about every new talk in this seminar. Every message has a one-click unsubscribe link.')}</p>
+    <p class="pw-opis">{T('Zostaw adres, a o każdym nowym referacie tego seminarium dostaniesz wiadomość. Z listy wypiszesz się jednym kliknięciem w każdej wiadomości.', 'Leave your address to get an email about every new talk in this seminar. Every message has a one-click unsubscribe link.')}</p>
     {adresListy ? (
       <form class="pw-form" data-zapis action={adresListy} method="post" data-ok={T('Sprawdź skrzynkę — wysłaliśmy link potwierdzający zapis (jeśli nie widzisz wiadomości, zajrzyj do spamu).', 'Check your inbox — we have sent a confirmation link (look in the spam folder if you cannot see it).')} data-blad={T('Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.', 'Something went wrong. Please try again in a moment.')}>
         <input type="hidden" name="akcja" value="zapisz" />

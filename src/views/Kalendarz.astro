@@ -37,7 +37,7 @@ const rodzaje = ['wydarzenie', 'obrona', 'konferencja', 'referat'];
 
     <aside slot="panel" class="kal-pow" id="powiadomienia" aria-labelledby="h-kal-pow" data-pagefind-ignore>
       <h2 class="kal-pow-h" id="h-kal-pow">{T('Powiadomienia e-mail', 'Email notifications')}</h2>
-      <p class="pw-opis">{T('Zostaw adres, a o każdym nowym wydarzeniu, konferencji lub obronie dostaniesz wiadomość (po angielsku). Wypiszesz się jednym kliknięciem.', 'Leave your address to get an email about every new Institute event, conference, or PhD defence. One-click unsubscribe in every message.')}</p>
+      <p class="pw-opis">{T('Zostaw adres, a o każdym nowym wydarzeniu, konferencji lub obronie dostaniesz wiadomość. Wypiszesz się jednym kliknięciem.', 'Leave your address to get an email about every new Institute event, conference, or PhD defence. One-click unsubscribe in every message.')}</p>
       {adresListy ? (
         <form class="pw-form" data-zapis action={adresListy} method="post" data-ok={T('Sprawdź skrzynkę - wysłaliśmy link potwierdzający zapis (jeśli nie widzisz wiadomości, zajrzyj do spamu).', 'Check your inbox - we have sent a confirmation link (look in the spam folder if you cannot see it).')} data-blad={T('Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.', 'Something went wrong. Please try again in a moment.')}>
           <input type="hidden" name="akcja" value="zapisz" />
