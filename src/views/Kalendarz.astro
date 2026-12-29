@@ -11,7 +11,10 @@
 import Podstrona from '../components/zal/Podstrona.astro';
 import ListaPokaz from '../components/zal/ListaPokaz.astro';
 import WierszWydarzenia from '../components/WierszWydarzenia.astro';
-import { t, RODZAJE_FILTRY } from '../lib/i18n';
+import Ikona from '../components/Ikona.astro';
+import ustawienia from '../data/ustawienia.json';
+import { t, wJezyku, RODZAJE_FILTRY } from '../lib/i18n';
+import { u } from '../lib/url';
 import type { Lang } from '../lib/daty';
 import { daneKalendarza } from '../lib/widoki/kalendarz';
 
@@ -20,7 +23,8 @@ const { lang } = Astro.props;
 const T = (pl: string, en: string) => (lang === 'en' ? en : pl);
 const { widoki, lead, haslo, filtrEtykieta, szukajDlugo } = await daneKalendarza(lang);
 const tytul = t(lang, 'kalendarz');
-// rodzaje w kolejności dotychczasowych przycisków na komputerze, nazwy w liczbie mnogiej jak w Aktualnościach (referaty — „Seminaria”)
+const adresListy = ((ustawienia as any).powiadomienia?.adres ?? '') as string;
+// rodzaje w kolejności dotychczasowych przycisków na komputerze, nazwy w liczbie mnogiej jak w Aktualnościach (referaty - „Seminaria”)
 const rodzaje = ['wydarzenie', 'obrona', 'konferencja', 'referat'];
 ---
 <Podstrona lang={lang} tytul={tytul} opis={lead} uklad="zwarta portal-baner" lead={lead} haslo={haslo} hasloBezLiczb
@@ -30,6 +34,28 @@ const rodzaje = ['wydarzenie', 'obrona', 'konferencja', 'referat'];
     <div slot="nad" class="kal-widok" role="group" aria-label={T('Widok', 'View')} data-pagefind-ignore>
       {widoki.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-widok-btn={v.id}>{v.etykieta}</button>)}
     </div>
+
+    <aside slot="panel" class="kal-pow" id="powiadomienia" aria-labelledby="h-kal-pow" data-pagefind-ignore>
+      <h2 class="kal-pow-h" id="h-kal-pow">{T('Powiadomienia e-mail', 'Email notifications')}</h2>
+      <p class="pw-opis">{T('Zostaw adres, a o każdym nowym wydarzeniu, konferencji lub obronie dostaniesz wiadomość (po angielsku). Wypiszesz się jednym kliknięciem.', 'Leave your address to get an email about every new Institute event, conference, or PhD defence. One-click unsubscribe in every message.')}</p>
+      {adresListy ? (
+        <form class="pw-form" data-zapis action={adresListy} method="post" data-ok={T('Sprawdź skrzynkę - wysłaliśmy link potwierdzający zapis (jeśli nie widzisz wiadomości, zajrzyj do spamu).', 'Check your inbox - we have sent a confirmation link (look in the spam folder if you cannot see it).')} data-blad={T('Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę.', 'Something went wrong. Please try again in a moment.')}>
+          <input type="hidden" name="akcja" value="zapisz" />
+          <input type="hidden" name="seminarium" value="wydarzenia" />
+          <input type="hidden" name="jezyk" value={lang} />
+          <label class="sr-only" for="kal-zapis-email">{T('Adres e-mail', 'Email address')}</label>
+          <div class="pw-wiersz">
+            <input id="kal-zapis-email" type="email" name="email" required autocomplete="email" inputmode="email" placeholder={T('twój@adres.pl', 'you@example.com')} />
+            <button type="submit"><Ikona nazwa="mail" rozmiar={16} />{T('Zapisz mnie', 'Subscribe')}</button>
+          </div>
+          <div class="pw-hp" aria-hidden="true"><label>Nie wypełniaj / leave empty <input type="text" name="www" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="pw-stan" role="status" aria-live="polite"></p>
+        </form>
+      ) : (
+        <p class="pusto">{T('Zapisy na listę ruszą wkrótce.', 'Sign-up will open soon.')}</p>
+      )}
+      <p class="pw-uwaga">{T('Adres służy wyłącznie do tych powiadomień -', 'Your address is used only for these notifications -')} <a href={u(wJezyku('/polityka-prywatnosci', lang))}>{T('polityka prywatności', 'privacy policy')}</a>.</p>
+    </aside>
 
     {widoki.map((v, i) => (
       <div class="kal-panel" data-widok={v.id} data-aktywny={i === 0 ? '' : undefined} data-pagefind-ignore={v.id === 'archiwum' ? '' : undefined}>
@@ -83,6 +109,24 @@ const rodzaje = ['wydarzenie', 'obrona', 'konferencja', 'referat'];
     }));
     panel.ustaw(new URLSearchParams(location.search).get('rodzaj'));
   }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-zapis]').forEach((f) =>
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const stan = f.querySelector<HTMLElement>('.pw-stan');
+      const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      let ok = true;
+      try {
+        await fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f) as any) });
+      } catch (err) {
+        ok = navigator.onLine;
+      }
+      if (stan) stan.textContent = (ok ? f.dataset.ok : f.dataset.blad) || '';
+      if (ok) f.reset();
+      if (btn) btn.disabled = false;
+    })
+  );
 </script>
 
 <style>
@@ -110,6 +154,29 @@ const rodzaje = ['wydarzenie', 'obrona', 'konferencja', 'referat'];
   .kal-mies h2 { margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--f-display); font-weight: 500;
     font-size: 23px; line-height: 1.4; color: var(--d-a); }
   .kal-pusto { margin: 18px 0 0; font-style: italic; color: var(--muted); }
+
+  /* powiadomienia e-mail w panelu bocznym (styl jak w Seminarium.astro) */
+  .kal-pow { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--text); }
+  .kal-pow .kal-pow-h { margin: 0 0 8px; font-family: var(--f-text); font-size: 12.5px; font-weight: 700; line-height: 1.35; color: var(--d-a); }
+  .kal-pow p { margin: 0; }
+  .kal-pow .pw-opis { margin: 0 0 12px; }
+  .pw-form { position: relative; margin: 0; }
+  .pw-wiersz { display: grid; gap: 8px; justify-items: start; }
+  .pw-wiersz input { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 8px 12px; border: 1px solid var(--line-ui); border-radius: 0;
+    background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
+  .pw-wiersz input::placeholder { color: var(--muted); opacity: 1; }
+  .pw-wiersz input:focus { outline: 2px solid var(--d-a); outline-offset: -1px; }
+  .pw-wiersz button { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border: 1px solid var(--d-a); border-radius: 0;
+    background: var(--d-a); color: var(--bg); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.6; cursor: pointer; }
+  .pw-wiersz button:hover { background: color-mix(in srgb, var(--d-a) 85%, #000); border-color: color-mix(in srgb, var(--d-a) 85%, #000); }
+  .pw-wiersz button:focus-visible { outline: 2px solid var(--d-a); outline-offset: 2px; }
+  .pw-wiersz button:disabled { opacity: .6; cursor: wait; }
+  .pw-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .pw-stan { margin: 10px 0 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .pw-stan:empty { display: none; }
+  .kal-pow .pusto { font-style: italic; color: var(--muted); }
+  .kal-pow .pw-uwaga { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .kal-pow .pw-uwaga a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--d-a) 55%, transparent); text-underline-offset: 3px; }
 
   /* Telefon i komputer: ta sama definicja co MQ_TELEFON i MQ_KOMPUTER w src/lib/media.ts (zlecenie 23, punkt 1) */
   /* ---------- telefon (≤ 1023 px): przełącznik nad filtrami ---------- */
