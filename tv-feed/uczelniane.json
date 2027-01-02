@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "generated_at": "2027-01-02T03:22:14.617Z",
+  "segment": "uczelniane",
+  "slides": [],
+  "today_panel": {
+    "range": {
+      "from": "2027-01-02",
+      "to": "2027-01-16"
+    },
+    "day_swaps": [],
+    "seminars": [
+      {
+        "id": "ref-analiza-harmoniczna-2027-01-13-adamowicz",
+        "seminar_id": "analiza-harmoniczna",
+        "seminar": "Analiza harmoniczna i rozwinięcia ortogonalne",
+        "title": "TBA",
+        "speaker": "Tomasz Adamowicz",
+        "affiliation": "IM PAN",
+        "start": "2027-01-13T12:15:00+01:00",
+        "place": "sala 601, IM UWr"
+      }
+    ],
+    "defenses": [],
+    "upcoming_events": []
+  }
+}
